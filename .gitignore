@@ -1,0 +1,27 @@
+# Bases de datos locales y respaldos clinicos (nunca subir a GitHub)
+*.db
+*.sqlite
+*.sqlite3
+*.sqlcipher
+*.bak
+*.enc
+
+# Hojas de calculo, exportaciones y documentos con posibles datos de casos
+*.xlsx
+*.xls
+*.csv
+*.pdf
+*.docx
+
+# Carpetas privadas de trabajo local
+privado/
+datos_reales/
+backups/
+exports/
+
+# Archivos temporales del sistema y dependencias futuras
+.DS_Store
+Thumbs.db
+node_modules/
+dist/
+target/

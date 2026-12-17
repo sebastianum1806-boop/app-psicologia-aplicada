@@ -1,0 +1,42 @@
+{
+  "version_esquema": "1.0.0",
+  "politica_seguridad": "Solo metadatos y criterios psicometricos. No incluir reactivos, claves ni baremos protegidos.",
+  "instrumentos": [
+    {
+      "id": "phq-9",
+      "nombre": "Cuestionario sobre la Salud del Paciente-9",
+      "sigla": "PHQ-9",
+      "autores_o_editorial": "Kroenke, Spitzer y Williams (2001)",
+      "propositos": ["cribado", "monitoreo"],
+      "dominios": ["socioemocional", "sintomatologia_depresiva"],
+      "nivel_bateria_sugerido": 1,
+      "edad_min_meses": 216,
+      "edad_max_meses": 1200,
+      "informantes": ["autorreporte"],
+      "tiempo_estimado_min": 5,
+      "tipo_licencia": "libre_uso_clinico",
+      "requiere_acreditacion_editorial": false,
+      "baremos_locales_verificados": false,
+      "alerta_interpretacion": "Instrumento de tamizaje; no permite establecer un diagnostico por si solo. Verificar validacion local vigente.",
+      "referencia_apa": "Kroenke, K., Spitzer, R. L., & Williams, J. B. W. (2001). The PHQ-9: Validity of a brief depression severity measure. Journal of General Internal Medicine, 16(9), 606-613."
+    },
+    {
+      "id": "modelo-instrumento-comercial",
+      "nombre": "Plantilla de ejemplo para escala comercial",
+      "sigla": "EJEMPLO",
+      "autores_o_editorial": "Editorial oficial (completar segun manual vigente)",
+      "propositos": ["formulacion_diagnostica"],
+      "dominios": ["funciones_ejecutivas"],
+      "nivel_bateria_sugerido": 2,
+      "edad_min_meses": 60,
+      "edad_max_meses": 216,
+      "informantes": ["cuidadores", "docente"],
+      "tiempo_estimado_min": 15,
+      "tipo_licencia": "comercial_protegido",
+      "requiere_acreditacion_editorial": true,
+      "baremos_locales_verificados": false,
+      "alerta_interpretacion": "Consultar manual original para aplicacion, correccion y vigencia de baremos en la poblacion evaluada.",
+      "referencia_apa": "Completar con la referencia APA 7 del manual oficial."
+    }
+  ]
+}
