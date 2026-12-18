@@ -1,0 +1,27 @@
+:root {
+    --color-fondo: #F8FAFC;
+    --color-superficie: #FFFFFF;
+    --color-borde: #E2E8F0;
+    --color-texto: #0F172A;
+    --color-texto-suave: #475569;
+
+    --color-primario: #1E40AF;
+    --color-primario-hover: #1D4ED8;
+    --color-primario-suave: #EFF6FF;
+
+    --color-educativo: #0F766E;
+    --color-educativo-suave: #F0FDFA;
+
+    --color-alerta: #B45309;
+    --color-alerta-fondo: #FFFBEB;
+    --color-error: #B91C1C;
+    --color-error-fondo: #FEF2F2;
+    --color-exito: #15803D;
+    --color-exito-fondo: #F0FDF4;
+
+    --fuente-base: "Segoe UI", system-ui, -apple-system, sans-serif;
+    --tamano-texto: 15px;
+    --radio: 10px;
+    --sombra: 0 1px 3px rgba(15, 23, 42, 0.08);
+    --ancho-sidebar: 270px;
+}

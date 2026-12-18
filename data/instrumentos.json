@@ -1,15 +1,338 @@
 {
-  "version_esquema": "1.0.0",
+"version_esquema": "2.1.0",
   "politica_seguridad": "Solo metadatos y criterios psicometricos. No incluir reactivos, claves ni baremos protegidos.",
+  "categorias_dsm5tr": {
+    "discapacidad_intelectual": "Trastorno del desarrollo intelectual (discapacidad intelectual)",
+    "trastornos_comunicacion": "Trastornos de la comunicacion",
+    "tea": "Trastorno del espectro autista (TEA)",
+    "tdah": "Trastorno por deficit de atencion con hiperactividad (TDAH)",
+    "trastorno_especifico_aprendizaje": "Trastorno especifico del aprendizaje",
+    "trastornos_conducta_disruptiva": "Trastornos disruptivos, del control de los impulsos y de la conducta",
+    "trastornos_ansiedad": "Trastornos de ansiedad",
+    "trastornos_depresivos": "Trastornos depresivos",
+    "trastornos_personalidad_y_patrones": "Patrones clinicos de personalidad y desajuste",
+    "factores_contextuales_familiares": "Factores relacionales y clima familiar (DSM-5-TR: otros problemas)",
+    "evaluacion_psicoeducativa_transversal": "Perfil transversal (personalidad, inteligencia emocional y neuropsicologia)"
+  },
+  "dominios_evaluativos": {
+    "capacidad_intelectual": "Capacidad intelectual y perfil cognitivo",
+    "conducta_adaptativa": "Conducta adaptativa",
+    "comunicacion_lenguaje": "Comunicacion y lenguaje",
+    "interaccion_social_tea": "Interaccion social y comunicacion (TEA)",
+    "atencion_hiperactividad": "Atencion, impulsividad e hiperactividad",
+    "atencion_sostenida_selectiva": "Atencion sostenida, selectiva y velocidad perceptiva",
+    "funciones_ejecutivas": "Funciones ejecutivas",
+    "procesos_aprendizaje": "Procesos academicos generales y lectura",
+    "procesos_escritura": "Procesos de escritura y ortografia",
+    "procesos_matematicos": "Procesos matematicos y calculo",
+    "perfil_neuropsicologico": "Perfil neuropsicologico integral",
+    "conducta_externalizante": "Conducta externalizante y desregulacion",
+    "socioemocional_internalizante": "Ajuste socioemocional e internalizante",
+    "personalidad_rasgos": "Personalidad, patrones clinicos y temperamento",
+    "inteligencia_emocional": "Inteligencia emocional y competencias socioemocionales",
+    "clima_familiar_contexto": "Clima social familiar y factores contextuales"
+  },
   "instrumentos": [
     {
-      "id": "phq-9",
-      "nombre": "Cuestionario sobre la Salud del Paciente-9",
-      "sigla": "PHQ-9",
-      "autores_o_editorial": "Kroenke, Spitzer y Williams (2001)",
+      "id": "wppsi-iv",
+      "nombre": "Escala de Inteligencia de Wechsler para Preescolar y Primaria-IV",
+      "sigla": "WPPSI-IV",
+      "autores_o_editorial": "Wechsler (2012) / Pearson",
+      "grupo_equivalencia": "capacidad_intelectual",
+      "propositos": ["formulacion_diagnostica"],
+      "dominios": ["capacidad_intelectual"],
+      "nivel_general": 2,
+      "matriz_hipotesis": {
+        "discapacidad_intelectual": {
+          "rol": "nuclear",
+          "nivel": 2,
+          "justificacion": "Evalua el funcionamiento intelectual general (criterio A en DSM-5-TR) en etapa preescolar y primaria temprana."
+        },
+        "trastorno_especifico_aprendizaje": {
+          "rol": "complementario",
+          "nivel": 3,
+          "justificacion": "Aporta perfil cognitivo y permite descartar discapacidad intelectual como causa principal."
+        },
+        "tea": {
+          "rol": "complementario",
+          "nivel": 3,
+          "justificacion": "Util para documentar el especificador de deterioro intelectual acompanante en TEA."
+        },
+        "tdah": {
+          "rol": "diferencial",
+          "nivel": 3,
+          "justificacion": "No diagnostica TDAH; se reserva para perfil cognitivo o descarte diferencial."
+        }
+      },
+      "edad_min_meses": 30,
+      "edad_max_meses": 91,
+      "informantes": ["evaluacion_directa"],
+      "tiempo_estimado_min": 45,
+      "tipo_licencia": "comercial_protegido",
+      "requiere_acreditacion_editorial": true,
+      "baremos_locales_verificados": false,
+      "alerta_interpretacion": "Aplicacion individual directa (2:6 a 7:7 anos). Combinar siempre con conducta adaptativa ante sospecha de discapacidad intelectual.",
+      "referencia_apa": "Wechsler, D. (2012). Wechsler Preschool and Primary Scale of Intelligence-Fourth Edition (WPPSI-IV). Pearson."
+    },
+    {
+      "id": "wisc-v",
+      "nombre": "Escala de Inteligencia de Wechsler para Ninos-V",
+      "sigla": "WISC-V",
+      "autores_o_editorial": "Wechsler (2014) / Pearson",
+      "grupo_equivalencia": "capacidad_intelectual",
+      "propositos": ["formulacion_diagnostica"],
+      "dominios": ["capacidad_intelectual", "funciones_ejecutivas"],
+      "nivel_general": 2,
+      "matriz_hipotesis": {
+        "discapacidad_intelectual": {
+          "rol": "nuclear",
+          "nivel": 2,
+          "justificacion": "Mide capacidad intelectual general e indices cognitivos (criterio A en DSM-5-TR) en edad escolar."
+        },
+        "trastorno_especifico_aprendizaje": {
+          "rol": "complementario",
+          "nivel": 2,
+          "justificacion": "Explora perfil cognitivo, memoria de trabajo y velocidad de procesamiento para descarte diferencial."
+        },
+        "tea": {
+          "rol": "complementario",
+          "nivel": 3,
+          "justificacion": "Permite precisar el especificador de deterioro intelectual acompanante en TEA."
+        },
+        "tdah": {
+          "rol": "diferencial",
+          "nivel": 3,
+          "justificacion": "No es prueba diagnostica de TDAH; sirve para perfil cognitivo complementario y descarte diferencial."
+        }
+      },
+      "edad_min_meses": 72,
+      "edad_max_meses": 203,
+      "informantes": ["evaluacion_directa"],
+      "tiempo_estimado_min": 65,
+      "tipo_licencia": "comercial_protegido",
+      "requiere_acreditacion_editorial": true,
+      "baremos_locales_verificados": false,
+      "alerta_interpretacion": "Aplicacion directa (6:0 a 16:11 anos). Interpretar indices junto con medidas ecologicas y baremos adecuados.",
+      "referencia_apa": "Wechsler, D. (2014). Wechsler Intelligence Scale for Children-Fifth Edition (WISC-V). Pearson."
+    },
+    {
+      "id": "wais-iv",
+      "nombre": "Escala de Inteligencia de Wechsler para Adultos-IV",
+      "sigla": "WAIS-IV",
+      "autores_o_editorial": "Wechsler (2008) / Pearson",
+      "grupo_equivalencia": "capacidad_intelectual",
+      "propositos": ["formulacion_diagnostica"],
+      "dominios": ["capacidad_intelectual"],
+      "nivel_general": 2,
+      "matriz_hipotesis": {
+        "discapacidad_intelectual": {
+          "rol": "nuclear",
+          "nivel": 2,
+          "justificacion": "Evalua capacidad intelectual general en adolescentes mayores y adultos (criterio A en DSM-5-TR)."
+        },
+        "trastorno_especifico_aprendizaje": {
+          "rol": "complementario",
+          "nivel": 3,
+          "justificacion": "Aporta perfil cognitivo y descarte diferencial ante dificultades academicas en adultos."
+        },
+        "tdah": {
+          "rol": "diferencial",
+          "nivel": 3,
+          "justificacion": "Reservada para perfil cognitivo o descarte diferencial; no confirma TDAH."
+        }
+      },
+      "edad_min_meses": 192,
+      "edad_max_meses": 1079,
+      "informantes": ["evaluacion_directa"],
+      "tiempo_estimado_min": 75,
+      "tipo_licencia": "comercial_protegido",
+      "requiere_acreditacion_editorial": true,
+      "baremos_locales_verificados": false,
+      "alerta_interpretacion": "Aplicacion directa (16:0 a 89:11 anos segun adaptacion). Confirmar vigencia de baremos locales o regionales.",
+      "referencia_apa": "Wechsler, D. (2008). Wechsler Adult Intelligence Scale-Fourth Edition (WAIS-IV). Pearson."
+    },
+    {
+      "id": "vineland-3",
+      "nombre": "Escalas de Conducta Adaptativa de Vineland, Tercera Edicion",
+      "sigla": "Vineland-3",
+      "autores_o_editorial": "Sparrow, Cicchetti y Saulnier (2016) / Pearson",
+      "grupo_equivalencia": "conducta_adaptativa",
+      "propositos": ["formulacion_diagnostica", "monitoreo"],
+      "dominios": ["conducta_adaptativa", "comunicacion_lenguaje"],
+      "nivel_general": 2,
+      "matriz_hipotesis": {
+        "discapacidad_intelectual": {
+          "rol": "nuclear",
+          "nivel": 2,
+          "justificacion": "Documenta el funcionamiento adaptativo conceptual, social y practico (criterio B en DSM-5-TR)."
+        },
+        "tea": {
+          "rol": "nuclear",
+          "nivel": 2,
+          "justificacion": "Evalua el impacto funcional en comunicacion, socializacion y autonomia diaria para planificar apoyos."
+        },
+        "tdah": {
+          "rol": "complementario",
+          "nivel": 3,
+          "justificacion": "Opcional para cuantificar repercusion en autonomia cotidiana cuando existe compromiso funcional amplio."
+        }
+      },
+      "edad_min_meses": 0,
+      "edad_max_meses": 1080,
+      "informantes": ["cuidadores", "docente"],
+      "tiempo_estimado_min": 30,
+      "tipo_licencia": "comercial_protegido",
+      "requiere_acreditacion_editorial": true,
+      "baremos_locales_verificados": false,
+      "alerta_interpretacion": "Verificar disponibilidad de baremos en espanol y contrastar discrepancias entre hogar y escuela.",
+      "referencia_apa": "Sparrow, S. S., Cicchetti, D. V., & Saulnier, C. A. (2016). Vineland Adaptive Behavior Scales, Third Edition (Vineland-3). Pearson."
+    },
+    {
+      "id": "m-chat-rf",
+      "nombre": "Cuestionario Modificado de Deteccion de Autismo en Ninos Pequenos, Revisado con Seguimiento",
+      "sigla": "M-CHAT-R/F",
+      "autores_o_editorial": "Robins, Fein y Barton (2014)",
+      "propositos": ["cribado"],
+      "dominios": ["interaccion_social_tea"],
+      "nivel_general": 1,
+      "matriz_hipotesis": {
+        "tea": {
+          "rol": "nuclear",
+          "nivel": 1,
+          "justificacion": "Cribado especifico de senales tempranas de TEA en ninos de 16 a 30 meses."
+        }
+      },
+      "edad_min_meses": 16,
+      "edad_max_meses": 30,
+      "informantes": ["cuidadores"],
+      "tiempo_estimado_min": 10,
+      "tipo_licencia": "libre_clinico_con_permiso_software",
+      "requiere_acreditacion_editorial": false,
+      "baremos_locales_verificados": false,
+      "alerta_interpretacion": "Instrumento de tamizaje, no diagnostico. Aplicar entrevista de seguimiento ante riesgo medio y no incluir items en software sin autorizacion.",
+      "referencia_apa": "Robins, D. L., Casagrande, K., Barton, M., Chen, C.-M. A., Dumont-Mathieu, T., & Fein, D. (2014). Validation of the Modified Checklist for Autism in Toddlers, Revised with Follow-up (M-CHAT-R/F). Pediatrics, 133(1), 37-45."
+    },
+    {
+      "id": "scq",
+      "nombre": "Cuestionario de Comunicacion Social",
+      "sigla": "SCQ",
+      "autores_o_editorial": "Rutter, Bailey y Lord (2003) / WPS - TEA Ediciones",
       "propositos": ["cribado", "monitoreo"],
-      "dominios": ["socioemocional", "sintomatologia_depresiva"],
-      "nivel_bateria_sugerido": 1,
+      "dominios": ["interaccion_social_tea", "comunicacion_lenguaje"],
+      "nivel_general": 1,
+      "matriz_hipotesis": {
+        "tea": {
+          "rol": "nuclear",
+          "nivel": 1,
+          "justificacion": "Cribado estructurado de comunicacion e interaccion social especifico para TEA."
+        }
+      },
+      "edad_min_meses": 48,
+      "edad_max_meses": 1080,
+      "informantes": ["cuidadores"],
+      "tiempo_estimado_min": 15,
+      "tipo_licencia": "comercial_protegido",
+      "requiere_acreditacion_editorial": true,
+      "baremos_locales_verificados": false,
+      "alerta_interpretacion": "Tamizaje para mayores de 4 anos (edad mental superior a 2 anos). Forma A para tamizaje evolutivo y Forma B para seguimiento.",
+      "referencia_apa": "Rutter, M., Bailey, A., & Lord, C. (2003). The Social Communication Questionnaire (SCQ). Western Psychological Services."
+    },
+    {
+      "id": "ados-2",
+      "nombre": "Escala de Observacion para el Diagnostico del Autismo-2",
+      "sigla": "ADOS-2",
+      "autores_o_editorial": "Lord et al. (2012) / WPS - TEA Ediciones",
+      "propositos": ["formulacion_diagnostica"],
+      "dominios": ["interaccion_social_tea", "comunicacion_lenguaje"],
+      "nivel_general": 3,
+      "matriz_hipotesis": {
+        "tea": {
+          "rol": "nuclear",
+          "nivel": 3,
+          "justificacion": "Observacion semiestructurada de referencia para la evaluacion diagnostica especializada de TEA."
+        }
+      },
+      "edad_min_meses": 12,
+      "edad_max_meses": 1080,
+      "informantes": ["evaluacion_directa"],
+      "tiempo_estimado_min": 50,
+      "tipo_licencia": "comercial_protegido",
+      "requiere_acreditacion_editorial": true,
+      "baremos_locales_verificados": false,
+      "alerta_interpretacion": "Requiere certificacion y eleccion exacta del modulo (T, 1, 2, 3 o 4) segun edad y nivel expresivo. Integrar con historia evolutiva.",
+      "referencia_apa": "Lord, C., Rutter, M., DiLavore, P. C., Risi, S., Gotham, K., & Bishop, S. L. (2012). Autism Diagnostic Observation Schedule, Second Edition (ADOS-2). Western Psychological Services."
+    },
+    {
+      "id": "adi-r",
+      "nombre": "Entrevista para el Diagnostico del Autismo-Revisada",
+      "sigla": "ADI-R",
+      "autores_o_editorial": "Rutter, Le Couteur y Lord (2003) / WPS - TEA Ediciones",
+      "propositos": ["formulacion_diagnostica"],
+      "dominios": ["interaccion_social_tea", "comunicacion_lenguaje"],
+      "nivel_general": 3,
+      "matriz_hipotesis": {
+        "tea": {
+          "rol": "nuclear",
+          "nivel": 3,
+          "justificacion": "Entrevista evolutiva extensa a cuidadores orientada a criterios diagnosticos de TEA."
+        }
+      },
+      "edad_min_meses": 24,
+      "edad_max_meses": 1080,
+      "informantes": ["cuidadores"],
+      "tiempo_estimado_min": 120,
+      "tipo_licencia": "comercial_protegido",
+      "requiere_acreditacion_editorial": true,
+      "baremos_locales_verificados": false,
+      "alerta_interpretacion": "Requiere edad mental minima de 24 meses, entrenamiento especializado y triangulacion con observacion directa.",
+      "referencia_apa": "Rutter, M., Le Couteur, A., & Lord, C. (2003). Autism Diagnostic Interview-Revised (ADI-R). Western Psychological Services."
+    },
+    {
+      "id": "conners-3",
+      "nombre": "Escalas Conners Tercera Edicion",
+      "sigla": "Conners 3",
+      "autores_o_editorial": "Conners (2008) / MHS",
+      "grupo_equivalencia": "escalas_especificas_tdah",
+      "propositos": ["cribado", "formulacion_diagnostica", "monitoreo"],
+      "dominios": ["atencion_hiperactividad", "conducta_externalizante", "funciones_ejecutivas"],
+      "nivel_general": 2,
+      "matriz_hipotesis": {
+        "tdah": {
+          "rol": "nuclear",
+          "nivel": 2,
+          "justificacion": "Escala multi-informante especifica para sintomas nucleares de TDAH y deterioro en hogar y escuela."
+        },
+        "trastornos_conducta_disruptiva": {
+          "rol": "complementario",
+          "nivel": 2,
+          "justificacion": "Evalua escalas de conducta oposicionista y problemas de conducta para detectar comorbilidad."
+        }
+      },
+      "edad_min_meses": 72,
+      "edad_max_meses": 216,
+      "informantes": ["cuidadores", "docente", "autorreporte"],
+      "tiempo_estimado_min": 20,
+      "tipo_licencia": "comercial_protegido",
+      "requiere_acreditacion_editorial": true,
+      "baremos_locales_verificados": false,
+      "alerta_interpretacion": "Padres y docentes de 6 a 18 anos; autorreporte desde 8 anos. Contrastar deterioro en dos o mas contextos y realizar AFC.",
+      "referencia_apa": "Conners, C. K. (2008). Conners 3rd Edition (Conners 3). Multi-Health Systems."
+    },
+    {
+      "id": "asrs-v1-1",
+      "nombre": "Escala de Autorreporte de Sintomas de TDAH en Adultos (v1.1)",
+      "sigla": "ASRS v1.1",
+      "autores_o_editorial": "Kessler et al. (2005) / Organizacion Mundial de la Salud",
+      "propositos": ["cribado"],
+      "dominios": ["atencion_hiperactividad", "funciones_ejecutivas"],
+      "nivel_general": 1,
+      "matriz_hipotesis": {
+        "tdah": {
+          "rol": "nuclear",
+          "nivel": 1,
+          "justificacion": "Cribado breve validado para detectar sintomas de TDAH en adultos."
+        }
+      },
       "edad_min_meses": 216,
       "edad_max_meses": 1200,
       "informantes": ["autorreporte"],
@@ -17,26 +340,1054 @@
       "tipo_licencia": "libre_uso_clinico",
       "requiere_acreditacion_editorial": false,
       "baremos_locales_verificados": false,
-      "alerta_interpretacion": "Instrumento de tamizaje; no permite establecer un diagnostico por si solo. Verificar validacion local vigente.",
+      "alerta_interpretacion": "Tamizaje en adultos; no confirma diagnostico por si solo. Requiere documentar inicio de sintomas antes de los 12 anos.",
+      "referencia_apa": "Kessler, R. C., Adler, L., Ames, M., Demler, O., Faraone, S., Hiripi, E., Howes, M. J., Jin, R., Secnik, K., Spencer, T., Ustun, T. B., & Walters, E. E. (2005). The World Health Organization Adult ADHD Self-Report Scale (ASRS): A short screening scale for use in the general population. Psychological Medicine, 35(2), 245-256."
+    },
+    {
+      "id": "brief-2",
+      "nombre": "Evaluacion Conductual de la Funcion Ejecutiva-2",
+      "sigla": "BRIEF-2",
+      "autores_o_editorial": "Gioia, Isquith, Guy y Kenworthy (2015) / PAR - TEA Ediciones",
+      "propositos": ["formulacion_diagnostica", "monitoreo"],
+      "dominios": ["funciones_ejecutivas"],
+      "nivel_general": 2,
+      "matriz_hipotesis": {
+        "tdah": {
+          "rol": "nuclear",
+          "nivel": 2,
+          "justificacion": "Evalua regulacion conductual, emocional y cognitiva en contextos cotidianos, clave en la formulacion del TDAH."
+        },
+        "trastorno_especifico_aprendizaje": {
+          "rol": "complementario",
+          "nivel": 2,
+          "justificacion": "Identifica barreras de memoria de trabajo, planificacion y organizacion escolar."
+        },
+        "tea": {
+          "rol": "complementario",
+          "nivel": 3,
+          "justificacion": "Aporta perfil ecologico de flexibilidad cognitiva y autorregulacion."
+        },
+        "trastornos_conducta_disruptiva": {
+          "rol": "complementario",
+          "nivel": 3,
+          "justificacion": "Explora el peso del control inhibitorio y la regulacion emocional en conductas externalizantes."
+        }
+      },
+      "edad_min_meses": 60,
+      "edad_max_meses": 216,
+      "informantes": ["cuidadores", "docente", "autorreporte"],
+      "tiempo_estimado_min": 15,
+      "tipo_licencia": "comercial_protegido",
+      "requiere_acreditacion_editorial": true,
+      "baremos_locales_verificados": false,
+      "alerta_interpretacion": "Familia y escuela de 5 a 18 anos; autoinforme desde 11 anos. Complementar con tareas de ejecucion y observacion.",
+      "referencia_apa": "Gioia, G. A., Isquith, P. K., Guy, S. C., & Kenworthy, L. (2015). Behavior Rating Inventory of Executive Function, Second Edition (BRIEF-2). Psychological Assessment Resources."
+    },
+    {
+      "id": "basc-3",
+      "nombre": "Sistema de Evaluacion de la Conducta de Ninos y Adolescentes-3",
+      "sigla": "BASC-3",
+      "autores_o_editorial": "Reynolds y Kamphaus (2015) / Pearson",
+      "grupo_equivalencia": "banda_ancha_infantojuvenil",
+      "propositos": ["cribado", "formulacion_diagnostica", "monitoreo"],
+      "dominios": ["conducta_externalizante", "socioemocional_internalizante", "atencion_hiperactividad", "conducta_adaptativa"],
+      "nivel_general": 2,
+      "matriz_hipotesis": {
+        "trastornos_conducta_disruptiva": {
+          "rol": "nuclear",
+          "nivel": 2,
+          "justificacion": "Evaluacion de banda ancha multi-informante para conducta externalizante, agresividad y habilidades adaptativas."
+        },
+        "trastornos_ansiedad": {
+          "rol": "nuclear",
+          "nivel": 2,
+          "justificacion": "Valora sintomatologia internalizante y de ansiedad en distintos entornos."
+        },
+        "trastornos_depresivos": {
+          "rol": "nuclear",
+          "nivel": 2,
+          "justificacion": "Explora indicadores depresivos y de retraimiento desde multiples informantes."
+        },
+        "tdah": {
+          "rol": "complementario",
+          "nivel": 2,
+          "justificacion": "Evalua atencion e hiperactividad junto con comorbilidades emocionales y conductuales."
+        }
+      },
+      "edad_min_meses": 24,
+      "edad_max_meses": 263,
+      "informantes": ["cuidadores", "docente", "autorreporte"],
+      "tiempo_estimado_min": 25,
+      "tipo_licencia": "comercial_protegido",
+      "requiere_acreditacion_editorial": true,
+      "baremos_locales_verificados": false,
+      "alerta_interpretacion": "Escala de banda ancha (padres y docentes 2 a 21 anos; autorreporte desde 8 anos). Evitar duplicar con SENA en el mismo caso.",
+      "referencia_apa": "Reynolds, C. R., & Kamphaus, R. W. (2015). Behavior Assessment System for Children, Third Edition (BASC-3). Pearson."
+    },
+    {
+      "id": "sena",
+      "nombre": "Sistema de Evaluacion de Ninos y Adolescentes",
+      "sigla": "SENA",
+      "autores_o_editorial": "Fernandez-Pinto et al. (2015) / TEA Ediciones",
+      "grupo_equivalencia": "banda_ancha_infantojuvenil",
+      "propositos": ["cribado", "formulacion_diagnostica", "monitoreo"],
+      "dominios": ["conducta_externalizante", "socioemocional_internalizante", "atencion_hiperactividad", "funciones_ejecutivas"],
+      "nivel_general": 2,
+      "matriz_hipotesis": {
+        "trastornos_conducta_disruptiva": {
+          "rol": "nuclear",
+          "nivel": 2,
+          "justificacion": "Evaluacion de banda ancha para conducta desafiante, agresividad y desregulacion."
+        },
+        "trastornos_ansiedad": {
+          "rol": "nuclear",
+          "nivel": 2,
+          "justificacion": "Mide indicadores de ansiedad y problemas emocionales en poblacion infantojuvenil."
+        },
+        "trastornos_depresivos": {
+          "rol": "nuclear",
+          "nivel": 2,
+          "justificacion": "Explora sintomatologia depresiva, aislamiento y recursos personales."
+        },
+        "tdah": {
+          "rol": "complementario",
+          "nivel": 2,
+          "justificacion": "Cribado amplio de atencion, hiperactividad e impulsividad junto con comorbilidades."
+        }
+      },
+      "edad_min_meses": 36,
+      "edad_max_meses": 216,
+      "informantes": ["cuidadores", "docente", "autorreporte"],
+      "tiempo_estimado_min": 25,
+      "tipo_licencia": "comercial_protegido",
+      "requiere_acreditacion_editorial": true,
+      "baremos_locales_verificados": false,
+      "alerta_interpretacion": "Evaluacion de banda ancha (3 a 18 anos; autoinforme desde 6 anos). Evitar duplicar con BASC-3 salvo justificacion clinica.",
+      "referencia_apa": "Fernandez-Pinto, I., Santamaria, P., Sanchez-Sanchez, F., Carrasco, M. A., & del Barrio, V. (2015). SENA. Sistema de Evaluacion de Ninos y Adolescentes. TEA Ediciones."
+    },
+    {
+      "id": "prolec-r",
+      "nombre": "Bateria de Evaluacion de los Procesos Lectores, Revisada",
+      "sigla": "PROLEC-R",
+      "autores_o_editorial": "Cuetos, Rodriguez, Ruano y Arribas (2007) / TEA Ediciones",
+      "propositos": ["formulacion_diagnostica", "monitoreo"],
+      "dominios": ["procesos_aprendizaje"],
+      "nivel_general": 2,
+      "matriz_hipotesis": {
+        "trastorno_especifico_aprendizaje": {
+          "rol": "nuclear",
+          "nivel": 2,
+          "justificacion": "Evalua directamente procesos perceptivos, lexicos, sintacticos y semanticos de la lectura."
+        }
+      },
+      "edad_min_meses": 72,
+      "edad_max_meses": 155,
+      "informantes": ["evaluacion_directa"],
+      "tiempo_estimado_min": 40,
+      "tipo_licencia": "comercial_protegido",
+      "requiere_acreditacion_editorial": true,
+      "baremos_locales_verificados": false,
+      "alerta_interpretacion": "Aplicacion directa en primaria (1.o a 6.o grado, aprox. 6 a 12 anos). Descartar deficit sensorial o escolarizacion insuficiente.",
+      "referencia_apa": "Cuetos, F., Rodriguez, B., Ruano, E., & Arribas, D. (2007). PROLEC-R. Bateria de Evaluacion de los Procesos Lectores, Revisada. TEA Ediciones."
+    },
+    {
+      "id": "celf-5",
+      "nombre": "Evaluacion Clinica de los Fundamentos del Lenguaje-5",
+      "sigla": "CELF-5",
+      "autores_o_editorial": "Wiig, Semel y Secord (2013) / Pearson",
+      "propositos": ["formulacion_diagnostica"],
+      "dominios": ["comunicacion_lenguaje"],
+      "nivel_general": 2,
+      "matriz_hipotesis": {
+        "trastornos_comunicacion": {
+          "rol": "nuclear",
+          "nivel": 2,
+          "justificacion": "Evaluacion comprensiva directa del lenguaje receptivo, expresivo y pragmatico."
+        },
+        "trastorno_especifico_aprendizaje": {
+          "rol": "complementario",
+          "nivel": 3,
+          "justificacion": "Util cuando las dificultades lectoescritoras podrian asociarse a un compromiso del lenguaje oral."
+        },
+        "tea": {
+          "rol": "complementario",
+          "nivel": 3,
+          "justificacion": "Permite documentar el especificador de deterioro del lenguaje acompanante en TEA."
+        }
+      },
+      "edad_min_meses": 60,
+      "edad_max_meses": 191,
+      "informantes": ["evaluacion_directa"],
+      "tiempo_estimado_min": 45,
+      "tipo_licencia": "comercial_protegido",
+      "requiere_acreditacion_editorial": true,
+      "baremos_locales_verificados": false,
+      "alerta_interpretacion": "Adaptacion espanola de 5:0 a 15:11 anos. Considerar variaciones dialectales y bilinguismo en la interpretacion.",
+      "referencia_apa": "Wiig, E. H., Semel, E., & Secord, W. A. (2013). Clinical Evaluation of Language Fundamentals-Fifth Edition (CELF-5). Pearson."
+    },
+    {
+      "id": "phq-9",
+      "nombre": "Cuestionario sobre la Salud del Paciente-9",
+      "sigla": "PHQ-9",
+      "autores_o_editorial": "Kroenke, Spitzer y Williams (2001)",
+      "grupo_equivalencia": "depresion_autoinforme",
+      "propositos": ["cribado", "monitoreo"],
+      "dominios": ["socioemocional_internalizante"],
+      "nivel_general": 1,
+      "matriz_hipotesis": {
+        "trastornos_depresivos": {
+          "rol": "nuclear",
+          "nivel": 1,
+          "justificacion": "Tamizaje y monitoreo de severidad de sintomas depresivos en adultos."
+        }
+      },
+      "edad_min_meses": 216,
+      "edad_max_meses": 1200,
+      "informantes": ["autorreporte"],
+      "tiempo_estimado_min": 5,
+      "tipo_licencia": "libre_uso_clinico",
+      "requiere_acreditacion_editorial": false,
+      "baremos_locales_verificados": false,
+      "alerta_interpretacion": "Tamizaje y severidad; no establece diagnostico por si solo. Revisar de inmediato el item de ideacion autolitica cuando sea positivo.",
       "referencia_apa": "Kroenke, K., Spitzer, R. L., & Williams, J. B. W. (2001). The PHQ-9: Validity of a brief depression severity measure. Journal of General Internal Medicine, 16(9), 606-613."
     },
     {
-      "id": "modelo-instrumento-comercial",
-      "nombre": "Plantilla de ejemplo para escala comercial",
-      "sigla": "EJEMPLO",
-      "autores_o_editorial": "Editorial oficial (completar segun manual vigente)",
-      "propositos": ["formulacion_diagnostica"],
-      "dominios": ["funciones_ejecutivas"],
-      "nivel_bateria_sugerido": 2,
-      "edad_min_meses": 60,
+      "id": "gad-7",
+      "nombre": "Escala para el Trastorno de Ansiedad Generalizada-7",
+      "sigla": "GAD-7",
+      "autores_o_editorial": "Spitzer, Kroenke, Williams y Lowe (2006)",
+      "propositos": ["cribado", "monitoreo"],
+      "dominios": ["socioemocional_internalizante"],
+      "nivel_general": 1,
+      "matriz_hipotesis": {
+        "trastornos_ansiedad": {
+          "rol": "nuclear",
+          "nivel": 1,
+          "justificacion": "Cribado breve y monitoreo de severidad de sintomas de ansiedad generalizada en adultos."
+        }
+      },
+      "edad_min_meses": 216,
+      "edad_max_meses": 1200,
+      "informantes": ["autorreporte"],
+      "tiempo_estimado_min": 5,
+      "tipo_licencia": "libre_uso_clinico",
+      "requiere_acreditacion_editorial": false,
+      "baremos_locales_verificados": false,
+      "alerta_interpretacion": "Escala breve de tamizaje en adultos; no reemplaza la entrevista diagnostica clinica.",
+      "referencia_apa": "Spitzer, R. L., Kroenke, K., Williams, J. B. W., & Lowe, B. (2006). A brief measure for assessing generalized anxiety disorder: The GAD-7. Archives of Internal Medicine, 166(10), 1092-1097."
+    },
+    {
+      "id": "caras-r",
+      "nombre": "Test de Percepcion de Diferencias-Revisado",
+      "sigla": "CARAS-R",
+      "autores_o_editorial": "Thurstone y Yela (2012) / TEA Ediciones",
+      "grupo_equivalencia": "atencion_cancelacion",
+      "propositos": ["cribado", "formulacion_diagnostica", "monitoreo"],
+      "dominios": ["atencion_sostenida_selectiva", "funciones_ejecutivas"],
+      "nivel_general": 2,
+      "matriz_hipotesis": {
+        "tdah": {
+          "rol": "complementario",
+          "nivel": 2,
+          "justificacion": "Evalua atencion sostenida y selectiva, eficacia perceptiva e indice de control de impulsividad (ICI)."
+        },
+        "trastorno_especifico_aprendizaje": {
+          "rol": "complementario",
+          "nivel": 3,
+          "justificacion": "Explora velocidad perceptiva y discriminacion visual como apoyo ante dificultades lectoras."
+        },
+        "evaluacion_psicoeducativa_transversal": {
+          "rol": "nuclear",
+          "nivel": 1,
+          "justificacion": "Prueba breve de tamizaje atencional y estilo cognitivo impulsivo-reflexivo en contexto escolar."
+        }
+      },
+      "edad_min_meses": 72,
       "edad_max_meses": 216,
+      "informantes": ["evaluacion_directa"],
+      "tiempo_estimado_min": 5,
+      "tipo_licencia": "comercial_protegido",
+      "requiere_acreditacion_editorial": true,
+      "baremos_locales_verificados": false,
+      "alerta_interpretacion": "Aplicacion breve (3 min efectivos; 1.o de primaria a bachillerato, 6 a 18 anos). No permite diagnosticar TDAH de forma aislada; triangular con escalas ecologicas y AFC.",
+      "referencia_apa": "Thurstone, L. L., & Yela, M. (2012). CARAS-R. Test de Percepcion de Diferencias-Revisado. TEA Ediciones."
+    },
+    {
+      "id": "brief-p",
+      "nombre": "Evaluacion Conductual de la Funcion Ejecutiva - Version Infantil",
+      "sigla": "BRIEF-P",
+      "autores_o_editorial": "Gioia, Espy e Isquith (2003) / PAR - TEA Ediciones",
+      "propositos": ["cribado", "formulacion_diagnostica", "monitoreo"],
+      "dominios": ["funciones_ejecutivas"],
+      "nivel_general": 2,
+      "matriz_hipotesis": {
+        "tdah": {
+          "rol": "nuclear",
+          "nivel": 2,
+          "justificacion": "Evalua inhibicion, flexibilidad, control emocional y memoria de trabajo en etapa preescolar."
+        },
+        "tea": {
+          "rol": "complementario",
+          "nivel": 2,
+          "justificacion": "Aporta perfil ecologico temprano de flexibilidad cognitiva y autorregulacion emocional."
+        },
+        "trastornos_comunicacion": {
+          "rol": "complementario",
+          "nivel": 3,
+          "justificacion": "Explora el soporte ejecutivo en memoria de trabajo y regulacion durante la primera infancia."
+        },
+        "trastornos_conducta_disruptiva": {
+          "rol": "complementario",
+          "nivel": 2,
+          "justificacion": "Permite valorar el peso del control inhibitorio y emocional en rabietas o desregulacion preescolar."
+        }
+      },
+      "edad_min_meses": 24,
+      "edad_max_meses": 71,
       "informantes": ["cuidadores", "docente"],
       "tiempo_estimado_min": 15,
       "tipo_licencia": "comercial_protegido",
       "requiere_acreditacion_editorial": true,
       "baremos_locales_verificados": false,
-      "alerta_interpretacion": "Consultar manual original para aplicacion, correccion y vigencia de baremos en la poblacion evaluada.",
-      "referencia_apa": "Completar con la referencia APA 7 del manual oficial."
+      "alerta_interpretacion": "Disenada para 2:0 a 5:11 anos. Revisar escalas de negatividad e inconsistencia y contrastar reportes de hogar y centro infantil.",
+      "referencia_apa": "Gioia, G. A., Espy, K. A., & Isquith, P. K. (2003). Behavior Rating Inventory of Executive Function-Preschool Version (BRIEF-P). Psychological Assessment Resources."
+    },
+    {
+      "id": "stai",
+      "nombre": "Cuestionario de Ansiedad Estado-Rasgo",
+      "sigla": "STAI",
+      "autores_o_editorial": "Spielberger, Gorsuch, Lushene, Vagg y Jacobs (1983) / CPP - TEA Ediciones",
+      "grupo_equivalencia": "ansiedad_estado_rasgo",
+      "propositos": ["cribado", "formulacion_diagnostica", "monitoreo"],
+      "dominios": ["socioemocional_internalizante"],
+      "nivel_general": 1,
+      "matriz_hipotesis": {
+        "trastornos_ansiedad": {
+          "rol": "nuclear",
+          "nivel": 1,
+          "justificacion": "Diferencia ansiedad transitoria situacional (estado) de propension ansiosa estable (rasgo)."
+        },
+        "evaluacion_psicoeducativa_transversal": {
+          "rol": "complementario",
+          "nivel": 2,
+          "justificacion": "Util para monitorear ansiedad ante evaluaciones academicas o estresores cotidianos."
+        }
+      },
+      "edad_min_meses": 192,
+      "edad_max_meses": 1200,
+      "informantes": ["autorreporte"],
+      "tiempo_estimado_min": 15,
+      "tipo_licencia": "comercial_protegido",
+      "requiere_acreditacion_editorial": true,
+      "baremos_locales_verificados": false,
+      "alerta_interpretacion": "Adolescentes mayores y adultos (para 9 a 15 anos emplear STAIC). Equivale al IDARE en adaptacion latinoamericana; no aplicar ambos en el mismo caso.",
+      "referencia_apa": "Spielberger, C. D., Gorsuch, R. L., Lushene, R., Vagg, P. R., & Jacobs, G. A. (1983). Manual for the State-Trait Anxiety Inventory (Form Y). Consulting Psychologists Press."
+    },
+    {
+      "id": "tdah-5",
+      "nombre": "Escala de Evaluacion del TDAH-5 para Ninos y Adolescentes",
+      "sigla": "TDAH-5",
+      "autores_o_editorial": "DuPaul, Power, Anastopoulos y Reid (2016) / Guilford - Manual Moderno",
+      "grupo_equivalencia": "escalas_especificas_tdah",
+      "propositos": ["cribado", "formulacion_diagnostica", "monitoreo"],
+      "dominios": ["atencion_hiperactividad"],
+      "nivel_general": 1,
+      "matriz_hipotesis": {
+        "tdah": {
+          "rol": "nuclear",
+          "nivel": 1,
+          "justificacion": "Alineada directamente con los 18 sintomas y escalas de deterioro funcional del TDAH segun DSM-5/DSM-5-TR."
+        },
+        "trastornos_conducta_disruptiva": {
+          "rol": "diferencial",
+          "nivel": 2,
+          "justificacion": "Ayuda a explorar si las conductas disruptivas coexisten con sintomatologia nuclear de TDAH."
+        }
+      },
+      "edad_min_meses": 60,
+      "edad_max_meses": 215,
+      "informantes": ["cuidadores", "docente"],
+      "tiempo_estimado_min": 10,
+      "tipo_licencia": "comercial_protegido",
+      "requiere_acreditacion_editorial": true,
+      "baremos_locales_verificados": false,
+      "alerta_interpretacion": "Cubre de 5 a 17 anos en versiones hogar y escuela. Confirmar deterioro funcional y presencia en dos o mas contextos antes de formular hipotesis.",
+      "referencia_apa": "DuPaul, G. J., Power, T. J., Anastopoulos, A. D., & Reid, R. (2016). ADHD Rating Scale-5 for Children and Adolescents: Checklists, norms, and clinical interpretation. Guilford Press."
+    },
+    {
+      "id": "abas-3",
+      "nombre": "Sistema de Evaluacion de la Conducta Adaptativa-3",
+      "sigla": "ABAS-3",
+      "autores_o_editorial": "Harrison y Oakland (2015) / WPS - TEA Ediciones",
+      "grupo_equivalencia": "conducta_adaptativa",
+      "propositos": ["formulacion_diagnostica", "monitoreo"],
+      "dominios": ["conducta_adaptativa"],
+      "nivel_general": 2,
+      "matriz_hipotesis": {
+        "discapacidad_intelectual": {
+          "rol": "nuclear",
+          "nivel": 2,
+          "justificacion": "Evalua los dominios conceptual, social y practico requeridos para el criterio B en DSM-5-TR."
+        },
+        "tea": {
+          "rol": "nuclear",
+          "nivel": 2,
+          "justificacion": "Cuantifica autonomia funcional en diez areas adaptativas para definir apoyos individualizados."
+        },
+        "tdah": {
+          "rol": "complementario",
+          "nivel": 3,
+          "justificacion": "Util cuando se necesita medir repercusion cotidiana en autodireccion y habilidades practicas."
+        }
+      },
+      "edad_min_meses": 0,
+      "edad_max_meses": 1079,
+      "informantes": ["cuidadores", "docente", "autorreporte"],
+      "tiempo_estimado_min": 20,
+      "tipo_licencia": "comercial_protegido",
+      "requiere_acreditacion_editorial": true,
+      "baremos_locales_verificados": false,
+      "alerta_interpretacion": "Versiones por rango de 0 a 89 anos (autorreporte disponible en adultos de 16 a 89 anos). Evitar duplicar con Vineland-3 en el mismo proceso.",
+      "referencia_apa": "Harrison, P. L., & Oakland, T. (2015). Adaptive Behavior Assessment System, Third Edition (ABAS-3). Western Psychological Services."
+    },
+    {
+      "id": "d2",
+      "nombre": "Test de Atencion d2",
+      "sigla": "d2",
+      "autores_o_editorial": "Brickenkamp (2002) / TEA Ediciones",
+      "grupo_equivalencia": "atencion_cancelacion",
+      "propositos": ["cribado", "formulacion_diagnostica", "monitoreo"],
+      "dominios": ["atencion_sostenida_selectiva", "funciones_ejecutivas"],
+      "nivel_general": 2,
+      "matriz_hipotesis": {
+        "tdah": {
+          "rol": "complementario",
+          "nivel": 2,
+          "justificacion": "Mide atencion selectiva, concentracion, velocidad de procesamiento y precision bajo limite de tiempo."
+        },
+        "trastorno_especifico_aprendizaje": {
+          "rol": "complementario",
+          "nivel": 3,
+          "justificacion": "Explora rastreo visual rapido y precision atencional en tareas escolares."
+        },
+        "evaluacion_psicoeducativa_transversal": {
+          "rol": "nuclear",
+          "nivel": 1,
+          "justificacion": "Evalua eficiencia atencional y curva de fatiga en escolares, universitarios y adultos."
+        }
+      },
+      "edad_min_meses": 96,
+      "edad_max_meses": 720,
+      "informantes": ["evaluacion_directa"],
+      "tiempo_estimado_min": 10,
+      "tipo_licencia": "comercial_protegido",
+      "requiere_acreditacion_editorial": true,
+      "baremos_locales_verificados": false,
+      "alerta_interpretacion": "Rango habitual de 8 a 60 anos segun manual (verificar tambien si se dispone de la edicion revisada d2-R). No sustituye el diagnostico clinico multi-informante.",
+      "referencia_apa": "Brickenkamp, R. (2002). d2, Test de Atencion (N. Seisdedos, Adap.). TEA Ediciones."
+    },
+    {
+      "id": "proesc",
+      "nombre": "Evaluacion de los Procesos de Escritura",
+      "sigla": "PROESC",
+      "autores_o_editorial": "Cuetos, Ramos y Ruano (2002) / TEA Ediciones",
+      "propositos": ["formulacion_diagnostica", "monitoreo"],
+      "dominios": ["procesos_aprendizaje", "procesos_escritura"],
+      "nivel_general": 2,
+      "matriz_hipotesis": {
+        "trastorno_especifico_aprendizaje": {
+          "rol": "nuclear",
+          "nivel": 2,
+          "justificacion": "Evalua procesos fonologicos, ortografia arbitraria y reglada, acentuacion y composicion escrita."
+        }
+      },
+      "edad_min_meses": 96,
+      "edad_max_meses": 191,
+      "informantes": ["evaluacion_directa"],
+      "tiempo_estimado_min": 45,
+      "tipo_licencia": "comercial_protegido",
+      "requiere_acreditacion_editorial": true,
+      "baremos_locales_verificados": false,
+      "alerta_interpretacion": "Dirigida de 3.o de primaria a 4.o de secundaria (aprox. 8 a 15 anos). Nota: la edicion oficial de TEA Ediciones es PROESC (no PROESC-R); confirmar baremos segun grado escolar.",
+      "referencia_apa": "Cuetos, F., Ramos, J. L., & Ruano, E. (2002). PROESC. Evaluacion de los Procesos de Escritura. TEA Ediciones."
+    },
+    {
+      "id": "ppvt-iii",
+      "nombre": "Test de Vocabulario en Imagenes Peabody-III",
+      "sigla": "PPVT-III",
+      "autores_o_editorial": "Dunn y Dunn (1997) / Pearson - TEA Ediciones",
+      "propositos": ["cribado", "formulacion_diagnostica"],
+      "dominios": ["comunicacion_lenguaje"],
+      "nivel_general": 1,
+      "matriz_hipotesis": {
+        "trastornos_comunicacion": {
+          "rol": "nuclear",
+          "nivel": 1,
+          "justificacion": "Mide vocabulario receptivo auditivo sin exigir respuesta verbal expresiva."
+        },
+        "tea": {
+          "rol": "complementario",
+          "nivel": 2,
+          "justificacion": "Util para estimar comprension lexica en evaluados con lenguaje expresivo limitado."
+        },
+        "trastorno_especifico_aprendizaje": {
+          "rol": "complementario",
+          "nivel": 2,
+          "justificacion": "Explora vocabulario receptivo como base de la comprension lectora."
+        },
+        "discapacidad_intelectual": {
+          "rol": "diferencial",
+          "nivel": 3,
+          "justificacion": "Sirve solo como cribado de aptitud verbal receptiva; nunca reemplaza una escala completa de inteligencia."
+        }
+      },
+      "edad_min_meses": 30,
+      "edad_max_meses": 1080,
+      "informantes": ["evaluacion_directa"],
+      "tiempo_estimado_min": 15,
+      "tipo_licencia": "comercial_protegido",
+      "requiere_acreditacion_editorial": true,
+      "baremos_locales_verificados": false,
+      "alerta_interpretacion": "Aplicable de 2:6 a 90 anos. Considerar regionalismos lexicos del espanol peruano al interpretar items culturales.",
+      "referencia_apa": "Dunn, L. M., & Dunn, L. M. (1997). Peabody Picture Vocabulary Test-Third Edition (PPVT-III). American Guidance Service."
+    },
+    {
+      "id": "tema-3",
+      "nombre": "Test de Competencia Matematica Basica-3",
+      "sigla": "TEMA-3",
+      "autores_o_editorial": "Ginsburg y Baroody (2003) / PRO-ED - TEA Ediciones",
+      "grupo_equivalencia": "competencia_matematica_temprana",
+      "propositos": ["cribado", "formulacion_diagnostica", "monitoreo"],
+      "dominios": ["procesos_aprendizaje", "procesos_matematicos"],
+      "nivel_general": 2,
+      "matriz_hipotesis": {
+        "trastorno_especifico_aprendizaje": {
+          "rol": "nuclear",
+          "nivel": 2,
+          "justificacion": "Evalua competencias matematicas informales y formales (conteo, comparacion, hechos numericos y calculo) para detectar dificultades matematicas."
+        }
+      },
+      "edad_min_meses": 36,
+      "edad_max_meses": 107,
+      "informantes": ["evaluacion_directa"],
+      "tiempo_estimado_min": 40,
+      "tipo_licencia": "comercial_protegido",
+      "requiere_acreditacion_editorial": true,
+      "baremos_locales_verificados": false,
+      "alerta_interpretacion": "Cubre de 3:0 a 8:11 anos. Valorar escolarizacion previa y oportunidades de instruccion antes de plantear hipotesis de trastorno del aprendizaje con dificultad matematica.",
+      "referencia_apa": "Ginsburg, H. P., & Baroody, A. J. (2003). Test of Early Mathematics Ability-Third Edition (TEMA-3). PRO-ED."
+    },
+    {
+      "id": "tedi-math",
+      "nombre": "Test para el Diagnostico de las Competencias Basicas en Matematicas",
+      "sigla": "TEDI-MATH",
+      "autores_o_editorial": "Gregoire, Noel y Van Nieuwenhoven (2005) / TEA Ediciones",
+      "grupo_equivalencia": "competencia_matematica_temprana",
+      "propositos": ["formulacion_diagnostica"],
+      "dominios": ["procesos_aprendizaje", "procesos_matematicos"],
+      "nivel_general": 2,
+      "matriz_hipotesis": {
+        "trastorno_especifico_aprendizaje": {
+          "rol": "nuclear",
+          "nivel": 2,
+          "justificacion": "Bateria neurocognitiva especifica para conteo, numeracion, comprension del sistema decimal, operaciones logicas y calculo."
+        }
+      },
+      "edad_min_meses": 48,
+      "edad_max_meses": 107,
+      "informantes": ["evaluacion_directa"],
+      "tiempo_estimado_min": 50,
+      "tipo_licencia": "comercial_protegido",
+      "requiere_acreditacion_editorial": true,
+      "baremos_locales_verificados": false,
+      "alerta_interpretacion": "Aplicable de 4 a 8 anos (2.o de inicial a 3.o de primaria). Evitar duplicar con TEMA-3 salvo necesidad de profundizacion cualitativa por subproceso.",
+      "referencia_apa": "Gregoire, J., Noel, M.-P., & Van Nieuwenhoven, C. (2005). TEDI-MATH. Test para el Diagnostico de las Competencias Basicas en Matematicas (M. J. Sueiro & J. Perena, Adap.). TEA Ediciones."
+    },
+    {
+      "id": "keymath-3",
+      "nombre": "Evaluacion Diagnostica de Matematicas KeyMath-3",
+      "sigla": "KeyMath-3",
+      "autores_o_editorial": "Connolly (2007) / Pearson",
+      "propositos": ["formulacion_diagnostica", "monitoreo"],
+      "dominios": ["procesos_aprendizaje", "procesos_matematicos"],
+      "nivel_general": 2,
+      "matriz_hipotesis": {
+        "trastorno_especifico_aprendizaje": {
+          "rol": "nuclear",
+          "nivel": 2,
+          "justificacion": "Evalua conceptos basicos, operaciones y resolucion de problemas matematicos desde preescolar hasta adultez joven."
+        }
+      },
+      "edad_min_meses": 54,
+      "edad_max_meses": 263,
+      "informantes": ["evaluacion_directa"],
+      "tiempo_estimado_min": 60,
+      "tipo_licencia": "comercial_protegido",
+      "requiere_acreditacion_editorial": true,
+      "baremos_locales_verificados": false,
+      "alerta_interpretacion": "Cubre de 4:6 a 21:11 anos en su manual original en ingles. Verificar disponibilidad de adaptacion linguistica y baremos locales; para 5 a 16 anos en espanol considerar tambien subpruebas de aritmetica de ENI-2.",
+      "referencia_apa": "Connolly, A. J. (2007). KeyMath-3 Diagnostic Assessment. Pearson."
+    },
+    {
+      "id": "cars-2",
+      "nombre": "Escala de Evaluacion del Autismo Infantil, Segunda Edicion",
+      "sigla": "CARS2",
+      "autores_o_editorial": "Schopler, Van Bourgondien, Wellman y Love (2010) / WPS",
+      "propositos": ["cribado", "formulacion_diagnostica", "monitoreo"],
+      "dominios": ["interaccion_social_tea", "comunicacion_lenguaje"],
+      "nivel_general": 2,
+      "matriz_hipotesis": {
+        "tea": {
+          "rol": "nuclear",
+          "nivel": 2,
+          "justificacion": "Cuantifica la presencia y severidad de sintomas del espectro autista integrando observacion directa y reporte de cuidadores."
+        }
+      },
+      "edad_min_meses": 24,
+      "edad_max_meses": 1080,
+      "informantes": ["evaluacion_directa", "cuidadores"],
+      "tiempo_estimado_min": 25,
+      "tipo_licencia": "comercial_protegido",
+      "requiere_acreditacion_editorial": true,
+      "baremos_locales_verificados": false,
+      "alerta_interpretacion": "Seleccionar version estandar (CARS2-ST) o de alto funcionamiento (CARS2-HF desde 6 anos con fluidez verbal). Complementar con historia evolutiva y observacion especializada cuando haya duda diagnostica.",
+      "referencia_apa": "Schopler, E., Van Bourgondien, M. E., Wellman, G. J., & Love, S. R. (2010). Childhood Autism Rating Scale, Second Edition (CARS2). Western Psychological Services."
+    },
+    {
+      "id": "diva-5",
+      "nombre": "Entrevista Diagnostica del TDAH en Adultos (5.a edicion)",
+      "sigla": "DIVA-5",
+      "autores_o_editorial": "Kooij, Francken, Bron y Wynchank (2019) / DIVA Foundation",
+      "propositos": ["formulacion_diagnostica"],
+      "dominios": ["atencion_hiperactividad"],
+      "nivel_general": 2,
+      "matriz_hipotesis": {
+        "tdah": {
+          "rol": "nuclear",
+          "nivel": 2,
+          "justificacion": "Entrevista semiestructurada de referencia para evaluar criterios DSM-5/DSM-5-TR de TDAH en la infancia y la adultez con ejemplos de deterioro."
+        }
+      },
+      "edad_min_meses": 216,
+      "edad_max_meses": 1200,
+      "informantes": ["evaluacion_directa", "autorreporte", "cuidadores"],
+      "tiempo_estimado_min": 75,
+      "tipo_licencia": "licencia_registro_oficial",
+      "requiere_acreditacion_editorial": true,
+      "baremos_locales_verificados": false,
+      "alerta_interpretacion": "Requiere aplicacion por clinico entrenado y, en lo posible, entrevista con un informante colateral (familiar o pareja) para corroborar sintomas antes de los 12 anos.",
+      "referencia_apa": "Kooij, J. J. S., Francken, M. H., Bron, T. I., & Wynchank, D. (2019). Diagnostic Interview for ADHD in Adults (DIVA-5). DIVA Foundation."
+    },
+    {
+      "id": "rias",
+      "nombre": "Escalas de Inteligencia de Reynolds",
+      "sigla": "RIAS",
+      "autores_o_editorial": "Reynolds y Kamphaus (2003) / PAR - TEA Ediciones",
+      "grupo_equivalencia": "capacidad_intelectual",
+      "propositos": ["cribado", "formulacion_diagnostica"],
+      "dominios": ["capacidad_intelectual"],
+      "nivel_general": 2,
+      "matriz_hipotesis": {
+        "discapacidad_intelectual": {
+          "rol": "nuclear",
+          "nivel": 2,
+          "justificacion": "Evalua inteligencia verbal, no verbal y memoria general con menor carga motriz y menor tiempo de aplicacion."
+        },
+        "trastorno_especifico_aprendizaje": {
+          "rol": "complementario",
+          "nivel": 2,
+          "justificacion": "Estima capacidad intelectual general y memoria para descarte diferencial."
+        },
+        "tea": {
+          "rol": "complementario",
+          "nivel": 3,
+          "justificacion": "Alternativa mas breve cuando una escala extensa genera fatiga excesiva."
+        },
+        "tdah": {
+          "rol": "diferencial",
+          "nivel": 3,
+          "justificacion": "Aporta estimacion cognitiva general sin pruebas cronometradas intensivas; no diagnostica TDAH."
+        },
+        "evaluacion_psicoeducativa_transversal": {
+          "rol": "nuclear",
+          "nivel": 2,
+          "justificacion": "Evaluacion intelectual general a lo largo del ciclo vital (3 a 94 anos)."
+        }
+      },
+      "edad_min_meses": 36,
+      "edad_max_meses": 1128,
+      "informantes": ["evaluacion_directa"],
+      "tiempo_estimado_min": 40,
+      "tipo_licencia": "comercial_protegido",
+      "requiere_acreditacion_editorial": true,
+      "baremos_locales_verificados": false,
+      "alerta_interpretacion": "Cubre de 3 a 94 anos. Evitar aplicar junto a escalas Wechsler en el mismo periodo para prevenir sobre-evaluacion y efecto de practica.",
+      "referencia_apa": "Reynolds, C. R., & Kamphaus, R. W. (2003). Reynolds Intellectual Assessment Scales (RIAS). Psychological Assessment Resources."
+    },
+    {
+      "id": "toni-4",
+      "nombre": "Test de Inteligencia No Verbal-4",
+      "sigla": "TONI-4",
+      "autores_o_editorial": "Brown, Sherbenou y Johnsen (2010) / PRO-ED - TEA Ediciones",
+      "propositos": ["cribado", "formulacion_diagnostica"],
+      "dominios": ["capacidad_intelectual"],
+      "nivel_general": 2,
+      "matriz_hipotesis": {
+        "discapacidad_intelectual": {
+          "rol": "complementario",
+          "nivel": 2,
+          "justificacion": "Evalua razonamiento fluido abstracto libre de carga verbal y cultural; valiosa ante barreras del lenguaje o auditivas."
+        },
+        "trastornos_comunicacion": {
+          "rol": "nuclear",
+          "nivel": 2,
+          "justificacion": "Estima razonamiento no verbal sin penalizar el rendimiento por dificultades del lenguaje oral."
+        },
+        "tea": {
+          "rol": "complementario",
+          "nivel": 2,
+          "justificacion": "Pertinente para estimar razonamiento fluido en personas autistas minimamente verbales."
+        },
+        "evaluacion_psicoeducativa_transversal": {
+          "rol": "complementario",
+          "nivel": 1,
+          "justificacion": "Cribado breve de razonamiento abstracto no verbal (6 a 89 anos)."
+        }
+      },
+      "edad_min_meses": 72,
+      "edad_max_meses": 1079,
+      "informantes": ["evaluacion_directa"],
+      "tiempo_estimado_min": 20,
+      "tipo_licencia": "comercial_protegido",
+      "requiere_acreditacion_editorial": true,
+      "baremos_locales_verificados": false,
+      "alerta_interpretacion": "Mide unicamente razonamiento abstracto no verbal; no sustituye una bateria multicomponente cuando se requiere perfil cognitivo completo.",
+      "referencia_apa": "Brown, L., Sherbenou, R. J., & Johnsen, S. K. (2010). Test of Nonverbal Intelligence-Fourth Edition (TONI-4). PRO-ED."
+    },
+    {
+      "id": "maci",
+      "nombre": "Inventario Clinico para Adolescentes de Millon",
+      "sigla": "MACI",
+      "autores_o_editorial": "Millon (1993) / Pearson - TEA Ediciones",
+      "propositos": ["formulacion_diagnostica"],
+      "dominios": ["personalidad_rasgos", "socioemocional_internalizante", "conducta_externalizante"],
+      "nivel_general": 3,
+      "matriz_hipotesis": {
+        "trastornos_personalidad_y_patrones": {
+          "rol": "nuclear",
+          "nivel": 3,
+          "justificacion": "Explora prototipos emergentes de personalidad, preocupaciones expresadas y sindromes clinicos en adolescentes."
+        },
+        "trastornos_conducta_disruptiva": {
+          "rol": "complementario",
+          "nivel": 3,
+          "justificacion": "Aporta hipotesis sobre inclinacion a la transgresion, impulsividad y conflictos interpersonales."
+        },
+        "trastornos_ansiedad": {
+          "rol": "complementario",
+          "nivel": 3,
+          "justificacion": "Valora sentimientos ansiosos dentro del perfil global adolescente."
+        },
+        "trastornos_depresivos": {
+          "rol": "complementario",
+          "nivel": 3,
+          "justificacion": "Evalua afecto depresivo y tendencia suicida como indicadores clinicos prioritarios."
+        }
+      },
+      "edad_min_meses": 156,
+      "edad_max_meses": 239,
+      "informantes": ["autorreporte"],
+      "tiempo_estimado_min": 30,
+      "tipo_licencia": "comercial_protegido",
+      "requiere_acreditacion_editorial": true,
+      "baremos_locales_verificados": false,
+      "alerta_interpretacion": "Solo para adolescentes de 13 a 19 anos en contexto clinico (existe edicion actualizada MACI-II). Revisar indices modificadores y evitar etiquetar trastornos de personalidad rigidos en menores.",
+      "referencia_apa": "Millon, T. (1993). Millon Adolescent Clinical Inventory (MACI). National Computer Systems."
+    },
+    {
+      "id": "eni-2",
+      "nombre": "Evaluacion Neuropsicologica Infantil-2",
+      "sigla": "ENI-2",
+      "autores_o_editorial": "Matute, Rosselli, Ardila y Ostrosky (2013) / Editorial El Manual Moderno",
+      "propositos": ["formulacion_diagnostica"],
+      "dominios": [
+        "perfil_neuropsicologico",
+        "funciones_ejecutivas",
+        "atencion_sostenida_selectiva",
+        "comunicacion_lenguaje",
+        "procesos_aprendizaje",
+        "procesos_escritura",
+        "procesos_matematicos"
+      ],
+      "nivel_general": 3,
+      "matriz_hipotesis": {
+        "trastorno_especifico_aprendizaje": {
+          "rol": "nuclear",
+          "nivel": 3,
+          "justificacion": "Evalua de manera integrada lectura, escritura, aritmetica y procesos neuropsicologicos subyacentes (5 a 16 anos)."
+        },
+        "tdah": {
+          "rol": "complementario",
+          "nivel": 3,
+          "justificacion": "Permite seleccionar subpruebas de atencion, memoria y funciones ejecutivas para caracterizar fortalezas y debilidades cognitivas."
+        },
+        "trastornos_comunicacion": {
+          "rol": "complementario",
+          "nivel": 3,
+          "justificacion": "Incluye dominios de repeticion, expresion, comprension y habilidades metalinguisticas."
+        },
+        "tea": {
+          "rol": "complementario",
+          "nivel": 3,
+          "justificacion": "Util para perfil neuropsicologico flexible en ninos y adolescentes con TEA de alto funcionamiento."
+        },
+        "evaluacion_psicoeducativa_transversal": {
+          "rol": "nuclear",
+          "nivel": 3,
+          "justificacion": "Bateria neuropsicologica integral disenada originalmente para poblacion hispanohablante."
+        }
+      },
+      "edad_min_meses": 60,
+      "edad_max_meses": 203,
+      "informantes": ["evaluacion_directa"],
+      "tiempo_estimado_min": 180,
+      "tipo_licencia": "comercial_protegido",
+      "requiere_acreditacion_editorial": true,
+      "baremos_locales_verificados": false,
+      "alerta_interpretacion": "Bateria extensa (5 a 16 anos) que se aplica en varias sesiones o por dominios seleccionados segun hipotesis. Verificar baremos por pais y evitar fatiga.",
+      "referencia_apa": "Matute, E., Rosselli, M., Ardila, A., & Ostrosky, F. (2013). Evaluacion Neuropsicologica Infantil (ENI-2). Editorial El Manual Moderno."
+    },
+    {
+      "id": "16pf-5",
+      "nombre": "Cuestionario Factorial de Personalidad (5.a edicion)",
+      "sigla": "16PF-5",
+      "autores_o_editorial": "Cattell, Cattell y Cattell (1993) / IPAT - TEA Ediciones",
+      "propositos": ["formulacion_diagnostica"],
+      "dominios": ["personalidad_rasgos"],
+      "nivel_general": 2,
+      "matriz_hipotesis": {
+        "evaluacion_psicoeducativa_transversal": {
+          "rol": "nuclear",
+          "nivel": 2,
+          "justificacion": "Evalua 16 escalas primarias y 5 dimensiones globales de personalidad normal para orientacion, perfil clinico o evaluacion laboral."
+        },
+        "trastornos_personalidad_y_patrones": {
+          "rol": "complementario",
+          "nivel": 3,
+          "justificacion": "Aporta perfil dimensional de rasgos; no es un instrumento diagnostico de trastornos de la personalidad."
+        }
+      },
+      "edad_min_meses": 192,
+      "edad_max_meses": 1200,
+      "informantes": ["autorreporte"],
+      "tiempo_estimado_min": 45,
+      "tipo_licencia": "comercial_protegido",
+      "requiere_acreditacion_editorial": true,
+      "baremos_locales_verificados": false,
+      "alerta_interpretacion": "Adolescentes desde 16 anos y adultos. Revisar escalas de estilos de respuesta (manipulacion de la imagen, infrecuencia y aquiescencia) antes de interpretar.",
+      "referencia_apa": "Cattell, R. B., Cattell, A. K., & Cattell, H. E. P. (1993). Sixteen Personality Factor Questionnaire (16PF), Fifth Edition. Institute for Personality and Ability Testing."
+    },
+    {
+      "id": "idare",
+      "nombre": "Inventario de Ansiedad Rasgo-Estado (adaptacion latinoamericana)",
+      "sigla": "IDARE",
+      "autores_o_editorial": "Spielberger y Diaz-Guerrero (1975) / Editorial El Manual Moderno",
+      "grupo_equivalencia": "ansiedad_estado_rasgo",
+      "propositos": ["cribado", "formulacion_diagnostica", "monitoreo"],
+      "dominios": ["socioemocional_internalizante"],
+      "nivel_general": 1,
+      "matriz_hipotesis": {
+        "trastornos_ansiedad": {
+          "rol": "nuclear",
+          "nivel": 1,
+          "justificacion": "Adaptacion latinoamericana del STAI para evaluar ansiedad como estado transitorio y rasgo relativamente estable."
+        },
+        "evaluacion_psicoeducativa_transversal": {
+          "rol": "complementario",
+          "nivel": 2,
+          "justificacion": "Util para tamizaje y seguimiento de ansiedad en contextos universitarios o clinicos."
+        }
+      },
+      "edad_min_meses": 180,
+      "edad_max_meses": 1200,
+      "informantes": ["autorreporte"],
+      "tiempo_estimado_min": 15,
+      "tipo_licencia": "comercial_protegido",
+      "requiere_acreditacion_editorial": true,
+      "baremos_locales_verificados": false,
+      "alerta_interpretacion": "Equivale al STAI; elegir solo una version segun disponibilidad de baremos locales. No establece diagnostico sin entrevista clinica.",
+      "referencia_apa": "Spielberger, C. D., & Diaz-Guerrero, R. (1975). IDARE. Inventario de Ansiedad: Rasgo-Estado. Editorial El Manual Moderno."
+    },
+    {
+      "id": "idere",
+      "nombre": "Inventario de Depresion Rasgo-Estado",
+      "sigla": "IDERE",
+      "autores_o_editorial": "Adaptacion latinoamericana del modelo rasgo-estado (vease tambien IDER: Spielberger, Agudelo y Buela-Casal, 2008)",
+      "grupo_equivalencia": "depresion_autoinforme",
+      "propositos": ["cribado", "monitoreo"],
+      "dominios": ["socioemocional_internalizante"],
+      "nivel_general": 1,
+      "matriz_hipotesis": {
+        "trastornos_depresivos": {
+          "rol": "nuclear",
+          "nivel": 1,
+          "justificacion": "Diferencia afecto depresivo situacional (estado) de predisposicion depresiva sostenida (rasgo)."
+        },
+        "evaluacion_psicoeducativa_transversal": {
+          "rol": "complementario",
+          "nivel": 2,
+          "justificacion": "Aporta tamizaje afectivo en poblacion adolescente mayor y adulta."
+        }
+      },
+      "edad_min_meses": 180,
+      "edad_max_meses": 1200,
+      "informantes": ["autorreporte"],
+      "tiempo_estimado_min": 15,
+      "tipo_licencia": "verificar_licencia_edicion",
+      "requiere_acreditacion_editorial": false,
+      "baremos_locales_verificados": false,
+      "alerta_interpretacion": "Verificar la edicion exacta y validacion local utilizada (IDERE regional o IDER de TEA Ediciones). No reemplaza la entrevista clinica ni la evaluacion directa de riesgo suicida.",
+      "referencia_apa": "Verificar manual local del IDERE empleado; para la version espanola estandarizada vease: Spielberger, C. D., Agudelo, D., & Buela-Casal, G. (2008). IDER. Inventario de Depresion Estado-Rasgo. TEA Ediciones."
+    },
+    {
+      "id": "cpq",
+      "nombre": "Cuestionario de Personalidad para Ninos",
+      "sigla": "CPQ",
+      "autores_o_editorial": "Porter y Cattell (1975) / IPAT - TEA Ediciones",
+      "propositos": ["formulacion_diagnostica"],
+      "dominios": ["personalidad_rasgos", "socioemocional_internalizante"],
+      "nivel_general": 2,
+      "matriz_hipotesis": {
+        "evaluacion_psicoeducativa_transversal": {
+          "rol": "nuclear",
+          "nivel": 2,
+          "justificacion": "Evalua 14 factores primarios y dimensiones globales de personalidad en ninos de 8 a 12 anos."
+        },
+        "trastornos_conducta_disruptiva": {
+          "rol": "complementario",
+          "nivel": 3,
+          "justificacion": "Aporta indicadores dimensionales de autocontrol, excitabilidad y ajuste emocional infantil."
+        }
+      },
+      "edad_min_meses": 96,
+      "edad_max_meses": 155,
+      "informantes": ["autorreporte"],
+      "tiempo_estimado_min": 40,
+      "tipo_licencia": "comercial_protegido",
+      "requiere_acreditacion_editorial": true,
+      "baremos_locales_verificados": false,
+      "alerta_interpretacion": "Requiere nivel lector acorde a 8-12 anos (puede aplicarse en dos partes para evitar fatiga). Evalua rasgos normales y no sustituye escalas clinicas multi-informante.",
+      "referencia_apa": "Porter, R. B., & Cattell, R. B. (1975). Children's Personality Questionnaire (CPQ). Institute for Personality and Ability Testing."
+    },
+    {
+      "id": "fes-moos",
+      "nombre": "Escala de Clima Social Familiar",
+      "sigla": "FES",
+      "autores_o_editorial": "Moos, Moos y Trickett (1974) / CPP - TEA Ediciones",
+      "propositos": ["formulacion_diagnostica", "monitoreo"],
+      "dominios": ["clima_familiar_contexto"],
+      "nivel_general": 2,
+      "matriz_hipotesis": {
+        "factores_contextuales_familiares": {
+          "rol": "nuclear",
+          "nivel": 2,
+          "justificacion": "Evalua las dimensiones de relaciones (cohesion, expresividad, conflicto), desarrollo y estabilidad en el entorno familiar."
+        },
+        "trastornos_conducta_disruptiva": {
+          "rol": "complementario",
+          "nivel": 2,
+          "justificacion": "Identifica variables familiares de conflicto, organizacion o control relevantes para la formulacion conductual."
+        },
+        "trastornos_ansiedad": {
+          "rol": "complementario",
+          "nivel": 3,
+          "justificacion": "Explora factores protectores o estresores percibidos dentro de la dinamica del hogar."
+        },
+        "trastornos_depresivos": {
+          "rol": "complementario",
+          "nivel": 3,
+          "justificacion": "Valora cohesion y apoyo familiar percibido como variable contextual clave."
+        }
+      },
+      "edad_min_meses": 132,
+      "edad_max_meses": 1200,
+      "informantes": ["autorreporte", "cuidadores"],
+      "tiempo_estimado_min": 20,
+      "tipo_licencia": "comercial_protegido",
+      "requiere_acreditacion_editorial": true,
+      "baremos_locales_verificados": false,
+      "alerta_interpretacion": "Puede responderse por adolescentes (desde aprox. 11-12 anos) y padres/cuidadores para comparar percepciones del hogar. Verificar baremos regionales vigentes.",
+      "referencia_apa": "Moos, R. H., Moos, B. S., & Trickett, E. J. (1974). Family Environment Scale (FES). Consulting Psychologists Press."
+    },
+    {
+      "id": "baron-ice-na",
+      "nombre": "Inventario de Inteligencia Emocional de Bar-On: Version para Ninos y Adolescentes",
+      "sigla": "BarOn ICE:NA",
+      "autores_o_editorial": "Bar-On y Parker (2000) / MHS",
+      "propositos": ["cribado", "formulacion_diagnostica", "monitoreo"],
+      "dominios": ["inteligencia_emocional", "socioemocional_internalizante"],
+      "nivel_general": 2,
+      "matriz_hipotesis": {
+        "evaluacion_psicoeducativa_transversal": {
+          "rol": "nuclear",
+          "nivel": 2,
+          "justificacion": "Evalua competencias intrapersonales, interpersonales, manejo del estres y adaptabilidad en poblacion escolar."
+        },
+        "trastornos_conducta_disruptiva": {
+          "rol": "complementario",
+          "nivel": 3,
+          "justificacion": "Identifica recursos y brechas en manejo del estres y habilidades socioemocionales para disenar intervencion."
+        },
+        "trastornos_ansiedad": {
+          "rol": "complementario",
+          "nivel": 3,
+          "justificacion": "Explora tolerancia al estres y estado de animo general como factores protectores o de vulnerabilidad."
+        }
+      },
+      "edad_min_meses": 84,
+      "edad_max_meses": 216,
+      "informantes": ["autorreporte"],
+      "tiempo_estimado_min": 25,
+      "tipo_licencia": "comercial_protegido",
+      "requiere_acreditacion_editorial": true,
+      "baremos_locales_verificados": false,
+      "alerta_interpretacion": "Cubre de 7 a 18 anos (verificar disponibilidad de adaptacion y baremos peruanos vigentes, forma completa o abreviada). Revisar indice de inconsistencia e impresion positiva.",
+      "referencia_apa": "Bar-On, R., & Parker, J. D. A. (2000). BarOn Emotional Quotient Inventory: Youth Version (BarOn EQ-i:YV). Multi-Health Systems."
+    },
+    {
+      "id": "baron-ice-adultos",
+      "nombre": "Inventario de Cociente Emocional de Bar-On (Version Adultos)",
+      "sigla": "BarOn ICE",
+      "autores_o_editorial": "Bar-On (1997) / MHS",
+      "propositos": ["formulacion_diagnostica", "monitoreo"],
+      "dominios": ["inteligencia_emocional", "socioemocional_internalizante"],
+      "nivel_general": 2,
+      "matriz_hipotesis": {
+        "evaluacion_psicoeducativa_transversal": {
+          "rol": "nuclear",
+          "nivel": 2,
+          "justificacion": "Evalua inteligencia emocional y social (intrapersonal, interpersonal, adaptabilidad, manejo del estres y estado de animo)."
+        },
+        "trastornos_ansiedad": {
+          "rol": "complementario",
+          "nivel": 3,
+          "justificacion": "Aporta perfil de recursos de afrontamiento y manejo del estres; no es prueba diagnostica."
+        },
+        "trastornos_depresivos": {
+          "rol": "complementario",
+          "nivel": 3,
+          "justificacion": "Valora competencias socioemocionales y bienestar percibido como apoyo a la formulacion."
+        }
+      },
+      "edad_min_meses": 192,
+      "edad_max_meses": 1200,
+      "informantes": ["autorreporte"],
+      "tiempo_estimado_min": 35,
+      "tipo_licencia": "comercial_protegido",
+      "requiere_acreditacion_editorial": true,
+      "baremos_locales_verificados": false,
+      "alerta_interpretacion": "Dirigido a jovenes y adultos (desde 16 anos en manual original; revisar baremos de adaptacion peruana y escalas de validez).",
+      "referencia_apa": "Bar-On, R. (1997). BarOn Emotional Quotient Inventory (EQ-i): Technical manual. Multi-Health Systems."
     }
   ]
 }

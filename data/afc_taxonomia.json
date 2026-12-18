@@ -1,0 +1,107 @@
+{
+  "version_esquema": "1.1.0",
+  "tipos_om_efecto": {
+    "no_identificada": "No identificada / por explorar",
+    "oe": "OE - Operacion de Establecimiento (aumenta valor del reforzador y evoca conducta)",
+    "oa": "OA - Operacion de Abolicion (disminuye valor del reforzador y reduce conducta)"
+  },
+  "tipos_om_origen": {
+    "no_aplica": "No aplica / sin especificar",
+    "omi": "OMI (UMO) - Incondicionada (biologica: privacion, dolor, fatiga, estimulo aversivo)",
+    "omc_s": "OMC-S (CMO-S) - Condicionada Sustituta (emparejada previamente con otra OM)",
+    "omc_r": "OMC-R (CMO-R) - Condicionada Reflexiva (senala empeoramiento o mejora; establece su propia terminacion como reforzador)",
+    "omc_t": "OMC-T (CMO-T) - Condicionada Transitiva (establece el valor de otro estimulo necesario para acceder al reforzador)"
+  },
+  "tipos_evocador_clasico": {
+    "ec_primero": "EC - Estimulo Condicionado externo (primer orden)",
+    "ec_superior": "EC de orden superior o generalizado",
+    "ec_recuerdo_imagen": "Evento privado evocado (recuerdo, imagen mental o pensamiento actuando como EC)",
+    "ec_interoceptivo": "Estimulo interoceptivo o sensacion corporal (EC interno)",
+    "ei": "EI - Estimulo Incondicionado (evoca RI sin aprendizaje previo)"
+  },
+  "relaciones_evocador": {
+    "inicial": "Estimulo evocador inicial",
+    "paralelo_simultaneo": "En paralelo / compuesto (actua junto a los anteriores: sumacion o ambivalencia)",
+    "encadenado_desde_rc": "Encadenado desde la RC anterior (la RC previa actua ahora como nuevo EC)"
+  },
+  "valencias_evocador": {
+    "aversiva": "Valencia aversiva (ansiedad, miedo, malestar, culpa)",
+    "apetitiva": "Valencia apetitiva (alivio, anhelo, activacion agradable)",
+    "mixta_ambivalente": "Valencia mixta / ambivalente",
+    "cognitiva_neutra": "Cognitiva / mnemica (recuerdo, imagen o pensamiento puente)"
+  },
+  "procesos_consecuencia": {
+    "en_exploracion": "En exploracion descriptiva (aun sin confirmar)",
+    "r_positivo": "Reforzamiento positivo (R+): se agrega estimulo y aumenta probabilidad",
+    "r_negativo_escape": "Reforzamiento negativo - Escape (R- Escape): se retira aversivo ya presente",
+    "r_negativo_evitacion": "Reforzamiento negativo - Evitacion (R- Evitacion): se previene aversivo futuro",
+    "c_positivo": "Castigo positivo (C+): se agrega estimulo aversivo y disminuye probabilidad",
+    "c_negativo": "Castigo negativo (C-): se retira reforzador y disminuye probabilidad",
+    "extincion": "Extincion: se suspende el reforzador que mantenia la conducta"
+  },
+  "funciones_conducta": [
+    {
+      "id": "r_pos_atencion",
+      "etiqueta": "Reforzamiento social positivo - Atencion",
+      "grupo": "Social positivo",
+      "clase_badge": "badge-func-pos",
+      "descripcion": "Acceso a atencion social (verbal, gestual, consuelo o reprimenda) mediada por otras personas."
+    },
+    {
+      "id": "r_pos_tangible",
+      "etiqueta": "Reforzamiento social positivo - Tangibles o actividades",
+      "grupo": "Social positivo",
+      "clase_badge": "badge-func-pos",
+      "descripcion": "Acceso a objetos, privilegios o actividades preferidas mediadas por otros."
+    },
+    {
+      "id": "r_neg_escape_social",
+      "etiqueta": "Reforzamiento social negativo - ESCAPE",
+      "grupo": "Social negativo (escape frente a evitacion)",
+      "clase_badge": "badge-func-escape",
+      "descripcion": "Interrumpe, reduce o finaliza una demanda o estimulo social aversivo que YA esta presente."
+    },
+    {
+      "id": "r_neg_evitacion_social",
+      "etiqueta": "Reforzamiento social negativo - EVITACION",
+      "grupo": "Social negativo (escape frente a evitacion)",
+      "clase_badge": "badge-func-evitacion",
+      "descripcion": "Previene, pospone o impide la aparicion de una demanda o evento aversivo que AUN no ha ocurrido."
+    },
+    {
+      "id": "r_pos_automatico",
+      "etiqueta": "Reforzamiento automatico positivo (sensorial / perceptivo)",
+      "grupo": "Automatico (sin mediacion social)",
+      "clase_badge": "badge-func-auto",
+      "descripcion": "Produce estimulacion sensorial, motora o perceptiva reforzante por si misma."
+    },
+    {
+      "id": "r_neg_escape_automatico",
+      "etiqueta": "Reforzamiento automatico negativo - ESCAPE interno",
+      "grupo": "Automatico (sin mediacion social)",
+      "clase_badge": "badge-func-escape",
+      "descripcion": "Alivia o atenua un malestar fisico, ansiedad o tension que YA esta presente sin mediacion de otros."
+    },
+    {
+      "id": "r_neg_evitacion_automatico",
+      "etiqueta": "Reforzamiento automatico negativo - EVITACION interna",
+      "grupo": "Automatico (sin mediacion social)",
+      "clase_badge": "badge-func-evitacion",
+      "descripcion": "Previene o posterga la aparicion de malestar emocional, fisiologico o pensamientos aversivos anticipados."
+    },
+    {
+      "id": "funcion_evocadora_clasica",
+      "etiqueta": "Funcion evocadora (Condicionamiento clasico: EI/EC -> RI/RC)",
+      "grupo": "Componente respondiente (Froxan)",
+      "clase_badge": "badge-func-clasico",
+      "descripcion": "La respuesta es elicitada por uno o mas estimulos evocadores (en paralelo o encadenados) y puede iniciar una cadena operante."
+    },
+    {
+      "id": "en_exploracion",
+      "etiqueta": "En exploracion / hipotesis preliminar abierta",
+      "grupo": "Estado metodologico",
+      "clase_badge": "badge-nivel",
+      "descripcion": "Se requiere mayor observacion directa o manipulacion controlada antes de asignar funcion definitiva."
+    }
+  ]
+}

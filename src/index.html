@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Psicología Aplicada - Apoyo a la Decisión</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231E40AF'/%3E%3Ctext x='32' y='45' font-size='38' text-anchor='middle' fill='white' font-family='serif'%3E%CE%A8%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="css/tokens.css">
+    <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+    <div class="layout">
+        <aside class="sidebar">
+            <div class="marca">
+                <h1>Psicología Aplicada</h1>
+                <p>Entorno local de apoyo técnico</p>
+            </div>
+
+            <nav class="grupo-nav" aria-label="Área Clínica-Conductual">
+                <h2>Área Clínica-Conductual</h2>
+                <button class="nav-btn activo" data-vista="inicio">1. Inicio y resguardo</button>
+                <button class="nav-btn" data-vista="recomendador">2. Recomendador de evaluación</button>
+                <button class="nav-btn" data-vista="afc">3. Análisis funcional (AFC)</button>
+                <button class="nav-btn" data-vista="objetivos">4. Objetivos y seguimiento</button>
+            </nav>
+
+            <nav class="grupo-nav educativo" aria-label="Área de Psicología Educativa">
+                <h2>Psicología Educativa</h2>
+                <button class="nav-btn" data-vista="educativo">5. Talleres y planes escolares</button>
+            </nav>
+        </aside>
+
+        <div class="contenedor-principal">
+            <header class="topbar">
+                <div id="estado-caso" class="estado-caso">Sin caso activo en sesión</div>
+                <span id="badge-consentimiento" class="badge badge-pendiente">Consentimiento pendiente</span>
+            </header>
+
+            <main class="contenido">
+                <!-- Vista 1: Inicio y Compuerta Etica -->
+                <section id="vista-inicio" class="vista visible">
+                    <h2 class="vista-titulo">Inicio y resguardo ético</h2>
+                    <p class="vista-subtitulo">Registra el código seudonimizado del caso y confirma el consentimiento informado antes de habilitar el recomendador.</p>
+
+                    <div class="alerta alerta-etica">
+                        <strong>Modo prototipo en memoria:</strong> los datos ingresados aquí no se envían a internet y se borran al recargar la página. Utiliza únicamente códigos o casos ficticios hasta implementar el cifrado local.
+                    </div>
+
+                    <div class="tarjeta">
+                        <form id="form-consentimiento">
+                            <div class="grid-form">
+                                <div class="campo">
+                                    <label for="codigo-caso">Código o pseudónimo del caso</label>
+                                    <input type="text" id="codigo-caso" placeholder="Ej. CASO-PRUEBA-01" required>
+                                </div>
+
+                                <div class="campo">
+                                    <label for="edad-anios">Edad (años cumplidos)</label>
+                                    <input type="number" id="edad-anios" min="0" max="100" value="18" required>
+                                </div>
+
+                                <div class="campo">
+                                    <label for="edad-meses">Meses adicionales (0 a 11)</label>
+                                    <input type="number" id="edad-meses" min="0" max="11" value="0" required>
+                                </div>
+
+                                <div class="campo">
+                                    <label for="fecha-consentimiento">Fecha del consentimiento</label>
+                                    <input type="date" id="fecha-consentimiento" required>
+                                </div>
+
+                                <div class="campo">
+                                    <label for="responsable-consentimiento">Quién otorga el consentimiento</label>
+                                    <select id="responsable-consentimiento" required>
+                                        <option value="evaluado">Evaluado (mayor de edad)</option>
+                                        <option value="representante_legal">Madre, padre o representante legal</option>
+                                        <option value="convenio_institucional">Convenio institucional educativo</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="campo" style="margin-bottom: 16px;">
+                                <label class="check-item">
+                                    <input type="checkbox" id="consentimiento-ok" required>
+                                    <span>Confirmo que cuento con consentimiento informado válido (y asentimiento cuando corresponda) resguardado fuera de esta aplicación.</span>
+                                </label>
+                            </div>
+
+                            <button type="submit" class="btn-primario">Activar sesión de trabajo</button>
+                        </form>
+                    </div>
+
+                    <div id="mensaje-inicio" class="oculto"></div>
+                </section>
+
+                <!-- Vista 2: Recomendador de Evaluacion -->
+                <section id="vista-recomendador" class="vista">
+                    <h2 class="vista-titulo">Recomendador de evaluación</h2>
+                    <p class="vista-subtitulo">Filtra metadatos teóricos de tu catálogo local según edad, propósito, dominio e informantes disponibles.</p>
+
+                    <div id="bloqueo-recomendador" class="tarjeta">
+                        <div class="alerta alerta-etica">
+                            <strong>Compuerta ética activa:</strong> primero debes registrar un código de caso y confirmar el estado del consentimiento informado en la sección <em>Inicio y resguardo</em>.
+                        </div>
+                        <button type="button" id="btn-ir-inicio" class="btn-primario">Ir a Inicio y resguardo</button>
+                    </div>
+
+                    <div id="panel-recomendador" class="oculto">
+                        <div class="tarjeta">
+                            <form id="form-recomendador">
+                                <div class="grid-form">
+                                    <div class="campo">
+                                        <label for="filtro-proposito">Propósito evaluativo</label>
+                                        <select id="filtro-proposito">
+                                            <option value="todos">Todos los propósitos</option>
+                                            <option value="cribado">Cribado o tamizaje</option>
+                                            <option value="formulacion_diagnostica">Formulación diagnóstica</option>
+                                            <option value="monitoreo">Monitoreo de progreso</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="campo">
+                                        <label for="filtro-dsm5tr">Hipótesis DSM-5-TR o foco de evaluación</label>
+                                        <select id="filtro-dsm5tr">
+                                            <option value="todos">Todas las hipótesis o focos</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="campo">
+                                        <label for="filtro-alcance">Precisión por hipótesis</label>
+                                        <select id="filtro-alcance">
+                                            <option value="solo_nuclear">Solo instrumentos nucleares (máxima precisión)</option>
+                                            <option value="nuclear_y_complementario" selected>Nucleares + complementarios</option>
+                                            <option value="todos_incluyendo_diferencial">Incluir también descarte diferencial</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="campo">
+                                        <label for="filtro-dominio">Dominio funcional</label>
+                                        <select id="filtro-dominio">
+                                            <option value="todos">Todos los dominios</option>
+                                        </select>
+                                    </div>
+                                    <div class="campo">
+                                        <label for="filtro-busqueda">Buscar por sigla o nombre</label>
+                                        <input type="text" id="filtro-busqueda" placeholder="Ej. CARAS, matematica, Moos...">
+                                    </div>
+                                </div>
+
+                                <div class="campo" style="margin-bottom: 14px;">
+                                    <label>Fuentes e informantes disponibles</label>
+                                    <div class="grupo-checks">
+                                        <label class="check-item">
+                                            <input type="checkbox" name="informante" value="evaluacion_directa" checked>
+                                            <span>Evaluación directa con el evaluado</span>
+                                        </label>
+                                        <label class="check-item">
+                                            <input type="checkbox" name="informante" value="autorreporte" checked>
+                                            <span>Autorreporte</span>
+                                        </label>
+                                        <label class="check-item">
+                                            <input type="checkbox" name="informante" value="cuidadores" checked>
+                                            <span>Cuidadores</span>
+                                        </label>
+                                        <label class="check-item">
+                                            <input type="checkbox" name="informante" value="docente" checked>
+                                            <span>Docente</span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="campo" style="margin-bottom: 16px;">
+                                    <label class="check-item">
+                                        <input type="checkbox" id="filtro-acreditado" checked>
+                                        <span>Incluir instrumentos que requieren acreditación editorial</span>
+                                    </label>
+                                </div>
+
+                                <button type="submit" class="btn-primario">Generar propuesta escalonada</button>
+                            </form>
+                        </div>
+
+                        <div id="resumen-catalogo"></div>
+                        <div id="resultados-recomendador"></div>
+                    </div>
+                </section>
+
+                <!-- Vista 3: Analisis Funcional de la Conducta (AFC) -->
+                <section id="vista-afc" class="vista">
+                    <h2 class="vista-titulo">Análisis funcional de la conducta (AFC)</h2>
+                    <p class="vista-subtitulo">Alterna entre el modelo ABA de cuatro términos y el enfoque clínico integrado (condicionamiento clásico y operante), construyendo múltiples cadenas y eslabones multifuncionales.</p>
+
+                    <div id="bloqueo-afc" class="tarjeta">
+                        <div class="alerta alerta-etica">
+                            <strong>Compuerta ética activa:</strong> primero registra un código de caso y confirma el consentimiento informado en <em>Inicio y resguardo</em> para habilitar el registro de AFC.
+                        </div>
+                        <button type="button" id="btn-ir-inicio-afc" class="btn-primario">Ir a Inicio y resguardo</button>
+                    </div>
+
+                    <div id="panel-afc" class="oculto">
+                        <div id="resumen-taxonomia-afc"></div>
+
+                        <!-- Selector de modo AFC -->
+                        <div class="tarjeta">
+                            <div class="cabecera-seccion">
+                                <div>
+                                    <h3>Modalidad de análisis funcional</h3>
+                                    <p class="texto-suave">Puedes cambiar el enfoque según el perfil del caso o combinar eslabones en tus cadenas.</p>
+                                </div>
+                                <div class="toggle-modo-afc" role="group" aria-label="Tipo de AFC">
+                                    <button type="button" class="btn-modo-afc activo" data-modo="aba_cuatro_terminos">
+                                        ABA (4 términos: OM - A - B - C)
+                                    </button>
+                                    <button type="button" class="btn-modo-afc" data-modo="clinico_integrado">
+                                        Clínico integrado (Froxán: Clásico + Operante)
+                                    </button>
+                                </div>
+                            </div>
+                            <div id="nota-teorica-afc" class="justificacion-clinica" style="margin-top: 12px; margin-bottom: 0;"></div>
+                        </div>
+
+                        <!-- Gestor de multiples cadenas conductuales -->
+                        <div class="tarjeta">
+                            <div class="cabecera-seccion">
+                                <h3>Cadenas conductuales del caso</h3>
+                                <button type="button" id="btn-exportar-afc" class="btn-secundario">Descargar síntesis AFC (.txt)</button>
+                            </div>
+
+                            <div id="lista-tabs-cadenas" class="tabs-cadenas"></div>
+
+                            <form id="form-nueva-cadena" class="grid-form-inline">
+                                <div class="campo">
+                                    <label for="nombre-nueva-cadena">Nombre de nueva cadena conductual</label>
+                                    <input type="text" id="nombre-nueva-cadena" placeholder="Ej. Cadena 2: Rechazo de tareas en casa">
+                                </div>
+                                <div class="campo">
+                                    <label for="contexto-nueva-cadena">Contexto o situación general</label>
+                                    <input type="text" id="contexto-nueva-cadena" placeholder="Ej. Tarde, escritorio, presencia de madre">
+                                </div>
+                                <div class="campo campo-boton">
+                                    <button type="submit" class="btn-secundario">+ Crear cadena</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Formulario de eslabon dentro de la cadena activa -->
+                        <div class="tarjeta">
+                            <div class="cabecera-seccion" style="margin-bottom: 14px;">
+                                <div>
+                                    <h3 id="titulo-cadena-activa">Cadena activa</h3>
+                                    <p id="contexto-cadena-activa" class="texto-suave"></p>
+                                </div>
+                                <div class="acciones-inline">
+                                    <button type="button" id="btn-enlazar-anterior" class="btn-secundario" disabled>
+                                        Enlazar desde el eslabón anterior
+                                    </button>
+                                    <button type="button" id="btn-eliminar-cadena" class="btn-peligro">
+                                        Eliminar cadena
+                                    </button>
+                                </div>
+                            </div>
+
+                            <form id="form-eslabon-afc">
+                                <!-- Bloque 1: Modo ABA 4 terminos -->
+                                <div id="bloque-aba">
+                                    <div class="subbloque-afc">
+                                        <h4>1. Operación Motivadora (OM)</h4>
+                                        <div class="grid-form">
+                                            <div class="campo">
+                                                <label for="aba-om-efecto">Efecto direccional (OE / OA)</label>
+                                                <select id="aba-om-efecto"></select>
+                                            </div>
+                                            <div class="campo">
+                                                <label for="aba-om-origen">Tipo de OM (Incondicionada / Condicionada)</label>
+                                                <select id="aba-om-origen"></select>
+                                            </div>
+                                        </div>
+                                        <div class="campo">
+                                            <label for="aba-om-desc">Descripción de la operación motivadora</label>
+                                            <textarea id="aba-om-desc" rows="2" placeholder="Ej. Privación de descanso, transición abrupta hacia tarea difícil (OMC-R) o falta de acceso al objeto (OMC-T)."></textarea>
+                                        </div>
+                                    </div>
+
+                                    <div class="subbloque-afc">
+                                        <h4>2. Antecedente inmediato (A)</h4>
+                                        <div class="grid-form">
+                                            <div class="campo">
+                                                <label for="aba-ant-tipo">Función del antecedente</label>
+                                                <select id="aba-ant-tipo">
+                                                    <option value="Estímulo discriminativo (Ed)">Estímulo discriminativo (Ed)</option>
+                                                    <option value="Estímulo delta (EΔ)">Estímulo delta (EΔ)</option>
+                                                    <option value="Contexto antecedente inmediato">Contexto antecedente inmediato</option>
+                                                </select>
+                                            </div>
+                                            <div class="campo">
+                                                <label for="aba-ant-desc">Descripción del antecedente</label>
+                                                <textarea id="aba-ant-desc" rows="2" placeholder="Ej. La docente entrega ficha de matemática e indica iniciar en silencio."></textarea>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="subbloque-afc">
+                                        <h4>3. Conducta definida operacionalmente (B / R)</h4>
+                                        <div class="grid-form">
+                                            <div class="campo">
+                                                <label for="aba-conducta">Topografía observable y medible *</label>
+                                                <textarea id="aba-conducta" rows="2" placeholder="Ej. Empuja el cuaderno fuera de la mesa, grita y se cubre los oídos."></textarea>
+                                            </div>
+                                            <div class="campo">
+                                                <label for="aba-parametros">Parámetros (frecuencia, duración, latencia, intensidad)</label>
+                                                <input type="text" id="aba-parametros" placeholder="Ej. Latencia 10 s, duración 3 min, intensidad moderada">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="subbloque-afc">
+                                        <h4>4. Consecuencia inmediata (C)</h4>
+                                        <div class="grid-form">
+                                            <div class="campo">
+                                                <label for="aba-consecuencia">Cambio ambiental inmediato *</label>
+                                                <textarea id="aba-consecuencia" rows="2" placeholder="Ej. Se retira la ficha y se le permite salir al pasillo por 5 minutos."></textarea>
+                                            </div>
+                                            <div class="campo">
+                                                <label for="aba-proceso">Proceso operante principal</label>
+                                                <select id="aba-proceso"></select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Bloque 2: Modo Clinico Integrado (Froxan: Clasico + Operante) -->
+                                <div id="bloque-clinico" class="oculto">
+                                    <div class="subbloque-afc">
+                                        <h4>1. Variables disposicionales y contexto motivacional</h4>
+                                        <div class="grid-form">
+                                            <div class="campo">
+                                                <label for="cli-disp-organismo">Variables disposicionales del organismo</label>
+                                                <textarea id="cli-disp-organismo" rows="2" placeholder="Ej. Historia de críticas públicas, privación de sueño, agotamiento, repertorio limitado de regulación."></textarea>
+                                            </div>
+                                            <div class="campo">
+                                                <label for="cli-disp-entorno">Variables disposicionales del entorno</label>
+                                                <textarea id="cli-disp-entorno" rows="2" placeholder="Ej. Alta sobrecarga laboral, exigencia evaluativa constante, escasa red de apoyo."></textarea>
+                                            </div>
+                                        </div>
+                                        <div class="grid-form">
+                                            <div class="campo">
+                                                <label for="cli-om-efecto">Precisión OM - Efecto direccional (opcional)</label>
+                                                <select id="cli-om-efecto"></select>
+                                            </div>
+                                            <div class="campo">
+                                                <label for="cli-om-origen">Precisión OM - Tipo (opcional)</label>
+                                                <select id="cli-om-origen"></select>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="subbloque-afc subbloque-clasico">
+                                        <h4>2. Condicionamiento Clásico - Estímulos Evocadores (en paralelo o encadenados)</h4>
+                                        <p class="texto-suave" style="margin-bottom: 10px;">
+                                            Puedes agregar varios estímulos evocadores simultáneos (sumación o ambivalencia) o encadenar una respuesta evocada previa (p. ej., un recuerdo) para que actúe como nuevo EC.
+                                        </p>
+
+                                        <div id="lista-evocadores-borrador" class="lista-evocadores"></div>
+
+                                        <div class="grid-form">
+                                            <div class="campo">
+                                                <label for="cli-evoc-relacion">Relación en la secuencia clásica</label>
+                                                <select id="cli-evoc-relacion"></select>
+                                            </div>
+                                            <div class="campo">
+                                                <label for="cli-evoc-tipo">Tipo de estímulo evocador</label>
+                                                <select id="cli-evoc-tipo"></select>
+                                            </div>
+                                            <div class="campo">
+                                                <label for="cli-evoc-valencia">Valencia / naturaleza</label>
+                                                <select id="cli-evoc-valencia"></select>
+                                            </div>
+                                        </div>
+
+                                        <div class="grid-form">
+                                            <div class="campo">
+                                                <label for="cli-evoc-estimulo">Estímulo evocador (EI o EC)</label>
+                                                <textarea id="cli-evoc-estimulo" rows="2" placeholder="Ej. Escucha una canción asociada a una ruptura (EC1) o recuerda una crítica previa (EC2)."></textarea>
+                                            </div>
+                                            <div class="campo">
+                                                <label for="cli-evoc-respuesta">Respuesta evocada (RI / RC)</label>
+                                                <textarea id="cli-evoc-respuesta" rows="2" placeholder="Ej. Evoca el recuerdo vívido de la discusión (RC1) o taquicardia y tristeza intensa (RC2)."></textarea>
+                                            </div>
+                                        </div>
+
+                                        <div class="acciones-inline">
+                                            <button type="button" id="btn-agregar-evocador" class="btn-secundario">
+                                                + Agregar estímulo evocador al eslabón
+                                            </button>
+                                            <button type="button" id="btn-encadenar-rc" class="btn-evoc-cadena">
+                                                ↳ Usar esta/última RC como nuevo EC
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div class="subbloque-afc">
+                                        <h4>3. Puente Clásico-Operante y Secuencia Operante (Ed -> R -> Ec)</h4>
+                                        <div class="campo" style="margin-bottom: 12px;">
+                                            <label for="cli-puente-ed">Estímulo discriminativo (Ed / EΔ) o enlace desde la RC</label>
+                                            <textarea id="cli-puente-ed" rows="2" placeholder="Ej. La propia activación fisiológica (RC) actúa como Ed / OMC-R señalando alivio inmediato si cancela la reunión."></textarea>
+                                        </div>
+                                        <div class="grid-form">
+                                            <div class="campo">
+                                                <label for="cli-operante-r">Conducta operante (manifiesta o encubierta)</label>
+                                                <textarea id="cli-operante-r" rows="2" placeholder="Ej. Envía excusa médica para no asistir y se queda revisando el celular."></textarea>
+                                            </div>
+                                            <div class="campo">
+                                                <label for="cli-proceso">Proceso operante a corto plazo</label>
+                                                <select id="cli-proceso"></select>
+                                            </div>
+                                        </div>
+                                        <div class="grid-form">
+                                            <div class="campo">
+                                                <label for="cli-cons-corto">Consecuencia inmediata (corto plazo)</label>
+                                                <textarea id="cli-cons-corto" rows="2" placeholder="Ej. Descenso inmediato de la ansiedad anticipatoria y postergación de la exposición (R- Evitación)."></textarea>
+                                            </div>
+                                            <div class="campo">
+                                                <label for="cli-cons-largo">Consecuencia a mediano / largo plazo (coste clínico)</label>
+                                                <textarea id="cli-cons-largo" rows="2" placeholder="Ej. Mantenimiento del miedo condicionado, culpa y deterioro del desempeño laboral."></textarea>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Bloque comun: Funciones multiples (diferenciando Escape vs Evitacion) -->
+                                <div class="subbloque-afc">
+                                    <h4>Hipótesis de funciones de la conducta (puedes marcar más de una)</h4>
+                                    <p class="texto-suave" style="margin-bottom: 10px;">
+                                        Diferencia temporal clave: <strong>Escape</strong> interrumpe un aversivo <em>ya presente</em>; <strong>Evitación</strong> previene un aversivo <em>que aún no ocurre</em>.
+                                    </p>
+                                    <div id="contenedor-funciones-afc" class="grid-funciones"></div>
+                                </div>
+
+                                <div id="alerta-form-afc" class="oculto"></div>
+
+                                <button type="submit" class="btn-primario">Agregar eslabón a la cadena activa</button>
+                            </form>
+                        </div>
+
+                        <!-- Visualizacion de la cadena activa -->
+                        <div class="tarjeta">
+                            <h3>Secuencia visual de la cadena activa</h3>
+                            <p class="texto-suave" style="margin-bottom: 14px;">Cada eslabón se conecta en orden cronológico para observar cómo una consecuencia o respuesta dispara el eslabón siguiente.</p>
+                            <div id="contenedor-cadena-visual"></div>
+                        </div>
+
+                        <!-- Sintesis multifuncional de todas las cadenas del caso -->
+                        <div class="tarjeta">
+                            <h3>Síntesis funcional global del caso (todas las cadenas)</h3>
+                            <div id="sintesis-funcional-caso"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="vista-objetivos" class="vista">
+                    <h2 class="vista-titulo">Objetivos operacionales y seguimiento</h2>
+                    <div class="tarjeta">Módulo planificado para vincular técnicas conductuales y metas medibles.</div>
+                </section>
+
+                <section id="vista-educativo" class="vista">
+                    <h2 class="vista-titulo">Estudio de Psicología Educativa</h2>
+                    <div class="tarjeta">Módulo planificado para construir talleres, planes por niveles (MTSS) y guías docentes.</div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>
