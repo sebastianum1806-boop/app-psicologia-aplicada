@@ -1,17 +1,18 @@
+import { inicializarAsistenteAfc } from "./asistente_afc.js";
 const estadoAfc = {
     taxonomia: null,
     casoActivo: null,
     modoActivo: "aba_cuatro_terminos",
     cadenasPorCaso: new Map(),
     cadenaActivaId: null,
-    evocadoresBorrador: []
+    elicitadoresBorrador: []
 };
 
 const NOTAS_TEORICAS = {
     aba_cuatro_terminos:
-        "Enfoque ABA de cuatro términos (Skinner, 1953; Michael, 1993; Laraway et al., 2003; Cooper et al., 2020): registra Operaciones Motivadoras (OE/OA y su origen OMI, OMC-S, OMC-R u OMC-T), Antecedente discriminativo (Ed/EΔ), Conducta operacional (B) y Consecuencia inmediata (C).",
+        "Enfoque ABA de cuatro términos (Skinner, 1953; Michael, 1993; Laraway et al., 2003; Cooper et al., 2020): registra Operaciones Motivadoras (efecto evocador de la OE o abativo de la OA; origen OMI, OMC-S, OMC-R u OMC-T), Antecedente discriminativo evocador (Ed/EΔ), Conducta operante (B) y Consecuencia inmediata (C).",
     clinico_integrado:
-        "Enfoque clínico integrado para adultos (Froxán Parga, 2020; Skinner, 1953): combina variables disposicionales, múltiples estímulos evocadores (en paralelo o encadenados EC1 -> RC1/EC2 -> RC2) y secuencia operante con consecuencias a corto y largo plazo."
+        "Enfoque clínico integrado para adultos (Froxán Parga, 2020; Skinner, 1953): combina variables disposicionales, estímulos elicitadores en condicionamiento clásico (EC1 -> RC1/EC2 -> RC2) y secuencia operante donde Ed u OM evocan la conducta R con consecuencias a corto y largo plazo."
 };
 
 async function cargarTaxonomiaAfc() {
@@ -133,50 +134,50 @@ function crearCajaTermino(titulo, contenido, claseExtra = "") {
     return box;
 }
 
-function crearCajaClasica(evocadores) {
+function crearCajaClasica(elicitadores) {
     const box = document.createElement("div");
     box.className = "termino-box clasico";
 
     const titulo = document.createElement("strong");
-    titulo.textContent = `2. Cond. Clásico (${evocadores.length} evocador/es)`;
+    titulo.textContent = `2. Cond. Clásico (${elicitadores.length} elicitador/es)`;
     box.appendChild(titulo);
 
-    if (!evocadores || evocadores.length === 0) {
+    if (!elicitadores || elicitadores.length === 0) {
         const p = document.createElement("p");
         p.textContent = "Sin componente clásico registrado";
         box.appendChild(p);
         return box;
     }
 
-    const dicTipo = estadoAfc.taxonomia?.tipos_evocador_clasico || {};
-    const dicVal = estadoAfc.taxonomia?.valencias_evocador || {};
+    const dicTipo = estadoAfc.taxonomia?.tipos_elicitador_clasico || {};
+    const dicVal = estadoAfc.taxonomia?.valencias_elicitador || {};
 
-    evocadores.forEach((ev, idx) => {
+    elicitadores.forEach((el, idx) => {
         if (idx > 0) {
             const conector = document.createElement("div");
             conector.className = "evocador-conector";
             conector.textContent =
-                ev.relacion === "encadenado_desde_rc"
+                el.relacion === "encadenado_desde_rc"
                     ? `↳ RC${idx} actúa ahora como EC${idx + 1} (encadenamiento respondiente)`
                     : `+ En paralelo / compuesto con EC${idx}`;
             box.appendChild(conector);
         }
 
         const paso = document.createElement("div");
-        const esEncadenado = idx > 0 && ev.relacion === "encadenado_desde_rc";
+        const esEncadenado = idx > 0 && el.relacion === "encadenado_desde_rc";
         paso.className = `evocador-paso-visual ${esEncadenado ? "es-encadenado" : ""}`.trim();
 
         const meta = document.createElement("div");
         meta.style.fontSize = "0.78rem";
         meta.style.color = "#6B21A8";
         meta.style.fontWeight = "600";
-        meta.textContent = `Paso ${idx + 1}: ${dicTipo[ev.tipo] || ev.tipo} | ${dicVal[ev.valencia] || ev.valencia}`;
+        meta.textContent = `Paso ${idx + 1}: ${dicTipo[el.tipo] || el.tipo} | ${dicVal[el.valencia] || el.valencia}`;
 
         const lineaEc = document.createElement("p");
-        lineaEc.textContent = `EC${idx + 1}/EI: ${ev.estimulo || "-"}`;
+        lineaEc.textContent = `EC${idx + 1}/EI: ${el.estimulo || "-"}`;
 
         const lineaRc = document.createElement("p");
-        lineaRc.textContent = `-> RC${idx + 1}/RI: ${ev.respuesta || "-"}`;
+        lineaRc.textContent = `-> RC${idx + 1}/RI: ${el.respuesta || "-"}`;
 
         paso.append(meta, lineaEc, lineaRc);
         box.appendChild(paso);
@@ -185,31 +186,31 @@ function crearCajaClasica(evocadores) {
     return box;
 }
 
-function renderizarEvocadoresBorrador() {
-    const contenedor = document.getElementById("lista-evocadores-borrador");
+function renderizarElicitadoresBorrador() {
+    const contenedor = document.getElementById("lista-elicitadores-borrador");
     if (!contenedor) return;
     contenedor.textContent = "";
 
-    if (estadoAfc.evocadoresBorrador.length === 0) {
+    if (estadoAfc.elicitadoresBorrador.length === 0) {
         return;
     }
 
-    const dicTipo = estadoAfc.taxonomia?.tipos_evocador_clasico || {};
-    const dicVal = estadoAfc.taxonomia?.valencias_evocador || {};
+    const dicTipo = estadoAfc.taxonomia?.tipos_elicitador_clasico || {};
+    const dicVal = estadoAfc.taxonomia?.valencias_elicitador || {};
 
-    estadoAfc.evocadoresBorrador.forEach((ev, idx) => {
+    estadoAfc.elicitadoresBorrador.forEach((el, idx) => {
         if (idx > 0) {
             const conector = document.createElement("div");
             conector.className = "evocador-conector";
             conector.textContent =
-                ev.relacion === "encadenado_desde_rc"
+                el.relacion === "encadenado_desde_rc"
                     ? `↳ Encadenado: la RC${idx} previa actúa como EC${idx + 1}`
                     : `+ En paralelo / compuesto (sumación o ambivalencia)`;
             contenedor.appendChild(conector);
         }
 
         const item = document.createElement("div");
-        const esEncadenado = idx > 0 && ev.relacion === "encadenado_desde_rc";
+        const esEncadenado = idx > 0 && el.relacion === "encadenado_desde_rc";
         item.className = `evocador-borrador-item ${esEncadenado ? "es-encadenado" : ""}`.trim();
 
         const cab = document.createElement("div");
@@ -217,7 +218,7 @@ function renderizarEvocadoresBorrador() {
 
         const titulo = document.createElement("strong");
         titulo.style.color = "#6B21A8";
-        titulo.textContent = `Evocador ${idx + 1} (${dicVal[ev.valencia] || ev.valencia})`;
+        titulo.textContent = `Elicitador ${idx + 1} (${dicVal[el.valencia] || el.valencia})`;
 
         const btnQuitar = document.createElement("button");
         btnQuitar.type = "button";
@@ -226,30 +227,30 @@ function renderizarEvocadoresBorrador() {
         btnQuitar.style.fontSize = "0.78rem";
         btnQuitar.textContent = "Quitar";
         btnQuitar.addEventListener("click", () => {
-            estadoAfc.evocadoresBorrador.splice(idx, 1);
-            renderizarEvocadoresBorrador();
+            estadoAfc.elicitadoresBorrador.splice(idx, 1);
+            renderizarElicitadoresBorrador();
         });
 
         cab.append(titulo, btnQuitar);
 
         const tipoTxt = document.createElement("p");
         tipoTxt.className = "texto-suave";
-        tipoTxt.textContent = dicTipo[ev.tipo] || ev.tipo;
+        tipoTxt.textContent = dicTipo[el.tipo] || el.tipo;
 
         const det = document.createElement("p");
-        det.textContent = `EC/EI: ${ev.estimulo || "-"}  ->  RC/RI: ${ev.respuesta || "-"}`;
+        det.textContent = `EC/EI: ${el.estimulo || "-"}  ->  RC/RI: ${el.respuesta || "-"}`;
 
         item.append(cab, tipoTxt, det);
         contenedor.appendChild(item);
     });
 }
 
-function agregarEvocadorDesdeCampos({ silencioso = false } = {}) {
-    const elRel = document.getElementById("cli-evoc-relacion");
-    const elTipo = document.getElementById("cli-evoc-tipo");
-    const elVal = document.getElementById("cli-evoc-valencia");
-    const elEst = document.getElementById("cli-evoc-estimulo");
-    const elResp = document.getElementById("cli-evoc-respuesta");
+function agregarElicitadorDesdeCampos({ silencioso = false } = {}) {
+    const elRel = document.getElementById("cli-elic-relacion");
+    const elTipo = document.getElementById("cli-elic-tipo");
+    const elVal = document.getElementById("cli-elic-valencia");
+    const elEst = document.getElementById("cli-elic-estimulo");
+    const elResp = document.getElementById("cli-elic-respuesta");
     const alerta = document.getElementById("alerta-form-afc");
 
     const estimulo = elEst?.value.trim() || "";
@@ -258,15 +259,15 @@ function agregarEvocadorDesdeCampos({ silencioso = false } = {}) {
     if (!estimulo && !respuesta) {
         if (!silencioso && alerta) {
             alerta.className = "alerta alerta-error";
-            alerta.textContent = "Escribe al menos el Estímulo evocador (EC/EI) o la Respuesta evocada (RC/RI) antes de agregarlo.";
+            alerta.textContent = "Escribe al menos el Estímulo elicitador (EC/EI) o la Respuesta elicitada (RC/RI) antes de agregarlo.";
         }
         return false;
     }
 
     const relacionEfectiva =
-        estadoAfc.evocadoresBorrador.length === 0 ? "inicial" : elRel?.value || "paralelo_simultaneo";
+        estadoAfc.elicitadoresBorrador.length === 0 ? "inicial" : elRel?.value || "paralelo_simultaneo";
 
-    estadoAfc.evocadoresBorrador.push({
+    estadoAfc.elicitadoresBorrador.push({
         relacion: relacionEfectiva,
         tipo: elTipo?.value || "ec_primero",
         valencia: elVal?.value || "aversiva",
@@ -282,32 +283,32 @@ function agregarEvocadorDesdeCampos({ silencioso = false } = {}) {
         alerta.textContent = "";
     }
 
-    renderizarEvocadoresBorrador();
+    renderizarElicitadoresBorrador();
     return true;
 }
 
 function prepararEncadenamientoDesdeRc() {
-    const elEst = document.getElementById("cli-evoc-estimulo");
-    const elResp = document.getElementById("cli-evoc-respuesta");
-    const elRel = document.getElementById("cli-evoc-relacion");
-    const elTipo = document.getElementById("cli-evoc-tipo");
-    const elVal = document.getElementById("cli-evoc-valencia");
+    const elEst = document.getElementById("cli-elic-estimulo");
+    const elResp = document.getElementById("cli-elic-respuesta");
+    const elRel = document.getElementById("cli-elic-relacion");
+    const elTipo = document.getElementById("cli-elic-tipo");
+    const elVal = document.getElementById("cli-elic-valencia");
     const alerta = document.getElementById("alerta-form-afc");
 
     if (elEst?.value.trim() || elResp?.value.trim()) {
-        agregarEvocadorDesdeCampos({ silencioso: true });
+        agregarElicitadorDesdeCampos({ silencioso: true });
     }
 
-    if (estadoAfc.evocadoresBorrador.length === 0) {
+    if (estadoAfc.elicitadoresBorrador.length === 0) {
         if (alerta) {
             alerta.className = "alerta alerta-error";
             alerta.textContent =
-                "Primero escribe un estímulo evocador y su respuesta (p. ej., un recuerdo) para poder encadenarla como nuevo EC.";
+                "Primero escribe un estímulo elicitador y su respuesta (p. ej., un recuerdo) para poder encadenarla como nuevo EC.";
         }
         return;
     }
 
-    const ultimo = estadoAfc.evocadoresBorrador[estadoAfc.evocadoresBorrador.length - 1];
+    const ultimo = estadoAfc.elicitadoresBorrador[estadoAfc.elicitadoresBorrador.length - 1];
     const textoRcPrevia = ultimo.respuesta || ultimo.estimulo;
 
     if (elRel) elRel.value = "encadenado_desde_rc";
@@ -322,7 +323,7 @@ function prepararEncadenamientoDesdeRc() {
     if (alerta) {
         alerta.className = "alerta alerta-exito";
         alerta.textContent =
-            "Listo: la RC anterior quedó cargada como nuevo EC. Ahora escribe la nueva respuesta evocada (RC) y agrégala.";
+            "Listo: la RC anterior quedó cargada como nuevo EC. Ahora escribe la nueva respuesta elicitada (RC) y agrégala.";
     }
 }
 
@@ -396,14 +397,14 @@ function renderizarCadenaVisual() {
         const acciones = document.createElement("div");
         acciones.className = "badges-grupo";
 
-        if (esClinico && (esl.evocadores?.length || 0) > 1) {
-            const hayCadenaClasica = esl.evocadores.some((ev, i) => i > 0 && ev.relacion === "encadenado_desde_rc");
-            const badgeEvoc = document.createElement("span");
-            badgeEvoc.className = "badge badge-func-clasico";
-            badgeEvoc.textContent = hayCadenaClasica
-                ? `Cadena evocadora (${esl.evocadores.length})`
-                : `Múltiples evocadores (${esl.evocadores.length})`;
-            acciones.appendChild(badgeEvoc);
+        if (esClinico && (esl.elicitadores?.length || 0) > 1) {
+            const hayCadenaClasica = esl.elicitadores.some((el, i) => i > 0 && el.relacion === "encadenado_desde_rc");
+            const badgeElic = document.createElement("span");
+            badgeElic.className = "badge badge-func-clasico";
+            badgeElic.textContent = hayCadenaClasica
+                ? `Cadena elicitadora (${esl.elicitadores.length})`
+                : `Múltiples elicitadores (${esl.elicitadores.length})`;
+            acciones.appendChild(badgeElic);
         }
 
         if (esl.funciones.length > 1) {
@@ -465,7 +466,7 @@ function renderizarCadenaVisual() {
                 .join(" | ");
 
             const operante = [
-                esl.puenteEd ? `Ed/Puente: ${esl.puenteEd}` : null,
+                esl.puenteEd ? `Ed/Puente evocador: ${esl.puenteEd}` : null,
                 esl.conducta ? `R operante: ${esl.conducta}` : null
             ]
                 .filter(Boolean)
@@ -481,7 +482,7 @@ function renderizarCadenaVisual() {
 
             grid.append(
                 crearCajaTermino("1. Variables disposicionales", disp || "No registradas"),
-                crearCajaClasica(esl.evocadores || []),
+                crearCajaClasica(esl.elicitadores || []),
                 crearCajaTermino("3. Secuencia Operante (Ed -> R)", operante || "Solo respondiente"),
                 crearCajaTermino("4. Consecuencias (Corto y Largo Plazo)", consecuencias || "No registradas")
             );
@@ -564,15 +565,15 @@ function enlazarDesdeUltimoEslabon() {
     if (!activa || activa.eslabones.length === 0) return;
 
     const ultimo = activa.eslabones[activa.eslabones.length - 1];
-    const ultimaRc = ultimo.evocadores?.[ultimo.evocadores.length - 1]?.respuesta;
+    const ultimaRc = ultimo.elicitadores?.[ultimo.elicitadores.length - 1]?.respuesta;
     const textoPuente = `Continuación del Eslabón ${activa.eslabones.length}: ${ultimo.consecuencia || ultimaRc || ultimo.conducta}`;
 
     if (estadoAfc.modoActivo === "aba_cuatro_terminos") {
         document.getElementById("aba-ant-desc").value = textoPuente;
     } else {
-        document.getElementById("cli-evoc-estimulo").value = textoPuente;
+        document.getElementById("cli-elic-estimulo").value = textoPuente;
         document.getElementById("cli-puente-ed").value =
-            `Estímulo discriminativo derivado del Eslabón ${activa.eslabones.length}.`;
+            `Estímulo discriminativo evocador derivado del Eslabón ${activa.eslabones.length}.`;
     }
 }
 
@@ -603,17 +604,17 @@ function exportarSintesisTxt() {
                 lineas.push(`    C (Consecuencia): ${esl.consecuencia} [${esl.proceso}]`);
             } else {
                 lineas.push(`    Disposicionales: Org=${esl.dispOrganismo || "-"} | Ent=${esl.dispEntorno || "-"}`);
-                if (esl.evocadores && esl.evocadores.length > 0) {
-                    lineas.push("    Secuencia Clasica:");
-                    esl.evocadores.forEach((ev, idx) => {
+                if (esl.elicitadores && esl.elicitadores.length > 0) {
+                    lineas.push("    Secuencia Clasica (Funcion elicitadora):");
+                    esl.elicitadores.forEach((el, idx) => {
                         const marcaRel =
                             idx === 0
                                 ? "[Inicial]"
-                                : ev.relacion === "encadenado_desde_rc"
+                                : el.relacion === "encadenado_desde_rc"
                                 ? "[Encadenado desde RC previa]"
                                 : "[En paralelo]";
                         lineas.push(
-                            `      ${idx + 1}. ${marcaRel} (${ev.tipo} | ${ev.valencia}) EC/EI: ${ev.estimulo || "-"} -> RC/RI: ${ev.respuesta || "-"}`
+                            `      ${idx + 1}. ${marcaRel} (${el.tipo} | ${el.valencia}) EC/EI: ${el.estimulo || "-"} -> RC/RI: ${el.respuesta || "-"}`
                         );
                     });
                 } else {
@@ -635,13 +636,78 @@ function exportarSintesisTxt() {
     enlace.click();
     URL.revokeObjectURL(url);
 }
+function limpiarResaltadoBorrador() {
+    document
+        .querySelectorAll("#form-eslabon-afc .campo-borrador-ia")
+        .forEach((el) => el.classList.remove("campo-borrador-ia"));
+}
 
+function aplicarBorradorEnFormulario(borrador) {
+    const form = document.getElementById("form-eslabon-afc");
+    const alerta = document.getElementById("alerta-form-afc");
+    if (!form || !borrador) return;
+
+    actualizarModoVisual(borrador.modo);
+    form.reset();
+    limpiarResaltadoBorrador();
+    estadoAfc.elicitadoresBorrador = [];
+
+    const marcar = (id, valor, ignorar = ["", "no_identificada", "no_aplica", "en_exploracion"]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.value = valor ?? "";
+        if (!ignorar.includes(el.value)) {
+            el.classList.add("campo-borrador-ia");
+        }
+    };
+
+    if (borrador.modo === "aba_cuatro_terminos") {
+        marcar("aba-om-efecto", borrador.omEfecto);
+        marcar("aba-om-origen", borrador.omOrigen);
+        marcar("aba-om-desc", borrador.omDesc);
+        marcar("aba-ant-tipo", borrador.antTipo, []);
+        marcar("aba-ant-desc", borrador.antDesc);
+        marcar("aba-conducta", borrador.conducta);
+        marcar("aba-parametros", borrador.parametros);
+        marcar("aba-consecuencia", borrador.consecuencia);
+        marcar("aba-proceso", borrador.proceso);
+    } else {
+        marcar("cli-disp-organismo", borrador.dispOrganismo);
+        marcar("cli-disp-entorno", borrador.dispEntorno);
+        marcar("cli-om-efecto", borrador.omEfecto);
+        marcar("cli-om-origen", borrador.omOrigen);
+        estadoAfc.elicitadoresBorrador = [...(borrador.elicitadores || [])];
+        renderizarElicitadoresBorrador();
+        document
+            .getElementById("lista-elicitadores-borrador")
+            ?.classList.toggle("campo-borrador-ia", estadoAfc.elicitadoresBorrador.length > 0);
+        marcar("cli-puente-ed", borrador.puenteEd);
+        marcar("cli-operante-r", borrador.conducta);
+        marcar("cli-cons-corto", borrador.consecuencia);
+        marcar("cli-proceso", borrador.proceso);
+        marcar("cli-cons-largo", borrador.consLargo);
+    }
+
+    const setFunciones = new Set(borrador.funciones || []);
+    document.querySelectorAll('input[name="funcion_afc"]').forEach((chk) => {
+        const activo = setFunciones.has(chk.value);
+        chk.checked = activo;
+        chk.closest(".funcion-opcion")?.classList.toggle("campo-borrador-ia", activo);
+    });
+
+    if (alerta) {
+        alerta.className = "alerta alerta-etica";
+        alerta.textContent =
+            "Borrador cargado desde el asistente (campos resaltados en ámbar). Revisa, corrige lo necesario y presiona Agregar eslabón a la cadena activa.";
+    }
+    form.scrollIntoView({ behavior: "smooth", block: "start" });
+}
 export function sincronizarCasoAfc(casoActivo) {
     const cambioCaso = estadoAfc.casoActivo?.codigo !== casoActivo?.codigo;
     estadoAfc.casoActivo = casoActivo;
     if (cambioCaso) {
-        estadoAfc.evocadoresBorrador = [];
-        renderizarEvocadoresBorrador();
+        estadoAfc.elicitadoresBorrador = [];
+        renderizarElicitadoresBorrador();
     }
 
     const bloqueo = document.getElementById("bloqueo-afc");
@@ -666,8 +732,8 @@ export async function inicializarAfc({ irAInicio }) {
         btn.addEventListener("click", () => actualizarModoVisual(btn.dataset.modo));
     });
 
-    document.getElementById("btn-agregar-evocador")?.addEventListener("click", () => {
-        agregarEvocadorDesdeCampos({ silencioso: false });
+    document.getElementById("btn-agregar-elicitador")?.addEventListener("click", () => {
+        agregarElicitadorDesdeCampos({ silencioso: false });
     });
 
     document.getElementById("btn-encadenar-rc")?.addEventListener("click", prepararEncadenamientoDesdeRc);
@@ -754,26 +820,26 @@ export async function inicializarAfc({ irAInicio }) {
             };
         } else {
             if (
-                document.getElementById("cli-evoc-estimulo")?.value.trim() ||
-                document.getElementById("cli-evoc-respuesta")?.value.trim()
+                document.getElementById("cli-elic-estimulo")?.value.trim() ||
+                document.getElementById("cli-elic-respuesta")?.value.trim()
             ) {
-                agregarEvocadorDesdeCampos({ silencioso: true });
+                agregarElicitadorDesdeCampos({ silencioso: true });
             }
 
-            const evocadoresFinales = [...estadoAfc.evocadoresBorrador];
+            const elicitadoresFinales = [...estadoAfc.elicitadoresBorrador];
             const conducta = document.getElementById("cli-operante-r").value.trim();
             const consecuencia = document.getElementById("cli-cons-corto").value.trim();
 
-            if (evocadoresFinales.length === 0 && !conducta) {
+            if (elicitadoresFinales.length === 0 && !conducta) {
                 alerta.className = "alerta alerta-error";
                 alerta.textContent =
-                    "En el modo Clínico Integrado debes registrar al menos un Estímulo/Respuesta evocada o una Conducta operante (R).";
+                    "En el modo Clínico Integrado debes registrar al menos un Estímulo/Respuesta elicitada o una Conducta operante (R).";
                 return;
             }
 
             const funcionesFinales = [...funcionesMarcadas];
-            if (evocadoresFinales.length > 0 && !funcionesFinales.includes("funcion_evocadora_clasica")) {
-                funcionesFinales.push("funcion_evocadora_clasica");
+            if (elicitadoresFinales.length > 0 && !funcionesFinales.includes("funcion_elicitadora_clasica")) {
+                funcionesFinales.push("funcion_elicitadora_clasica");
             }
             if (funcionesFinales.length === 0) {
                 alerta.className = "alerta alerta-error";
@@ -787,7 +853,7 @@ export async function inicializarAfc({ irAInicio }) {
                 dispEntorno: document.getElementById("cli-disp-entorno").value.trim(),
                 omEfecto: document.getElementById("cli-om-efecto").value,
                 omOrigen: document.getElementById("cli-om-origen").value,
-                evocadores: evocadoresFinales,
+                elicitadores: elicitadoresFinales,
                 puenteEd: document.getElementById("cli-puente-ed").value.trim(),
                 conducta,
                 consecuencia,
@@ -798,9 +864,10 @@ export async function inicializarAfc({ irAInicio }) {
         }
 
         activa.eslabones.push(nuevoEslabon);
-        estadoAfc.evocadoresBorrador = [];
-        renderizarEvocadoresBorrador();
+        estadoAfc.elicitadoresBorrador = [];
+        renderizarElicitadoresBorrador();
         e.target.reset();
+        limpiarResaltadoBorrador();
         alerta.className = "alerta alerta-exito";
         alerta.textContent = `Eslabón ${activa.eslabones.length} agregado a ${activa.nombre}.`;
         renderizarTodoAfc();
@@ -815,14 +882,23 @@ export async function inicializarAfc({ irAInicio }) {
 
         poblarSelect("cli-om-efecto", estadoAfc.taxonomia.tipos_om_efecto);
         poblarSelect("cli-om-origen", estadoAfc.taxonomia.tipos_om_origen);
-        poblarSelect("cli-evoc-relacion", estadoAfc.taxonomia.relaciones_evocador);
-        poblarSelect("cli-evoc-tipo", estadoAfc.taxonomia.tipos_evocador_clasico);
-        poblarSelect("cli-evoc-valencia", estadoAfc.taxonomia.valencias_evocador);
+        poblarSelect("cli-elic-relacion", estadoAfc.taxonomia.relaciones_elicitador);
+        poblarSelect("cli-elic-tipo", estadoAfc.taxonomia.tipos_elicitador_clasico);
+        poblarSelect("cli-elic-valencia", estadoAfc.taxonomia.valencias_elicitador);
         poblarSelect("cli-proceso", estadoAfc.taxonomia.procesos_consecuencia);
 
         renderizarChecklistFunciones();
         actualizarModoVisual("aba_cuatro_terminos");
+document.getElementById("form-eslabon-afc")?.addEventListener("input", (ev) => {
+            ev.target.classList?.remove("campo-borrador-ia");
+            ev.target.closest?.(".funcion-opcion")?.classList.remove("campo-borrador-ia");
+        });
 
+        inicializarAsistenteAfc({
+            obtenerTaxonomia: () => estadoAfc.taxonomia,
+            obtenerModoActivo: () => estadoAfc.modoActivo,
+            aplicarBorrador: aplicarBorradorEnFormulario
+        });
         if (resumen) {
             resumen.className = "alerta alerta-exito";
             resumen.textContent = `Taxonomía AFC cargada (${estadoAfc.taxonomia.funciones_conducta.length} categorías funcionales, esquema v${estadoAfc.taxonomia.version_esquema}).`;

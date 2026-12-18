@@ -243,6 +243,106 @@
                             </form>
                         </div>
 
+                        <!-- Asistente AFC por IA (BYOK + Puente JSON de respaldo) -->
+                        <div class="tarjeta panel-asistente-ia">
+                            <div class="cabecera-seccion">
+                                <div>
+                                    <h3>Asistente AFC (borrador editable con IA - BYOK)</h3>
+                                    <p class="texto-suave">Describe la situación sin datos identificables; la IA distribuye el relato en los bloques ABA o Froxán diferenciando elicitación clásica y evocación operante, sin inventar datos y sugiriendo preguntas de indagación.</p>
+                                </div>
+                                <span id="byok-estado-clave" class="badge badge-pendiente">Sin clave API configurada</span>
+                            </div>
+
+                            <details class="config-byok" style="margin-top: 12px;">
+                                <summary style="cursor: pointer; font-weight: 600;">Configurar conexión API propia (BYOK)</summary>
+                                <div class="grid-form" style="margin-top: 12px;">
+                                    <div class="campo">
+                                        <label for="byok-proveedor">Proveedor API</label>
+                                        <select id="byok-proveedor">
+                                            <option value="gemini">Google Gemini API</option>
+                                            <option value="openai_compatible">OpenAI / Compatible (OpenRouter, Groq, Ollama local)</option>
+                                        </select>
+                                    </div>
+                                    <div class="campo">
+                                        <label for="byok-modelo">Modelo</label>
+                                        <input type="text" id="byok-modelo" placeholder="Ej. gemini-2.5-flash o gpt-4o-mini">
+                                    </div>
+                                    <div class="campo">
+                                        <label for="byok-apikey">Tu clave API (BYOK)</label>
+                                        <input type="password" id="byok-apikey" placeholder="Pega tu clave privada aquí" autocomplete="off">
+                                    </div>
+                                </div>
+
+                                <div id="byok-grupo-endpoint" class="campo oculto" style="margin-bottom: 12px;">
+                                    <label for="byok-endpoint">URL del endpoint compatible con OpenAI</label>
+                                    <input type="text" id="byok-endpoint" placeholder="https://api.openai.com/v1/chat/completions">
+                                </div>
+
+                                <p id="byok-ayuda-proveedor" class="texto-suave" style="margin-bottom: 10px;"></p>
+
+                                <div class="campo" style="margin-bottom: 12px;">
+                                    <label class="check-item">
+                                        <input type="checkbox" id="byok-recordar">
+                                        <span>Recordar clave en este navegador (si se deja desmarcado, se borra al cerrar la pestaña)</span>
+                                    </label>
+                                </div>
+
+                                <div class="acciones-inline">
+                                    <button type="button" id="btn-guardar-byok" class="btn-secundario">Guardar configuración local</button>
+                                    <button type="button" id="btn-borrar-byok" class="btn-peligro">Borrar clave</button>
+                                </div>
+                            </details>
+
+                            <div class="grid-form" style="margin-top: 14px;">
+                                <div class="campo">
+                                    <label for="ia-modo-afc">Modelo teórico de extracción</label>
+                                    <select id="ia-modo-afc">
+                                        <option value="sincronizar">Usar el modo activo arriba (ABA o Froxán)</option>
+                                        <option value="aba_cuatro_terminos">Forzar ABA (4 términos: OM - A - B - C)</option>
+                                        <option value="clinico_integrado">Forzar Clínico integrado (Froxán: Clásico + Operante)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="campo" style="margin-bottom: 12px;">
+                                <label for="ia-relato-conducta">Descripción detallada de la conducta o episodio (sin nombres reales ni datos identificables)</label>
+                                <textarea id="ia-relato-conducta" rows="4" placeholder="Ej. Un adulto joven escucha una canción asociada a su expareja, lo que elicita el recuerdo vívido de la ruptura; ese recuerdo elicita opresión en el pecho y tristeza, por lo que apaga la música y se encierra para aliviar el malestar..."></textarea>
+                            </div>
+
+                            <div id="ia-alerta-pii" class="oculto"></div>
+
+                            <div class="campo" style="margin-bottom: 12px;">
+                                <label class="check-item">
+                                    <input type="checkbox" id="ia-confirmar-desidentificado">
+                                    <span>Confirmo que el texto está completamente desidentificado (sin nombres reales, DNI, teléfonos ni direcciones) y se utiliza bajo consentimiento informado como apoyo a mi criterio profesional.</span>
+                                </label>
+                            </div>
+
+                            <div class="acciones-inline" style="margin-bottom: 12px;">
+                                <button type="button" id="btn-analizar-relato-ia" class="btn-primario">
+                                    Analizar relato y rellenar borrador (BYOK)
+                                </button>
+                            </div>
+
+                            <div id="ia-estado-analisis" class="oculto"></div>
+                            <div id="resultado-asistente-ia" class="oculto"></div>
+
+                            <details style="margin-top: 12px;">
+                                <summary style="cursor: pointer; font-size: 0.88rem; color: var(--color-texto-suave);">
+                                    Alternativa sin API: copiar prompt calibrado / pegar JSON manualmente
+                                </summary>
+                                <div style="margin-top: 10px;">
+                                    <div class="acciones-inline" style="margin-bottom: 10px;">
+                                        <button type="button" id="btn-copiar-prompt-manual" class="btn-secundario">Copiar prompt con esquema JSON</button>
+                                    </div>
+                                    <div class="campo" style="margin-bottom: 10px;">
+                                        <label for="ia-json-manual">Pegar respuesta JSON obtenida</label>
+                                        <textarea id="ia-json-manual" rows="3" placeholder="{ &quot;eslabones&quot;: [ ... ] }"></textarea>
+                                    </div>
+                                    <button type="button" id="btn-aplicar-json-manual" class="btn-secundario">Cargar JSON en borrador</button>
+                                </div>
+                            </details>
+                        </div>
                         <!-- Formulario de eslabon dentro de la cadena activa -->
                         <div class="tarjeta">
                             <div class="cabecera-seccion" style="margin-bottom: 14px;">
@@ -355,42 +455,42 @@
                                     </div>
 
                                     <div class="subbloque-afc subbloque-clasico">
-                                        <h4>2. Condicionamiento Clásico - Estímulos Evocadores (en paralelo o encadenados)</h4>
+                                        <h4>2. Condicionamiento Clásico - Estímulos Elicitadores (en paralelo o encadenados)</h4>
                                         <p class="texto-suave" style="margin-bottom: 10px;">
-                                            Puedes agregar varios estímulos evocadores simultáneos (sumación o ambivalencia) o encadenar una respuesta evocada previa (p. ej., un recuerdo) para que actúe como nuevo EC.
+                                            Registra estímulos elicitadores simultáneos (sumación o ambivalencia) o encadena una respuesta elicitada previa (p. ej., un recuerdo) para que actúe como nuevo EC. Recuerda: los EI/EC <strong>elicitan</strong> RI/RC; los Ed y OE <strong>evocan</strong> operantes.
                                         </p>
 
-                                        <div id="lista-evocadores-borrador" class="lista-evocadores"></div>
+                                        <div id="lista-elicitadores-borrador" class="lista-evocadores"></div>
 
                                         <div class="grid-form">
                                             <div class="campo">
-                                                <label for="cli-evoc-relacion">Relación en la secuencia clásica</label>
-                                                <select id="cli-evoc-relacion"></select>
+                                                <label for="cli-elic-relacion">Relación en la secuencia clásica</label>
+                                                <select id="cli-elic-relacion"></select>
                                             </div>
                                             <div class="campo">
-                                                <label for="cli-evoc-tipo">Tipo de estímulo evocador</label>
-                                                <select id="cli-evoc-tipo"></select>
+                                                <label for="cli-elic-tipo">Tipo de estímulo elicitador</label>
+                                                <select id="cli-elic-tipo"></select>
                                             </div>
                                             <div class="campo">
-                                                <label for="cli-evoc-valencia">Valencia / naturaleza</label>
-                                                <select id="cli-evoc-valencia"></select>
+                                                <label for="cli-elic-valencia">Valencia / naturaleza</label>
+                                                <select id="cli-elic-valencia"></select>
                                             </div>
                                         </div>
 
                                         <div class="grid-form">
                                             <div class="campo">
-                                                <label for="cli-evoc-estimulo">Estímulo evocador (EI o EC)</label>
-                                                <textarea id="cli-evoc-estimulo" rows="2" placeholder="Ej. Escucha una canción asociada a una ruptura (EC1) o recuerda una crítica previa (EC2)."></textarea>
+                                                <label for="cli-elic-estimulo">Estímulo elicitador (EI o EC)</label>
+                                                <textarea id="cli-elic-estimulo" rows="2" placeholder="Ej. Escucha una canción asociada a una ruptura (EC1) o recuerda una crítica previa (EC2)."></textarea>
                                             </div>
                                             <div class="campo">
-                                                <label for="cli-evoc-respuesta">Respuesta evocada (RI / RC)</label>
-                                                <textarea id="cli-evoc-respuesta" rows="2" placeholder="Ej. Evoca el recuerdo vívido de la discusión (RC1) o taquicardia y tristeza intensa (RC2)."></textarea>
+                                                <label for="cli-elic-respuesta">Respuesta elicitada (RI / RC)</label>
+                                                <textarea id="cli-elic-respuesta" rows="2" placeholder="Ej. Elicita el recuerdo vívido de la discusión (RC1) o taquicardia y tristeza intensa (RC2)."></textarea>
                                             </div>
                                         </div>
 
                                         <div class="acciones-inline">
-                                            <button type="button" id="btn-agregar-evocador" class="btn-secundario">
-                                                + Agregar estímulo evocador al eslabón
+                                            <button type="button" id="btn-agregar-elicitador" class="btn-secundario">
+                                                + Agregar estímulo elicitador al eslabón
                                             </button>
                                             <button type="button" id="btn-encadenar-rc" class="btn-evoc-cadena">
                                                 ↳ Usar esta/última RC como nuevo EC

@@ -1,9 +1,9 @@
 {
-  "version_esquema": "1.1.0",
+  "version_esquema": "1.2.0",
   "tipos_om_efecto": {
     "no_identificada": "No identificada / por explorar",
-    "oe": "OE - Operacion de Establecimiento (aumenta valor del reforzador y evoca conducta)",
-    "oa": "OA - Operacion de Abolicion (disminuye valor del reforzador y reduce conducta)"
+    "oe": "OE - Operacion de Establecimiento (aumenta valor del reforzador y evoca conducta operante)",
+    "oa": "OA - Operacion de Abolicion (disminuye valor del reforzador y reduce conducta operante)"
   },
   "tipos_om_origen": {
     "no_aplica": "No aplica / sin especificar",
@@ -12,19 +12,19 @@
     "omc_r": "OMC-R (CMO-R) - Condicionada Reflexiva (senala empeoramiento o mejora; establece su propia terminacion como reforzador)",
     "omc_t": "OMC-T (CMO-T) - Condicionada Transitiva (establece el valor de otro estimulo necesario para acceder al reforzador)"
   },
-  "tipos_evocador_clasico": {
+  "tipos_elicitador_clasico": {
     "ec_primero": "EC - Estimulo Condicionado externo (primer orden)",
     "ec_superior": "EC de orden superior o generalizado",
-    "ec_recuerdo_imagen": "Evento privado evocado (recuerdo, imagen mental o pensamiento actuando como EC)",
+    "ec_recuerdo_imagen": "Evento privado elicitado (recuerdo, imagen mental o pensamiento actuando como EC)",
     "ec_interoceptivo": "Estimulo interoceptivo o sensacion corporal (EC interno)",
-    "ei": "EI - Estimulo Incondicionado (evoca RI sin aprendizaje previo)"
+    "ei": "EI - Estimulo Incondicionado (elicita RI sin aprendizaje previo)"
   },
-  "relaciones_evocador": {
-    "inicial": "Estimulo evocador inicial",
+  "relaciones_elicitador": {
+    "inicial": "Estimulo elicitador inicial",
     "paralelo_simultaneo": "En paralelo / compuesto (actua junto a los anteriores: sumacion o ambivalencia)",
     "encadenado_desde_rc": "Encadenado desde la RC anterior (la RC previa actua ahora como nuevo EC)"
   },
-  "valencias_evocador": {
+  "valencias_elicitador": {
     "aversiva": "Valencia aversiva (ansiedad, miedo, malestar, culpa)",
     "apetitiva": "Valencia apetitiva (alivio, anhelo, activacion agradable)",
     "mixta_ambivalente": "Valencia mixta / ambivalente",
@@ -90,11 +90,11 @@
       "descripcion": "Previene o posterga la aparicion de malestar emocional, fisiologico o pensamientos aversivos anticipados."
     },
     {
-      "id": "funcion_evocadora_clasica",
-      "etiqueta": "Funcion evocadora (Condicionamiento clasico: EI/EC -> RI/RC)",
+      "id": "funcion_elicitadora_clasica",
+      "etiqueta": "Funcion elicitadora (Condicionamiento clasico: EI/EC -> RI/RC)",
       "grupo": "Componente respondiente (Froxan)",
       "clase_badge": "badge-func-clasico",
-      "descripcion": "La respuesta es elicitada por uno o mas estimulos evocadores (en paralelo o encadenados) y puede iniciar una cadena operante."
+      "descripcion": "La respuesta es elicitada por uno o mas estimulos elicitadores (en paralelo o encadenados) y puede actuar como antecedente evocador (Ed/OM) de una cadena operante."
     },
     {
       "id": "en_exploracion",
