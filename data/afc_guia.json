@@ -1,0 +1,234 @@
+{
+  "version_esquema": "1.0.0",
+  "reglas_oro": {
+    "aba_cuatro_terminos": [
+      "Describe hechos observables y medibles: evita etiquetas como ‘manipulador’, ‘perezoso’ o ‘hiperactivo’.",
+      "Los antecedentes operantes (OE y Ed) EVOCAN conductas (aumentan su probabilidad); no las elicitan como un reflejo.",
+      "Separa siempre el momento temporal del reforzamiento negativo: ESCAPE corta un aversivo ya presente; EVITACION previene uno futuro.",
+      "Una misma conducta puede cumplir mas de una funcion a la vez; registra las hipotesis con respaldo y deja el resto en exploracion."
+    ],
+    "clinico_integrado": [
+      "En condicionamiento clasico, los EI y EC ELICITAN respuestas (RI/RC). En condicionamiento operante, los Ed y OE EVOCAN respuestas (R).",
+      "Los recuerdos, imagenes y pensamientos son conductas privadas sujetas a las mismas leyes del aprendizaje: una RC1 (recuerdo) puede actuar como EC2 que elicita una RC2 emocional.",
+      "Diferencia siempre las consecuencias inmediatas a corto plazo (que suelen mantener el problema) de los costes clinicos a mediano o largo plazo.",
+      "Lo extraido de un relato verbal es una hipotesis funcional descriptiva preliminar; contrastala con autorregistros y observacion clinica."
+    ]
+  },
+  "guia_funciones": {
+    "titulo": "Como formular hipotesis funcionales sin errores comunes",
+    "que_es": "La funcion explica que mantiene la conducta por sus consecuencias o que la elicita por asociacion clasica, mas alla de su forma externa.",
+    "pregunta_clave": "¿Que obtiene o que logra interrumpir/evitar la persona inmediatamente despues de emitir esta conducta?",
+    "ejemplo_correcto": "Empujar el cuaderno cumple doble funcion: ESCAPE social (se retira la ficha ya entregada) y ATENCION (la docente se acerca a reprenderlo).",
+    "error_evitar": "Asumir una funcion solo por la topografia (p. ej., pensar que todo llanto busca atencion) o mezclar escape con evitacion.",
+    "respaldo": "Hanley et al. (2003); Cooper et al. (2020); Froxan Parga (2020)"
+  },
+  "campos": {
+    "aba-om-efecto": {
+      "modo": "aba_cuatro_terminos",
+      "titulo": "Efecto direccional de la Operacion Motivadora (OE / OA)",
+      "que_es": "Indica si una variable ambiental o biologica aumenta (OE) o disminuye (OA) momentaneamente el valor de un reforzador y evoca o abate la conducta asociada.",
+      "pregunta_clave": "¿Que ocurrio antes que hizo mas urgente obtener ese reforzador o mas aversiva la situacion actual?",
+      "ejemplo_correcto": "OE: lleva 2 horas sin recreo (aumenta el valor de descansar y evoca conductas de escape).",
+      "error_evitar": "Confundir la OM (que altera cuanto vale el reforzador) con el Ed (que senala si el reforzador esta disponible ahora).",
+      "respaldo": "Laraway et al. (2003); Cooper et al. (2020)"
+    },
+    "aba-om-origen": {
+      "modo": "aba_cuatro_terminos",
+      "titulo": "Tipo de OM segun su origen (OMI, OMC-S, OMC-R, OMC-T)",
+      "que_es": "Clasifica si el valor motivacional es biologico (OMI) o aprendido por historia de condicionamiento (sustituta, reflexiva o transitiva).",
+      "pregunta_clave": "¿El malestar es biologico (sueno, hambre, dolor) o aprendido (una tarea dificil senala fracaso o falta un medio para obtener algo)?",
+      "ejemplo_correcto": "OMC-R: la demanda academica dificil senala empeoramiento y vuelve valiosa su propia interrupcion.",
+      "error_evitar": "Forzar una clasificacion tecnica cuando el relato no aporta evidencia suficiente (en ese caso usar ‘No aplica’).",
+      "respaldo": "Michael (1993); Cooper et al. (2020)"
+    },
+    "aba-om-desc": {
+      "modo": "aba_cuatro_terminos",
+      "titulo": "Descripcion concreta de la Operacion Motivadora",
+      "que_es": "Relato breve y verificable del evento disposicional o motivacional previo al antecedente inmediato.",
+      "pregunta_clave": "¿Que estado fisiologico, privacion, saciedad o cambio previo del entorno estaba presente?",
+      "ejemplo_correcto": "Dormio solo 5 horas la noche anterior y realizo tres fichas continuas sin pausa.",
+      "error_evitar": "Escribir inferencias no observables como ‘vino con mala actitud’ o ‘estaba caprichoso’.",
+      "respaldo": "Laraway et al. (2003)"
+    },
+    "aba-ant-tipo": {
+      "modo": "aba_cuatro_terminos",
+      "titulo": "Funcion del antecedente inmediato (Ed / E-delta)",
+      "que_es": "El Ed senala que el reforzador esta disponible si se emite la conducta; el E-delta senala que el reforzador no esta disponible.",
+      "pregunta_clave": "¿Que senal inmediata del entorno indico que la conducta probablemente tendria exito en ese instante?",
+      "ejemplo_correcto": "Ed: presencia del cuidador que habitualmente entrega el celular cuando el nino llora.",
+      "error_evitar": "Llamar Ed a cualquier suceso ocurrido horas antes sin relacion inmediata con la conducta.",
+      "respaldo": "Skinner (1953); Cooper et al. (2020)"
+    },
+    "aba-ant-desc": {
+      "modo": "aba_cuatro_terminos",
+      "titulo": "Descripcion observable del antecedente (A)",
+      "que_es": "El evento ambiental que ocurre justo antes de la conducta (quien esta, que instruccion se da, que tarea o estimulo aparece).",
+      "pregunta_clave": "¿Que paso exactamente en los segundos previos a que iniciara la conducta?",
+      "ejemplo_correcto": "La docente coloca una hoja de lectura en el pupitre y dice ‘empiecen ahora en silencio’.",
+      "error_evitar": "Mezclar el antecedente con interpretaciones (‘la profesora lo presiono demasiado’).",
+      "respaldo": "Cooper et al. (2020)"
+    },
+    "aba-conducta": {
+      "modo": "aba_cuatro_terminos",
+      "titulo": "Conducta definida operacionalmente (B / R)",
+      "que_es": "Descripcion objetiva, observable y medible de lo que la persona hace o dice (prueba del observador independiente).",
+      "pregunta_clave": "Si grabaras un video, ¿que movimientos o palabras exactas verias y escucharias?",
+      "ejemplo_correcto": "Arruga la ficha con ambas manos, la arroja al suelo y grita ‘no quiero’ golpeando la mesa.",
+      "error_evitar": "Usar etiquetas vagas como ‘hizo berrinche’, ‘se porto mal’ o ‘se frustro’.",
+      "respaldo": "Cooper et al. (2020)"
+    },
+    "aba-parametros": {
+      "modo": "aba_cuatro_terminos",
+      "titulo": "Parametros cuantitativos de la conducta",
+      "que_es": "Dimensiones medibles: frecuencia (cuantas veces), duracion (cuanto tiempo), latencia (tiempo desde el antecedente) o intensidad.",
+      "pregunta_clave": "¿Cuanto tardo en empezar, cuanto duro el episodio y cuantas veces ocurrio en la sesion?",
+      "ejemplo_correcto": "Latencia: 8 segundos tras la consigna; duracion: 4 minutos; frecuencia: 3 episodios por manana.",
+      "error_evitar": "Poner adjetivos imprecisos como ‘siempre’, ‘mucho rato’ o ‘a cada momento’ si existen datos reales.",
+      "respaldo": "Cooper et al. (2020)"
+    },
+    "aba-consecuencia": {
+      "modo": "aba_cuatro_terminos",
+      "titulo": "Consecuencia inmediata (C)",
+      "que_es": "Cambio exacto en el entorno o en el estado del sujeto inmediatamente posterior a la conducta (segundos despues).",
+      "pregunta_clave": "¿Que hicieron las personas presentes o que cambio en la tarea inmediatamente despues de la conducta?",
+      "ejemplo_correcto": "La docente retira la ficha rota, le habla durante 2 minutos y le permite ir al rincon de descanso.",
+      "error_evitar": "Registrar castigos aplicados horas mas tarde en casa como si fueran la consecuencia inmediata que mantiene la conducta.",
+      "respaldo": "Skinner (1953); Cooper et al. (2020)"
+    },
+    "aba-proceso": {
+      "modo": "aba_cuatro_terminos",
+      "titulo": "Proceso operante principal",
+      "que_es": "Define el efecto funcional de la consecuencia sobre la probabilidad futura de la conducta (reforzamiento, castigo o extincion).",
+      "pregunta_clave": "Tras esa consecuencia, ¿la conducta tiende a repetirse mas en situaciones parecidas (reforzamiento) o a disminuir (castigo/extincion)?",
+      "ejemplo_correcto": "Reforzamiento negativo - Escape: al retirarse la ficha ya presente, aumenta la probabilidad de romper hojas en el futuro.",
+      "error_evitar": "Creer que un regano siempre es castigo; si aumenta la conducta en el futuro, funciona como reforzador positivo (atencion).",
+      "respaldo": "Skinner (1953); Sidman (1989)"
+    },
+    "cli-disp-organismo": {
+      "modo": "clinico_integrado",
+      "titulo": "Variables disposicionales del organismo",
+      "que_es": "Factores historicos o actuales propios de la persona que modulan la probabilidad e intensidad de las relaciones funcionales (historia de aprendizaje, repertorios, estado fisiologico, reglas verbales).",
+      "pregunta_clave": "¿Que experiencias previas, habilidades disponibles o estados fisicos hacen a la persona mas vulnerable a esta secuencia hoy?",
+      "ejemplo_correcto": "Historia de criticas severas en exposiciones universitarias, privacion de sueno y repertorio reducido de regulacion respiratoria.",
+      "error_evitar": "Reducirlo a un diagnostico psiquiatrico como causa explicativa (‘porque tiene ansiedad’).",
+      "respaldo": "Froxan Parga (2020)"
+    },
+    "cli-disp-entorno": {
+      "modo": "clinico_integrado",
+      "titulo": "Variables disposicionales del entorno",
+      "que_es": "Caracteristicas estables o contextuales del ambiente fisico y social que facilitan o dificultan la secuencia problema.",
+      "pregunta_clave": "¿Que condiciones del entorno laboral, familiar o academico rodean habitualmente el problema?",
+      "ejemplo_correcto": "Jefatura altamente punitiva que interrumpe presentaciones y ausencia de red de apoyo cercana.",
+      "error_evitar": "Confundirlo con el estimulo disparador puntual de ese minuto exacto.",
+      "respaldo": "Froxan Parga (2020)"
+    },
+    "cli-om-efecto": {
+      "modo": "clinico_integrado",
+      "titulo": "Precision OM - Efecto direccional (opcional)",
+      "que_es": "Complemento tecnico para precisar si una variable disposicional opera como Operacion de Establecimiento (OE) o de Abolicion (OA).",
+      "pregunta_clave": "¿Alguna condicion previa volvio especialmente urgente buscar alivio o evitar el evento?",
+      "ejemplo_correcto": "OE: acumulacion de tension durante la semana que eleva el valor del alivio inmediato.",
+      "error_evitar": "Completarlo obligatoriamente si ya quedo claro en las variables disposicionales y no hay datos adicionales.",
+      "respaldo": "Laraway et al. (2003)"
+    },
+    "cli-om-origen": {
+      "modo": "clinico_integrado",
+      "titulo": "Precision OM - Tipo (opcional)",
+      "que_es": "Distingue si la operacion motivadora es incondicionada (OMI) o condicionada (OMC-S, OMC-R u OMC-T).",
+      "pregunta_clave": "¿La urgencia proviene de un estado biologico directo o de una senal aprendida de empeoramiento (OMC-R)?",
+      "ejemplo_correcto": "OMC-R: la sensacion de opresion toracica senala posible crisis y vuelve prioritario interrumpirla.",
+      "error_evitar": "Adivinar el subtipo de OMC sin respaldo clinico en la entrevista.",
+      "respaldo": "Michael (1993)"
+    },
+    "cli-elic-relacion": {
+      "modo": "clinico_integrado",
+      "titulo": "Relacion en la secuencia clasica",
+      "que_es": "Especifica si el estimulo elicitador es el inicial, actua en paralelo con otros (sumacion/ambivalencia) o nace encadenado desde la RC previa.",
+      "pregunta_clave": "¿Este estimulo actuo junto al anterior o fue la propia respuesta anterior (p. ej., un recuerdo) la que disparo el siguiente malestar?",
+      "ejemplo_correcto": "Encadenado desde la RC anterior: el recuerdo de la ruptura (RC1) actua ahora como EC2.",
+      "error_evitar": "Poner todo en una sola frase larga cuando existen dos pasos respondientes diferenciables.",
+      "respaldo": "Froxan Parga (2020)"
+    },
+    "cli-elic-tipo": {
+      "modo": "clinico_integrado",
+      "titulo": "Tipo de estimulo elicitador (EI / EC)",
+      "que_es": "Identifica si el estimulo que elicita la respuesta es externo (EC), interoceptivo (sensacion corporal), un evento privado/recuerdo o incondicionado (EI).",
+      "pregunta_clave": "¿El disparador vino del exterior, del propio cuerpo o de un pensamiento/recuerdo previo?",
+      "ejemplo_correcto": "Evento privado elicitado: recuerdo intrusivo de la discusion actuando como EC2.",
+      "error_evitar": "Llamar ‘evocador’ al EC o clasificar un recuerdo aprendido como estimulo incondicionado (EI).",
+      "respaldo": "Skinner (1938); Froxan Parga (2020)"
+    },
+    "cli-elic-valencia": {
+      "modo": "clinico_integrado",
+      "titulo": "Valencia o naturaleza de la respuesta elicitada",
+      "que_es": "Marca si la respuesta elicitada es aversiva, apetitiva, mixta/ambivalente o un evento cognitivo-mnemico puente.",
+      "pregunta_clave": "¿El estimulo elicito malestar, agrado, ambas cosas a la vez o primero un recuerdo puente?",
+      "ejemplo_correcto": "Cognitiva / mnemica para el paso 1 (recuerdo de la discusion) y Aversiva para el paso 2 (tristeza y opresion).",
+      "error_evitar": "Ignorar valencias apetitivas o ambivalentes en vinculos de apego o conductas adictivas.",
+      "respaldo": "Froxan Parga (2020)"
+    },
+    "cli-elic-estimulo": {
+      "modo": "clinico_integrado",
+      "titulo": "Estimulo elicitador (EI o EC)",
+      "que_es": "El evento concreto (externo, corporal o privado) que dispara de forma refleja o condicionada la respuesta siguiente.",
+      "pregunta_clave": "¿Que vio, oyo, sintio en su cuerpo o recordo justo antes de que apareciera la reaccion emocional/fisiologica?",
+      "ejemplo_correcto": "Notificacion en el telefono con el nombre de su expareja.",
+      "error_evitar": "Confundir el estimulo elicitador con la conducta operante que hace la persona despues.",
+      "respaldo": "Skinner (1938); Froxan Parga (2020)"
+    },
+    "cli-elic-respuesta": {
+      "modo": "clinico_integrado",
+      "titulo": "Respuesta elicitada (RI / RC)",
+      "que_es": "Reaccion fisiologica, emocional o cognitiva involuntaria elicitada por el EI o EC.",
+      "pregunta_clave": "¿Que noto en su cuerpo, que emocion surgio o que imagen/recuerdo aparecio automaticamente?",
+      "ejemplo_correcto": "Taquicardia, nudo en la garganta, sudoracion y pensamiento automatico ‘me voy a quedar en blanco’.",
+      "error_evitar": "Incluir aqui acciones voluntarias operantes como ‘escribio una excusa y salio corriendo’.",
+      "respaldo": "Froxan Parga (2020)"
+    },
+    "cli-puente-ed": {
+      "modo": "clinico_integrado",
+      "titulo": "Puente clasico-operante (Ed / E-delta evocador)",
+      "que_es": "Explica como la RC elicitada o una clave del contexto adquiere funcion discriminativa (Ed) u OMC-R que EVOCA la conducta operante.",
+      "pregunta_clave": "¿Que senal (interna o externa) le indico en ese momento que actuar de cierta forma le daria alivio o evitaria el peligro?",
+      "ejemplo_correcto": "La opresion toracica (RC) junto a la presencia de la puerta de salida actuan como Ed que evoca abandonar la sala.",
+      "error_evitar": "Dejar desconectada la emocion (clasico) de lo que la persona decide hacer despues (operante).",
+      "respaldo": "Froxan Parga (2020); Catania (2013)"
+    },
+    "cli-operante-r": {
+      "modo": "clinico_integrado",
+      "titulo": "Conducta operante (manifiesta o encubierta)",
+      "que_es": "Accion motora, verbal o encubierta (como rumiar o comprobar) controlada por sus consecuencias.",
+      "pregunta_clave": "¿Que hizo concretamente la persona (por fuera o mentalmente) en respuesta a ese antecedente?",
+      "ejemplo_correcto": "Envia un mensaje reportando migraña para cancelar la exposicion y revisa redes sociales durante 40 minutos.",
+      "error_evitar": "Describir solo la emocion sin detallar la accion observable o encubierta que modifica la situacion.",
+      "respaldo": "Skinner (1953); Froxan Parga (2020)"
+    },
+    "cli-proceso": {
+      "modo": "clinico_integrado",
+      "titulo": "Proceso operante a corto plazo",
+      "que_es": "Mecanismo de aprendizaje que explica por que la conducta se mantiene pese a generar problemas futuros.",
+      "pregunta_clave": "¿El alivio inmediato proviene de cortar un malestar ya activo (R- Escape) o de impedir una situacion futura (R- Evitacion)?",
+      "ejemplo_correcto": "Reforzamiento negativo - Evitacion (pospone la evaluacion temida que aun no habia comenzado).",
+      "error_evitar": "Seleccionar castigo por mirar solo el sufrimiento a largo plazo; el mantenimiento suele depender del reforzamiento inmediato.",
+      "respaldo": "Sidman (1989); Froxan Parga (2020)"
+    },
+    "cli-cons-corto": {
+      "modo": "clinico_integrado",
+      "titulo": "Consecuencia inmediata (corto plazo)",
+      "que_es": "Efecto inmediato (segundos o pocos minutos despues) que realmente controla y mantiene la conducta operante.",
+      "pregunta_clave": "¿Que cambio inmediato sintio o ocurrio en el entorno apenas realizo la conducta?",
+      "ejemplo_correcto": "Descenso rapido de la taquicardia y sensacion inmediata de alivio al no tener que exponer.",
+      "error_evitar": "Escribir solo consecuencias tardias (culpa al dia siguiente) olvidando el alivio inmediato.",
+      "respaldo": "Skinner (1953); Froxan Parga (2020)"
+    },
+    "cli-cons-largo": {
+      "modo": "clinico_integrado",
+      "titulo": "Consecuencia a mediano / largo plazo (coste clinico)",
+      "que_es": "Efectos acumulativos posteriores que explican por que la persona acude a consulta (deterioro vital, cronificacion del miedo, aislamiento).",
+      "pregunta_clave": "¿Que precio paga la persona horas, dias o meses despues cuando repite este patron?",
+      "ejemplo_correcto": "Se mantiene intacto el condicionamiento aversivo ante exposiciones, aparece culpa y disminuye su desarrollo laboral.",
+      "error_evitar": "Inventar costes clinicos que la persona no ha reportado ni se deducen de la historia del caso.",
+      "respaldo": "Froxan Parga (2020)"
+    }
+  }
+}

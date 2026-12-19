@@ -695,3 +695,268 @@ body {
     flex-direction: column;
     gap: 6px;
 }
+/* Estilos del Puente JSON y borrador editable */
+.panel-asistente-ia {
+    border-top: 4px solid var(--color-primario);
+}
+
+.campo-borrador-ia {
+    background-color: #FFFBEB !important;
+    border-color: #D97706 !important;
+    box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.18);
+}
+
+.selector-borradores {
+    background-color: var(--color-primario-suave);
+    border: 1px solid #BFDBFE;
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 0.9rem;
+}
+
+.panel-indagacion {
+    background-color: var(--color-fondo);
+    border: 1px solid var(--color-borde);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 0.88rem;
+}
+
+.panel-indagacion h4 {
+    font-size: 0.92rem;
+    color: var(--color-alerta);
+    margin-bottom: 8px;
+}
+
+.panel-indagacion-preguntas h4 {
+    color: var(--color-primario);
+}
+
+.panel-indagacion ul {
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+/* Estilos de la guia interactiva por campo */
+.btn-guia {
+    background-color: var(--color-educativo-suave);
+    color: var(--color-educativo);
+    border: 1px solid #99F6E4;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-guia:hover {
+    background-color: #CCFBF1;
+}
+
+.label-con-ayuda {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.btn-ayuda-campo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    border: 1px solid #93C5FD;
+    background-color: var(--color-primario-suave);
+    color: var(--color-primario);
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.btn-ayuda-campo:hover,
+.btn-ayuda-campo.abierto {
+    background-color: var(--color-primario);
+    color: #FFFFFF;
+}
+
+.caja-guia-campo {
+    background-color: #F8FAFC;
+    border: 1px solid #CBD5E1;
+    border-left: 3px solid var(--color-educativo);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-top: 6px;
+    font-size: 0.84rem;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.guia-ejemplo-ok {
+    color: #166534;
+}
+
+.guia-ejemplo-error {
+    color: #991B1B;
+}
+
+.panel-guia-completa {
+    background-color: #F8FAFC;
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio);
+    padding: 16px;
+    margin-bottom: 18px;
+}
+
+.grid-guia-completa {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+}
+/* Estilos del Modulo 4: Objetivos y Recomendador de Tecnicas */
+.subtabs-mod4 {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.btn-subtab-mod4 {
+    background-color: #FFFFFF;
+    color: var(--color-texto);
+    border: 1px solid var(--color-borde);
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-subtab-mod4.activo {
+    background-color: var(--color-primario);
+    color: #FFFFFF;
+    border-color: var(--color-primario);
+}
+
+.preview-objetivo-box {
+    background-color: var(--color-primario-suave);
+    border: 1px solid #BFDBFE;
+    border-left: 4px solid var(--color-primario);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-top: 10px;
+    font-size: 0.9rem;
+}
+
+.grupo-objetivo-general {
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio);
+    padding: 14px;
+    margin-bottom: 14px;
+    background-color: #FCFDFE;
+}
+
+.cabecera-obj-general {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--color-borde);
+}
+
+.objetivo-card {
+    background-color: #FFFFFF;
+    border: 1px solid var(--color-borde);
+    border-left: 4px solid var(--color-educativo);
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 10px;
+}
+
+.frase-objetivo-final {
+    font-weight: 600;
+    margin: 10px 0 8px 0;
+    color: var(--color-texto);
+}
+
+.grid-chips-filtro {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 8px;
+}
+
+.chip-filtro {
+    background-color: #FFFFFF;
+    border: 1px solid var(--color-borde);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 0.85rem;
+}
+
+.lista-tecnicas {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.tecnica-card {
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio);
+    padding: 14px;
+    background-color: #FFFFFF;
+}
+
+.tecnica-card.tecnica-seleccionada {
+    border-color: var(--color-primario);
+    box-shadow: 0 0 0 2px rgba(30, 64, 175, 0.14);
+    background-color: #F8FAFF;
+}
+
+.alerta-tecnica-etica {
+    background-color: #FFFBEB;
+    border: 1px solid #FDE68A;
+    border-left: 3px solid #D97706;
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 0.84rem;
+    color: #78350F;
+}
+
+.badge-enfoque-aba {
+    background-color: #DBEAFE;
+    color: #1E3A8A;
+    border: 1px solid #BFDBFE;
+}
+
+.badge-enfoque-froxan {
+    background-color: #F3E8FF;
+    color: #581C87;
+    border: 1px solid #E9D5FF;
+}
+
+.badge-enfoque-tcc {
+    background-color: #DCFCE7;
+    color: #166534;
+    border: 1px solid #BBF7D0;
+}
+
+.badge-enfoque-act {
+    background-color: #CCFBF1;
+    color: #115E59;
+    border: 1px solid #99F6E4;
+}
+
+.badge-enfoque-dbt {
+    background-color: #FFE4E6;
+    color: #9F1239;
+    border: 1px solid #FECDD3;
+}

@@ -4,10 +4,12 @@ import {
     validarCatalogo
 } from "./recomendador.js";
 import { inicializarAfc, sincronizarCasoAfc } from "./afc.js";
+import { inicializarModulo4, sincronizarCasoModulo4 } from "./intervencion.js";
 const estado = {
     casoActivo: null,
     catalogo: null
 };
+
 
 const ETIQUETAS_NIVEL = {
     1: "Nivel 1 - Entrada, entrevista y tamizaje",
@@ -71,6 +73,7 @@ function actualizarEstadoSuperior() {
         bloqueo.classList.remove("oculto");
         panel.classList.add("oculto");
         sincronizarCasoAfc(null);
+        sincronizarCasoModulo4(null);
         return;
     }
 
@@ -81,6 +84,7 @@ function actualizarEstadoSuperior() {
     bloqueo.classList.add("oculto");
     panel.classList.remove("oculto");
     sincronizarCasoAfc(estado.casoActivo);
+    sincronizarCasoModulo4(estado.casoActivo);
 }
 
 function crearTarjetaInstrumento(inst) {
@@ -330,6 +334,7 @@ async function inicializar() {
         console.error(error);
     }
 await inicializarAfc({ irAInicio: () => cambiarVista("inicio") });
+await inicializarModulo4({ irAInicio: () => cambiarVista("inicio") });
     actualizarEstadoSuperior();
 }
 

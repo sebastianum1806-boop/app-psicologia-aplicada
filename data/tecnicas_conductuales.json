@@ -1,0 +1,412 @@
+{
+  "version_esquema": "1.0.0",
+  "enfoques": {
+    "aba": {
+      "etiqueta": "ABA y Conducta Verbal",
+      "clase_badge": "badge-enfoque-aba",
+      "resumen": "Procedimientos basados en contingencias de cuatro terminos, reforzamiento diferencial y operantes verbales."
+    },
+    "froxan": {
+      "etiqueta": "Analisis Funcional Clinico (Froxan)",
+      "clase_badge": "badge-enfoque-froxan",
+      "resumen": "Intervencion directa sobre procesos de condicionamiento clasico, operante y contingencias naturales en sesion."
+    },
+    "tcc": {
+      "etiqueta": "Terapia Cognitivo-Conductual (TCC)",
+      "clase_badge": "badge-enfoque-tcc",
+      "resumen": "Tecnicas conductuales y cognitivas empiricamente validadas para modificacion de creencias, exposicion y activacion."
+    },
+    "act": {
+      "etiqueta": "Terapia de Aceptacion y Compromiso (ACT)",
+      "clase_badge": "badge-enfoque-act",
+      "resumen": "Intervenciones contextuales orientadas a flexibilidad psicologica, defusion, aceptacion y accion guiada por valores."
+    },
+    "dbt": {
+      "etiqueta": "Terapia Dialectico Conductual (DBT)",
+      "clase_badge": "badge-enfoque-dbt",
+      "resumen": "Entrenamiento en habilidades de conciencia plena, tolerancia al malestar, regulacion emocional y efectividad interpersonal."
+    }
+  },
+  "propositos": {
+    "adquisicion": "Adquisicion o incremento de repertorios",
+    "sustitucion": "Sustitucion funcional de conducta",
+    "reduccion_etica": "Reduccion etica de conducta interferente",
+    "regulacion_flexibilidad": "Regulacion emocional, exposicion o flexibilidad psicologica"
+  },
+  "tecnicas": [
+    {
+      "id": "aba_fct",
+      "nombre": "Entrenamiento en Comunicacion Funcional (FCT)",
+      "enfoque": "aba",
+      "proposito": "sustitucion",
+      "funciones_indicadas": ["r_pos_atencion", "r_pos_tangible", "r_neg_escape_social", "r_neg_evitacion_social"],
+      "descripcion": "Ensena una respuesta comunicativa adaptativa (vocal, PECS, senas o tarjeta) que produce exactamente el mismo reforzador que mantenia la conducta desafiante, con menor esfuerzo de respuesta.",
+      "aplicacion_clave": "Identificar la funcion en el AFC, seleccionar una topografia comunicativa accesible (p. ej., pedir pausa, ayuda o atencion), reforzar de inmediato y desvanecer ayudas.",
+      "alerta_etica": "Combinar con extincion o reduccion del reforzador para la conducta problema; garantizar al inicio reforzamiento continuo del mando funcional.",
+      "referencia_apa": "Carr, E. G., & Durand, V. M. (1985). Reducing behavior problems through functional communication training. Journal of Applied Behavior Analysis, 18(2), 111-126."
+    },
+    {
+      "id": "aba_rda",
+      "nombre": "Reforzamiento Diferencial de Conductas Alternativas (RDA)",
+      "enfoque": "aba",
+      "proposito": "sustitucion",
+      "funciones_indicadas": ["r_pos_atencion", "r_pos_tangible", "r_neg_escape_social", "r_neg_evitacion_social"],
+      "descripcion": "Entrega el reforzador de forma contingente a una conducta alternativa deseable que cumple la misma funcion mientras se retiene el reforzador para la conducta problema.",
+      "aplicacion_clave": "Definir la conducta alternativa funcionalmente equivalente, asegurar alta tasa inicial de reforzamiento y reducir gradualmente el programa a intermitente.",
+      "alerta_etica": "La conducta alternativa debe estar ya en el repertorio o ser ensenada mediante ayudas; de lo contrario el procedimiento falla.",
+      "referencia_apa": "Cooper, J. O., Heron, T. E., & Heward, W. L. (2020). Applied behavior analysis (3rd ed.). Pearson."
+    },
+    {
+      "id": "aba_rdi",
+      "nombre": "Reforzamiento Diferencial de Conductas Incompatibles (RDI)",
+      "enfoque": "aba",
+      "proposito": "sustitucion",
+      "funciones_indicadas": ["r_pos_atencion", "r_pos_tangible", "r_pos_automatico", "r_neg_escape_social"],
+      "descripcion": "Variante del RDA en la que la conducta reforzada es fisicamente incompatible con la conducta problema (no pueden ocurrir al mismo tiempo).",
+      "aplicacion_clave": "Elegir una respuesta incompatible funcional (p. ej., mantener manos ocupadas manipulando material estructurado frente a golpear la mesa) y reforzarla sistematicamente.",
+      "alerta_etica": "Asegurar que la conducta incompatible tenga utilidad real para la persona y no sea una restriccion encubierta.",
+      "referencia_apa": "Cooper, J. O., Heron, T. E., & Heward, W. L. (2020). Applied behavior analysis (3rd ed.). Pearson."
+    },
+    {
+      "id": "aba_rdo",
+      "nombre": "Reforzamiento Diferencial de Otras Conductas (RDO)",
+      "enfoque": "aba",
+      "proposito": "reduccion_etica",
+      "funciones_indicadas": ["r_pos_atencion", "r_pos_tangible", "r_pos_automatico", "r_neg_escape_social"],
+      "descripcion": "Entrega un reforzador al finalizar un intervalo de tiempo especificado siempre que la conducta problema no haya ocurrido durante ese periodo.",
+      "aplicacion_clave": "Establecer un intervalo inicial mas corto que el tiempo promedio entre respuestas en linea base y ampliarlo progresivamente conforme se cumpla el criterio.",
+      "alerta_etica": "No ensena por si solo una habilidad nueva; conviene acompanarlo de FCT o RDA y evitar reforzar accidentalmente otras conductas indeseables.",
+      "referencia_apa": "Cooper, J. O., Heron, T. E., & Heward, W. L. (2020). Applied behavior analysis (3rd ed.). Pearson."
+    },
+    {
+      "id": "aba_rdtb",
+      "nombre": "Reforzamiento Diferencial de Tasas Bajas (RDTB)",
+      "enfoque": "aba",
+      "proposito": "reduccion_etica",
+      "funciones_indicadas": ["r_pos_atencion", "r_pos_tangible", "r_pos_automatico"],
+      "descripcion": "Refuerza cuando la conducta ocurre con una frecuencia igual o inferior a un limite preestablecido, util para conductas aceptables que solo son problematicas por exceso.",
+      "aplicacion_clave": "Usar en conductas como pedir la palabra repetitivamente o hacer preguntas constantes en clase, reduciendo gradualmente el tope permitido por bloque.",
+      "alerta_etica": "No aplicar en conductas peligrosas o autolesivas que requieren reduccion completa inmediata.",
+      "referencia_apa": "Cooper, J. O., Heron, T. E., & Heward, W. L. (2020). Applied behavior analysis (3rd ed.). Pearson."
+    },
+    {
+      "id": "aba_extincion",
+      "nombre": "Extincion operante basada en la funcion",
+      "enfoque": "aba",
+      "proposito": "reduccion_etica",
+      "funciones_indicadas": ["r_pos_atencion", "r_pos_tangible", "r_neg_escape_social", "r_pos_automatico"],
+      "descripcion": "Suspende de manera consistente el reforzador especifico que mantenia la conducta (ignorar la conducta en atencion, mantener la demanda en escape o bloquear consecuencia sensorial en automatico).",
+      "aplicacion_clave": "Ajustar el procedimiento exactamente a la funcion del AFC; nunca aplicar ignorado planificado si la conducta se mantiene por escape o acceso a tangibles.",
+      "alerta_etica": "Preparar al entorno para el estallido de extincion y la recuperacion espontanea. Siempre combinar con reforzamiento diferencial de una conducta alternativa.",
+      "referencia_apa": "Cooper, J. O., Heron, T. E., & Heward, W. L. (2020). Applied behavior analysis (3rd ed.). Pearson."
+    },
+    {
+      "id": "aba_rnc",
+      "nombre": "Reforzamiento No Contingente (RNC / NCR)",
+      "enfoque": "aba",
+      "proposito": "reduccion_etica",
+      "funciones_indicadas": ["r_pos_atencion", "r_pos_tangible", "r_neg_escape_social", "r_pos_automatico"],
+      "descripcion": "Estrategia antecedente que entrega el reforzador funcional bajo un programa de tiempo fijo independientemente de la conducta, actuando como Operacion de Abolicion (OA).",
+      "aplicacion_clave": "Entregar breves dosis de atencion o pausas programadas antes de que aparezca la privacion o el malestar que evoca la conducta problema.",
+      "alerta_etica": "Evitar entregar el reforzador justo en el instante en que ocurre la conducta problema para no reforzarla de forma adventicia.",
+      "referencia_apa": "Cooper, J. O., Heron, T. E., & Heward, W. L. (2020). Applied behavior analysis (3rd ed.). Pearson."
+    },
+    {
+      "id": "aba_moldeamiento",
+      "nombre": "Moldeamiento (aproximaciones sucesivas)",
+      "enfoque": "aba",
+      "proposito": "adquisicion",
+      "funciones_indicadas": ["r_pos_atencion", "r_pos_tangible", "en_exploracion"],
+      "descripcion": "Refuerza diferencialmente aproximaciones progresivamente mas cercanas a una conducta meta nueva que aun no forma parte del repertorio del evaluado.",
+      "aplicacion_clave": "Definir la conducta inicial existente, secuenciar criterios intermedios pequenos y pasar al siguiente criterio solo cuando la aproximacion previa este consolidada.",
+      "alerta_etica": "Evitar saltos de exigencia demasiado bruscos que generen extincion de la aproximacion ya lograda.",
+      "referencia_apa": "Skinner, B. F. (1953). Science and human behavior. Macmillan."
+    },
+    {
+      "id": "aba_encadenamiento",
+      "nombre": "Encadenamiento conductual (analisis de tareas)",
+      "enfoque": "aba",
+      "proposito": "adquisicion",
+      "funciones_indicadas": ["r_pos_tangible", "r_pos_atencion", "r_neg_escape_social", "en_exploracion"],
+      "descripcion": "Divide una habilidad compleja en pasos observables secuenciales y ensena la cadena hacia adelante, hacia atras o en tarea completa.",
+      "aplicacion_clave": "Validar el analisis de tareas antes de iniciar; usar encadenamiento hacia atras cuando se busca que el evaluado contacte de inmediato con el reforzador natural final.",
+      "alerta_etica": "Registrar el nivel de ayuda por cada paso del analisis de tareas para detectar estancamientos puntuales.",
+      "referencia_apa": "Cooper, J. O., Heron, T. E., & Heward, W. L. (2020). Applied behavior analysis (3rd ed.). Pearson."
+    },
+    {
+      "id": "aba_prompts_desvanecimiento",
+      "nombre": "Instigacion (ayudas) y desvanecimiento sistematico",
+      "enfoque": "aba",
+      "proposito": "adquisicion",
+      "funciones_indicadas": ["r_neg_escape_social", "r_neg_evitacion_social", "r_pos_atencion", "en_exploracion"],
+      "descripcion": "Proporciona ayudas de respuesta (fisica, modelado, gestual, verbal) o de estimulo (posicion, saliencia) para asegurar exito inicial y luego las retira gradualmente hacia la independencia.",
+      "aplicacion_clave": "Definir desde el inicio la jerarquia (de menos a mas o de mas a menos intrusiva) y la demora temporal constante para transferir el control al Ed natural.",
+      "alerta_etica": "Monitorear respuestas independientes frente a asistidas para prevenir dependencia de ayudas.",
+      "referencia_apa": "Miltenberger, R. G. (2016). Behavior modification: Principles and procedures (6th ed.). Cengage Learning."
+    },
+    {
+      "id": "aba_conducta_verbal",
+      "nombre": "Entrenamiento de operantes verbales (mando, tacto, ecoica, intraverbal)",
+      "enfoque": "aba",
+      "proposito": "adquisicion",
+      "funciones_indicadas": ["r_pos_tangible", "r_pos_atencion", "r_neg_escape_social", "en_exploracion"],
+      "descripcion": "Desarrolla el lenguaje funcional diferenciando antecedentes y reforzadores especificos: mandos bajo OE, tactos ante estimulos no verbales, ecoicas e intraverbales.",
+      "aplicacion_clave": "Priorizar el entrenamiento de mandos aprovechando operaciones de establecimiento naturales (capturadas o manipuladas) antes de exigir tactos o intraverbales complejos.",
+      "alerta_etica": "Respetar la modalidad comunicativa mas eficiente para el evaluado (vocal, PECS, senas o CAA) y entrenar a cuidadores para su generalizacion.",
+      "referencia_apa": "Sundberg, M. L. (2008). VB-MAPP: Verbal Behavior Milestones Assessment and Placement Program. AVB Press."
+    },
+    {
+      "id": "aba_alta_probabilidad",
+      "nombre": "Secuencia de alta probabilidad y desvanecimiento de demandas",
+      "enfoque": "aba",
+      "proposito": "sustitucion",
+      "funciones_indicadas": ["r_neg_escape_social", "r_neg_evitacion_social"],
+      "descripcion": "Presenta dos o tres instrucciones breves con alta probabilidad de cumplimiento reforzadas rapidamente, justo antes de introducir una demanda dificil de baja probabilidad.",
+      "aplicacion_clave": "Generar inercia conductual reduciendo el valor aversivo de la transicion; iniciar con demandas breves y aumentar gradualmente la duracion o complejidad.",
+      "alerta_etica": "Mantener intervalos cortos entre la ultima instruccion de alta probabilidad y la demanda objetivo.",
+      "referencia_apa": "Cooper, J. O., Heron, T. E., & Heward, W. L. (2020). Applied behavior analysis (3rd ed.). Pearson."
+    },
+    {
+      "id": "aba_economia_fichas",
+      "nombre": "Economia de fichas y contrato conductual",
+      "enfoque": "aba",
+      "proposito": "adquisicion",
+      "funciones_indicadas": ["r_pos_tangible", "r_pos_atencion", "r_neg_escape_social"],
+      "descripcion": "Sistema de reforzamiento condicionado generalizado donde conductas operacionales definidas ganan fichas canjeables posteriormente por reforzadores de apoyo.",
+      "aplicacion_clave": "Especificar conductas observables, valor de intercambio, menu actualizado de reforzadores y plan de desvanecimiento hacia reforzadores naturales.",
+      "alerta_etica": "Evitar el costo de respuesta excesivo o la perdida masiva de fichas que destruya la motivacion y evoque conductas de escape.",
+      "referencia_apa": "Miltenberger, R. G. (2016). Behavior modification: Principles and procedures (6th ed.). Cengage Learning."
+    },
+    {
+      "id": "froxan_extincion_respondiente",
+      "nombre": "Extincion respondiente (exposicion a estimulos elicitadores)",
+      "enfoque": "froxan",
+      "proposito": "regulacion_flexibilidad",
+      "funciones_indicadas": ["funcion_elicitadora_clasica", "r_neg_escape_automatico", "r_neg_evitacion_automatico", "r_neg_evitacion_social"],
+      "descripcion": "Presentacion repetida y prolongada de los estimulos condicionados (externos, interoceptivos o recuerdos) sin presencia del EI aversivo ni conductas de escape, generando nuevo aprendizaje inhibitorio.",
+      "aplicacion_clave": "Identificar todos los EC (incluyendo cadenas EC1 -> RC1/EC2) y bloquear las respuestas operantes de evitacion o escape que impedian el contacto correctivo.",
+      "alerta_etica": "Disenar la exposicion de forma informada y colaborativa, graduando la intensidad para evitar sensibilizacion o abandono prematuro.",
+      "referencia_apa": "Froxan Parga, M. X. (2020). Analisis funcional de la conducta humana: Concepto, metodologia y aplicaciones. Piramide."
+    },
+    {
+      "id": "froxan_contracondicionamiento",
+      "nombre": "Contracondicionamiento y emparejamiento apetitivo",
+      "enfoque": "froxan",
+      "proposito": "regulacion_flexibilidad",
+      "funciones_indicadas": ["funcion_elicitadora_clasica", "r_neg_escape_automatico", "r_neg_evitacion_automatico"],
+      "descripcion": "Asocia el estimulo elicitador aversivo con un estimulo o respuesta incompatible de valencia apetitiva o de baja activacion fisiologica para debilitar la RC original.",
+      "aplicacion_clave": "Emparejar gradualmente claves temidas (ambientales o interoceptivas) con estados de calma entrenados o experiencias reforzantes significativas.",
+      "alerta_etica": "Verificar que la respuesta de relajacion no se convierta en una conducta operante de evitacion rigida ante la ansiedad.",
+      "referencia_apa": "Froxan Parga, M. X. (2020). Analisis funcional de la conducta humana: Concepto, metodologia y aplicaciones. Piramide."
+    },
+    {
+      "id": "froxan_control_estimulos",
+      "nombre": "Modificacion de variables disposicionales y control de estimulos",
+      "enfoque": "froxan",
+      "proposito": "sustitucion",
+      "funciones_indicadas": ["r_neg_escape_automatico", "r_neg_evitacion_automatico", "r_pos_tangible", "r_pos_automatico", "funcion_elicitadora_clasica"],
+      "descripcion": "Reorganiza el entorno fisico, horarios, rutinas y antecedentes discriminativos para debilitar claves que evocan conductas problema y fortalecer Ed de conductas saludables.",
+      "aplicacion_clave": "Intervenir sobre privacion de sueno, sobrecarga ambiental, accesibilidad de estimulos disparadores y senales visuales para nuevas rutinas.",
+      "alerta_etica": "Distinguir el control de estimulos terapeutico temporal de la evitacion cronica que mantiene el problema a largo plazo.",
+      "referencia_apa": "Froxan Parga, M. X. (2020). Analisis funcional de la conducta humana: Concepto, metodologia y aplicaciones. Piramide."
+    },
+    {
+      "id": "froxan_moldeamiento_verbal",
+      "nombre": "Moldeamiento verbal y manejo de contingencias naturales en sesion",
+      "enfoque": "froxan",
+      "proposito": "adquisicion",
+      "funciones_indicadas": ["r_pos_atencion", "r_neg_evitacion_social", "r_neg_escape_social", "en_exploracion"],
+      "descripcion": "Utiliza la propia interaccion terapeutica para reforzar contingentemente verbalizaciones funcionales, analisis realista y conductas clinicamente relevantes en vivo.",
+      "aplicacion_clave": "Identificar si el terapeuta esta reforzando involuntariamente la queja o evitacion en consulta y redirigir el reforzamiento social hacia conductas de afrontamiento.",
+      "alerta_etica": "Mantener alianza terapeutica calida mientras se evita validar reglas verbales disfuncionales que perpetuan el sufrimiento.",
+      "referencia_apa": "Froxan Parga, M. X. (2020). Analisis funcional de la conducta humana: Concepto, metodologia y aplicaciones. Piramide."
+    },
+    {
+      "id": "tcc_reestructuracion",
+      "nombre": "Reestructuracion cognitiva y dialogo socratico",
+      "enfoque": "tcc",
+      "proposito": "regulacion_flexibilidad",
+      "funciones_indicadas": ["funcion_elicitadora_clasica", "r_neg_evitacion_automatico", "r_neg_escape_automatico", "r_neg_evitacion_social"],
+      "descripcion": "Identifica pensamientos automaticos, reglas rigidas y creencias nucleares, evaluando su evidencia empirica y utilidad para formular interpretaciones alternativas mas precisas.",
+      "aplicacion_clave": "Trabajar con autorregistros de situacion-pensamiento-emocion-conducta, examinando evidencia a favor y en contra sin debatir de forma confrontativa.",
+      "alerta_etica": "No usar el debate cognitivo como reaseguracion compulsiva en cuadros obsesivos; priorizar el contraste conductual.",
+      "referencia_apa": "Beck, J. S. (2021). Cognitive behavior therapy: Basics and beyond (3rd ed.). Guilford Press."
+    },
+    {
+      "id": "tcc_experimentos_conductuales",
+      "nombre": "Experimentos conductuales",
+      "enfoque": "tcc",
+      "proposito": "regulacion_flexibilidad",
+      "funciones_indicadas": ["funcion_elicitadora_clasica", "r_neg_evitacion_social", "r_neg_evitacion_automatico"],
+      "descripcion": "Disena pruebas empiricas planificadas en la vida cotidiana para contrastar predicciones catastroficas frente a lo que ocurre realmente al prescindir de conductas de seguridad.",
+      "aplicacion_clave": "Formular la prediccion exacta y su grado de creencia antes de la prueba, ejecutar la accion acordada, observar resultados y sintetizar el nuevo aprendizaje.",
+      "alerta_etica": "Asegurar que el experimento sea seguro, realista y gradualmente alcanzable para el evaluado.",
+      "referencia_apa": "Beck, J. S. (2021). Cognitive behavior therapy: Basics and beyond (3rd ed.). Guilford Press."
+    },
+    {
+      "id": "tcc_epr",
+      "nombre": "Exposicion con Prevencion de Respuesta (EPR)",
+      "enfoque": "tcc",
+      "proposito": "regulacion_flexibilidad",
+      "funciones_indicadas": ["funcion_elicitadora_clasica", "r_neg_escape_automatico", "r_neg_evitacion_automatico", "r_neg_escape_social", "r_neg_evitacion_social"],
+      "descripcion": "Afrontamiento sistematico y gradual de estimulos temidos (en vivo, imaginacion o interoceptivo) impidiendo simultaneamente rituales, neutralizaciones o conductas de escape.",
+      "aplicacion_clave": "Construir una jerarquia de estimulos con unidades subjetivas de malestar, sostener el contacto hasta desconfirmar la expectativa de dano y variar contextos.",
+      "alerta_etica": "Requiere consentimiento informado detallado sobre el malestar transitorio esperado; nunca imponer exposiciones forzadas sin acuerdo previo.",
+      "referencia_apa": "Abramowitz, J. S., Deacon, B. J., & Whiteside, S. P. H. (2019). Exposure therapy for anxiety: Principles and practice (2nd ed.). Guilford Press."
+    },
+    {
+      "id": "tcc_activacion_conductual",
+      "nombre": "Activacion Conductual (AC)",
+      "enfoque": "tcc",
+      "proposito": "adquisicion",
+      "funciones_indicadas": ["r_neg_evitacion_automatico", "r_neg_escape_automatico", "r_neg_evitacion_social", "en_exploracion"],
+      "descripcion": "Interrumpe ciclos de pasividad, aislamiento y evitacion depresiva programando actividades estructuradas que reestablezcan el contacto con reforzamiento positivo natural.",
+      "aplicacion_clave": "Monitorear actividad y estado de animo, identificar patrones TRAP/TRAC (evitacion frente a afrontamiento alternativo) y programar acciones graduales de dominio y agrado.",
+      "alerta_etica": "Actuar desde afuera hacia adentro (no esperar a sentir ganas para iniciar) ajustando la dificultad al nivel energetico actual.",
+      "referencia_apa": "Martell, C. R., Dimidjian, S., & Herman-Dunn, R. (2010). Behavioral activation for depression: A clinician's guide. Guilford Press."
+    },
+    {
+      "id": "tcc_resolucion_problemas",
+      "nombre": "Entrenamiento en resolucion de problemas",
+      "enfoque": "tcc",
+      "proposito": "adquisicion",
+      "funciones_indicadas": ["r_neg_evitacion_social", "r_neg_escape_social", "r_neg_evitacion_automatico", "en_exploracion"],
+      "descripcion": "Secuencia estructurada para definir un problema concreto, generar alternativas sin censura, evaluar costos y beneficios, implementar un plan y revisar resultados.",
+      "aplicacion_clave": "Sustituye la rumiacion improductiva o la evitacion de decisiones por pasos operacionales verificables con fechas concretas.",
+      "alerta_etica": "Diferenciar problemas resolubles (donde aplica esta tecnica) de eventos inmodificables que requieren aceptacion o regulacion emocional.",
+      "referencia_apa": "D'Zurilla, T. J., & Nezu, A. M. (2007). Problem-solving therapy: A positive approach to clinical intervention (3rd ed.). Springer Publishing."
+    },
+    {
+      "id": "tcc_relajacion",
+      "nombre": "Relajacion muscular progresiva y respiracion diafragmatica",
+      "enfoque": "tcc",
+      "proposito": "regulacion_flexibilidad",
+      "funciones_indicadas": ["funcion_elicitadora_clasica", "r_neg_escape_automatico"],
+      "descripcion": "Entrenamiento fisiologico en tension-distension muscular y ritmo respiratorio lento para reducir la hiperactivacion autonomica sostenida.",
+      "aplicacion_clave": "Practicar primero en situaciones neutras hasta automatizar la habilidad y transferirla luego a estresores cotidianos.",
+      "alerta_etica": "Evaluar su funcion en trastornos de panico o TOC: evitar que funcione como conducta de seguridad para escapar de la exposicion.",
+      "referencia_apa": "Miltenberger, R. G. (2016). Behavior modification: Principles and procedures (6th ed.). Cengage Learning."
+    },
+    {
+      "id": "act_defusion",
+      "nombre": "Defusion cognitiva",
+      "enfoque": "act",
+      "proposito": "regulacion_flexibilidad",
+      "funciones_indicadas": ["funcion_elicitadora_clasica", "r_neg_escape_automatico", "r_neg_evitacion_automatico"],
+      "descripcion": "Debilita el control literal de los pensamientos y reglas verbales (p. ej., cuando un recuerdo o juicio actua como EC2 aversivo), ayudando a observarlos como eventos mentales transitorios.",
+      "aplicacion_clave": "Usar ejercicios experienciales como anteponer 'estoy teniendo el pensamiento de que...', nombrar la mente o externalizar la regla sin intentar eliminarla.",
+      "alerta_etica": "No presentar la defusion como una tecnica para distraerse o hacer desaparecer el pensamiento, pues reforzaria la evitacion experiencial.",
+      "referencia_apa": "Hayes, S. C., Strosahl, K. D., & Wilson, K. G. (2012). Acceptance and commitment therapy: The process and practice of mindful change (2nd ed.). Guilford Press."
+    },
+    {
+      "id": "act_aceptacion",
+      "nombre": "Aceptacion experiencial y apertura al malestar",
+      "enfoque": "act",
+      "proposito": "regulacion_flexibilidad",
+      "funciones_indicadas": ["funcion_elicitadora_clasica", "r_neg_escape_automatico", "r_neg_evitacion_automatico"],
+      "descripcion": "Entrena la disposicion activa a experimentar sensaciones fisicas, emociones y recuerdos dificiles sin luchar contra ellos ni emitir conductas de escape contraproducentes.",
+      "aplicacion_clave": "Explorar la desesperanza creativa sobre los costos de la evitacion y practicar observacion fisica abierta del malestar mientras se permanece en la situacion valiosa.",
+      "alerta_etica": "Aclarar siempre que aceptar eventos privados no equivale a resignarse ante situaciones de maltrato o peligro real.",
+      "referencia_apa": "Hayes, S. C., Strosahl, K. D., & Wilson, K. G. (2012). Acceptance and commitment therapy: The process and practice of mindful change (2nd ed.). Guilford Press."
+    },
+    {
+      "id": "act_valores",
+      "nombre": "Clarificacion de valores personales",
+      "enfoque": "act",
+      "proposito": "adquisicion",
+      "funciones_indicadas": ["r_neg_evitacion_automatico", "r_neg_evitacion_social", "en_exploracion"],
+      "descripcion": "Identifica direcciones vitales elegidas libremente (relaciones, formacion, salud, contribucion) que actuan como operaciones motivadoras verbales (aumentando el valor reforzante de conductas adaptativas).",
+      "aplicacion_clave": "Diferenciar valores (direcciones continuas) de metas (hitos alcanzables) para dar sentido funcional al esfuerzo que implica tolerar malestar.",
+      "alerta_etica": "Evitar imponer valores del terapeuta; explorar que es genuinamente relevante para el consultante.",
+      "referencia_apa": "Hayes, S. C., Strosahl, K. D., & Wilson, K. G. (2012). Acceptance and commitment therapy: The process and practice of mindful change (2nd ed.). Guilford Press."
+    },
+    {
+      "id": "act_accion_comprometida",
+      "nombre": "Accion comprometida",
+      "enfoque": "act",
+      "proposito": "adquisicion",
+      "funciones_indicadas": ["r_neg_evitacion_social", "r_neg_evitacion_automatico", "r_neg_escape_social"],
+      "descripcion": "Traduce los valores clarificados en patrones crecientes de conducta concreta, observable y sostenida, aun en presencia de barreras emocionales o cognitivas.",
+      "aplicacion_clave": "Definir compromisos pequenos y medibles entre sesiones, anticipar barreras internas y retomar la direccion tras posibles recaidas sin autocastigo.",
+      "alerta_etica": "Graduar los pasos para que el consultante contacte con reforzamiento intrinseco y no con sobrecarga punitiva.",
+      "referencia_apa": "Hayes, S. C., Strosahl, K. D., & Wilson, K. G. (2012). Acceptance and commitment therapy: The process and practice of mindful change (2nd ed.). Guilford Press."
+    },
+    {
+      "id": "act_momento_presente",
+      "nombre": "Contacto con el momento presente y yo como contexto",
+      "enfoque": "act",
+      "proposito": "regulacion_flexibilidad",
+      "funciones_indicadas": ["funcion_elicitadora_clasica", "r_neg_escape_automatico", "r_neg_evitacion_automatico"],
+      "descripcion": "Entrena atencion flexible al aqui y ahora y perspectiva observadora estable, reduciendo el secuestro atencional por rumiacion del pasado o anticipacion catastrofica.",
+      "aplicacion_clave": "Ejercicios breves de anclaje sensorial y observacion de cambios en pensamientos/emociones desde una perspectiva estable que los contiene.",
+      "alerta_etica": "Adaptar la duracion y el foco (externo antes que interoceptivo) en personas con historia de trauma o disociacion intensa.",
+      "referencia_apa": "Hayes, S. C., Strosahl, K. D., & Wilson, K. G. (2012). Acceptance and commitment therapy: The process and practice of mindful change (2nd ed.). Guilford Press."
+    },
+    {
+      "id": "dbt_tipp",
+      "nombre": "Habilidades TIPP (Tolerancia al malestar en crisis aguda)",
+      "enfoque": "dbt",
+      "proposito": "regulacion_flexibilidad",
+      "funciones_indicadas": ["funcion_elicitadora_clasica", "r_neg_escape_automatico", "r_pos_automatico"],
+      "descripcion": "Intervencion fisiologica rapida para bajar activacion emocional extrema antes de actuar impulsivamente: Temperatura fria facial, ejercicio Intenso breve, respiracion Pausada y relajacion muscular Pareada.",
+      "aplicacion_clave": "Indicar exclusivamente en picos altos de desregulacion donde las habilidades cognitivas no logran aplicarse; sustituye conductas impulsivas o autolesivas de escape inmediato.",
+      "alerta_etica": "Verificar contraindicaciones medicas (cardiacas, bradicardia o trastornos alimentarios severos) antes de recomendar inmersion en agua fria o ejercicio intenso.",
+      "referencia_apa": "Linehan, M. M. (2015). DBT skills training manual (2nd ed.). Guilford Press."
+    },
+    {
+      "id": "dbt_stop_aceptacion_radical",
+      "nombre": "Habilidad STOP y Aceptacion Radical",
+      "enfoque": "dbt",
+      "proposito": "sustitucion",
+      "funciones_indicadas": ["r_neg_escape_automatico", "r_neg_escape_social", "r_neg_evitacion_automatico", "funcion_elicitadora_clasica"],
+      "descripcion": "STOP interrumpe cadenas impulsivas (Detente, Da un paso atras, Observa, Procede con mente sabia) y la Aceptacion Radical reduce el sufrimiento anadido ante realidades inmodificables.",
+      "aplicacion_clave": "Entrenar primero sobre recuerdos de intensidad moderada y ensayar la pausa conductual antes de responder en conflictos o crisis.",
+      "alerta_etica": "Aclarar que aceptar la realidad tal como es no implica aprobarla ni renunciar al cambio futuro.",
+      "referencia_apa": "Linehan, M. M. (2015). DBT skills training manual (2nd ed.). Guilford Press."
+    },
+    {
+      "id": "dbt_accion_opuesta",
+      "nombre": "Accion Opuesta y Verificacion de los Hechos",
+      "enfoque": "dbt",
+      "proposito": "regulacion_flexibilidad",
+      "funciones_indicadas": ["funcion_elicitadora_clasica", "r_neg_evitacion_social", "r_neg_evitacion_automatico", "r_neg_escape_automatico"],
+      "descripcion": "Primero contrasta si la emocion e intensidad se ajustan a los hechos objetivos; si no se ajustan o no son efectivas, ejecuta deliberadamente la accion contraria al impulso emocional.",
+      "aplicacion_clave": "Ante miedo injustificado, aproximarse en lugar de evitar; ante tristeza paralizante, activarse; ante ira injustificada, retirarse suavemente y cambiar postura corporal.",
+      "alerta_etica": "Debe ejecutarse de forma completa (postura, tono y conducta) y solo tras verificar que la situacion no representa un peligro objetivo real.",
+      "referencia_apa": "Linehan, M. M. (2015). DBT skills training manual (2nd ed.). Guilford Press."
+    },
+    {
+      "id": "dbt_abc_please",
+      "nombre": "ABC PLEASE (reduccion de vulnerabilidad emocional)",
+      "enfoque": "dbt",
+      "proposito": "adquisicion",
+      "funciones_indicadas": ["r_neg_escape_automatico", "r_neg_evitacion_automatico", "en_exploracion"],
+      "descripcion": "Interviene sobre variables disposicionales y OM biologicas: Acumular positivos, construir maestria, Afrontamiento anticipado y cuidar salud fisica, alimentacion, sueno y ejercicio (PLEASE).",
+      "aplicacion_clave": "Usar como plan preventivo semanal para reducir la reactividad basal antes de enfrentar estresores de alta exigencia.",
+      "alerta_etica": "Coordinar con atencion medica cuando existan alteraciones organicas o farmacologicas que afecten el sueno o el estado fisico.",
+      "referencia_apa": "Linehan, M. M. (2015). DBT skills training manual (2nd ed.). Guilford Press."
+    },
+    {
+      "id": "dbt_dear_man",
+      "nombre": "Efectividad interpersonal: DEAR MAN, GIVE y FAST",
+      "enfoque": "dbt",
+      "proposito": "sustitucion",
+      "funciones_indicadas": ["r_pos_atencion", "r_pos_tangible", "r_neg_escape_social", "r_neg_evitacion_social"],
+      "descripcion": "Guiones estructurados para pedir algo o decir no eficazmente (DEAR MAN), cuidar la relacion (GIVE) y preservar el autorrespeto (FAST) en lugar de recurrir a sumision o agresion.",
+      "aplicacion_clave": "Practicar mediante ensayo conductual (role-playing) en sesion eligiendo el nivel de intensidad de la peticion segun el contexto interpersonal.",
+      "alerta_etica": "Evaluar seguridad interpersonal previa antes de ensayar asertividad en entornos potencialmente violentos o coercitivos.",
+      "referencia_apa": "Linehan, M. M. (2015). DBT skills training manual (2nd ed.). Guilford Press."
+    },
+    {
+      "id": "dbt_mente_sabia",
+      "nombre": "Conciencia plena y Mente Sabia (habilidades Que y Como)",
+      "enfoque": "dbt",
+      "proposito": "regulacion_flexibilidad",
+      "funciones_indicadas": ["funcion_elicitadora_clasica", "r_neg_escape_automatico", "r_neg_evitacion_automatico", "en_exploracion"],
+      "descripcion": "Entrena observar, describir y participar sin juzgar, integrando mente emocional y mente racional para elegir conductas efectivas alineadas a objetivos.",
+      "aplicacion_clave": "Aplicar ejercicios breves de 2 a 5 minutos enfocados en describir hechos observables sin etiquetas valorativas.",
+      "alerta_etica": "Explicar su proposito funcional concreto para evitar que el consultante lo perciba como un ejercicio abstracto desconectado de su problema.",
+      "referencia_apa": "Linehan, M. M. (2015). DBT skills training manual (2nd ed.). Guilford Press."
+    }
+  ]
+}

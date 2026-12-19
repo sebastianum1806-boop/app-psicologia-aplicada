@@ -223,7 +223,7 @@
                         <div class="tarjeta">
                             <div class="cabecera-seccion">
                                 <h3>Cadenas conductuales del caso</h3>
-                                <button type="button" id="btn-exportar-afc" class="btn-secundario">Descargar síntesis AFC (.txt)</button>
+                                <button type="button" id="btn-exportar-afc" class="btn-secundario">Exportar síntesis AFC (PDF)</button>
                             </div>
 
                             <div id="lista-tabs-cadenas" class="tabs-cadenas"></div>
@@ -243,55 +243,15 @@
                             </form>
                         </div>
 
-                        <!-- Asistente AFC por IA (BYOK + Puente JSON de respaldo) -->
+                        <!-- Asistente AFC por Puente JSON (100% gratuito, sin claves API) -->
                         <div class="tarjeta panel-asistente-ia">
                             <div class="cabecera-seccion">
                                 <div>
-                                    <h3>Asistente AFC (borrador editable con IA - BYOK)</h3>
-                                    <p class="texto-suave">Describe la situación sin datos identificables; la IA distribuye el relato en los bloques ABA o Froxán diferenciando elicitación clásica y evocación operante, sin inventar datos y sugiriendo preguntas de indagación.</p>
+                                    <h3>Asistente AFC por Puente JSON (gratuito, sin API)</h3>
+                                    <p class="texto-suave">Describe la situación sin datos identificables, copia el prompt calibrado para usarlo en cualquier chat gratuito y pega el JSON resultante para rellenar el borrador editable.</p>
                                 </div>
-                                <span id="byok-estado-clave" class="badge badge-pendiente">Sin clave API configurada</span>
+                                <span class="badge badge-activo">Costo cero - 100 % local</span>
                             </div>
-
-                            <details class="config-byok" style="margin-top: 12px;">
-                                <summary style="cursor: pointer; font-weight: 600;">Configurar conexión API propia (BYOK)</summary>
-                                <div class="grid-form" style="margin-top: 12px;">
-                                    <div class="campo">
-                                        <label for="byok-proveedor">Proveedor API</label>
-                                        <select id="byok-proveedor">
-                                            <option value="gemini">Google Gemini API</option>
-                                            <option value="openai_compatible">OpenAI / Compatible (OpenRouter, Groq, Ollama local)</option>
-                                        </select>
-                                    </div>
-                                    <div class="campo">
-                                        <label for="byok-modelo">Modelo</label>
-                                        <input type="text" id="byok-modelo" placeholder="Ej. gemini-2.5-flash o gpt-4o-mini">
-                                    </div>
-                                    <div class="campo">
-                                        <label for="byok-apikey">Tu clave API (BYOK)</label>
-                                        <input type="password" id="byok-apikey" placeholder="Pega tu clave privada aquí" autocomplete="off">
-                                    </div>
-                                </div>
-
-                                <div id="byok-grupo-endpoint" class="campo oculto" style="margin-bottom: 12px;">
-                                    <label for="byok-endpoint">URL del endpoint compatible con OpenAI</label>
-                                    <input type="text" id="byok-endpoint" placeholder="https://api.openai.com/v1/chat/completions">
-                                </div>
-
-                                <p id="byok-ayuda-proveedor" class="texto-suave" style="margin-bottom: 10px;"></p>
-
-                                <div class="campo" style="margin-bottom: 12px;">
-                                    <label class="check-item">
-                                        <input type="checkbox" id="byok-recordar">
-                                        <span>Recordar clave en este navegador (si se deja desmarcado, se borra al cerrar la pestaña)</span>
-                                    </label>
-                                </div>
-
-                                <div class="acciones-inline">
-                                    <button type="button" id="btn-guardar-byok" class="btn-secundario">Guardar configuración local</button>
-                                    <button type="button" id="btn-borrar-byok" class="btn-peligro">Borrar clave</button>
-                                </div>
-                            </details>
 
                             <div class="grid-form" style="margin-top: 14px;">
                                 <div class="campo">
@@ -305,7 +265,7 @@
                             </div>
 
                             <div class="campo" style="margin-bottom: 12px;">
-                                <label for="ia-relato-conducta">Descripción detallada de la conducta o episodio (sin nombres reales ni datos identificables)</label>
+                                <label for="ia-relato-conducta">Paso 1: Descripción detallada del episodio (sin nombres reales ni datos identificables)</label>
                                 <textarea id="ia-relato-conducta" rows="4" placeholder="Ej. Un adulto joven escucha una canción asociada a su expareja, lo que elicita el recuerdo vívido de la ruptura; ese recuerdo elicita opresión en el pecho y tristeza, por lo que apaga la música y se encierra para aliviar el malestar..."></textarea>
                             </div>
 
@@ -314,35 +274,43 @@
                             <div class="campo" style="margin-bottom: 12px;">
                                 <label class="check-item">
                                     <input type="checkbox" id="ia-confirmar-desidentificado">
-                                    <span>Confirmo que el texto está completamente desidentificado (sin nombres reales, DNI, teléfonos ni direcciones) y se utiliza bajo consentimiento informado como apoyo a mi criterio profesional.</span>
+                                    <span>Confirmo que el texto está completamente desidentificado (sin nombres reales, DNI, teléfonos ni direcciones) y se emplea bajo consentimiento informado como apoyo a mi criterio profesional.</span>
                                 </label>
                             </div>
 
                             <div class="acciones-inline" style="margin-bottom: 12px;">
-                                <button type="button" id="btn-analizar-relato-ia" class="btn-primario">
-                                    Analizar relato y rellenar borrador (BYOK)
+                                <button type="button" id="btn-copiar-prompt-puente" class="btn-primario">
+                                    Paso 1: Copiar prompt calibrado
+                                </button>
+                                <button type="button" id="btn-limpiar-puente" class="btn-secundario">
+                                    Limpiar asistente
+                                </button>
+                            </div>
+
+                            <details id="detalle-prompt-generado" style="margin-bottom: 14px;">
+                                <summary style="cursor: pointer; font-size: 0.88rem; color: var(--color-texto-suave);">
+                                    Ver o copiar manualmente el prompt generado
+                                </summary>
+                                <div class="campo" style="margin-top: 8px;">
+                                    <textarea id="puente-prompt-generado" rows="4" readonly placeholder="Aquí aparecerá el prompt técnico luego de pulsar Paso 1..."></textarea>
+                                </div>
+                            </details>
+
+                            <div class="campo" style="margin-bottom: 10px;">
+                                <label for="ia-json-manual">Paso 2: Pegar respuesta JSON obtenida del chat</label>
+                                <textarea id="ia-json-manual" rows="4" placeholder="{ &quot;eslabones&quot;: [ ... ] }"></textarea>
+                            </div>
+
+                            <div class="acciones-inline" style="margin-bottom: 12px;">
+                                <button type="button" id="btn-aplicar-json-manual" class="btn-primario">
+                                    Paso 2: Validar y cargar borrador en el formulario
                                 </button>
                             </div>
 
                             <div id="ia-estado-analisis" class="oculto"></div>
                             <div id="resultado-asistente-ia" class="oculto"></div>
-
-                            <details style="margin-top: 12px;">
-                                <summary style="cursor: pointer; font-size: 0.88rem; color: var(--color-texto-suave);">
-                                    Alternativa sin API: copiar prompt calibrado / pegar JSON manualmente
-                                </summary>
-                                <div style="margin-top: 10px;">
-                                    <div class="acciones-inline" style="margin-bottom: 10px;">
-                                        <button type="button" id="btn-copiar-prompt-manual" class="btn-secundario">Copiar prompt con esquema JSON</button>
-                                    </div>
-                                    <div class="campo" style="margin-bottom: 10px;">
-                                        <label for="ia-json-manual">Pegar respuesta JSON obtenida</label>
-                                        <textarea id="ia-json-manual" rows="3" placeholder="{ &quot;eslabones&quot;: [ ... ] }"></textarea>
-                                    </div>
-                                    <button type="button" id="btn-aplicar-json-manual" class="btn-secundario">Cargar JSON en borrador</button>
-                                </div>
-                            </details>
                         </div>
+
                         <!-- Formulario de eslabon dentro de la cadena activa -->
                         <div class="tarjeta">
                             <div class="cabecera-seccion" style="margin-bottom: 14px;">
@@ -351,6 +319,9 @@
                                     <p id="contexto-cadena-activa" class="texto-suave"></p>
                                 </div>
                                 <div class="acciones-inline">
+                                    <button type="button" id="btn-toggle-guia-completa" class="btn-guia">
+                                        Guía de llenado (ABA / Froxán)
+                                    </button>
                                     <button type="button" id="btn-enlazar-anterior" class="btn-secundario" disabled>
                                         Enlazar desde el eslabón anterior
                                     </button>
@@ -359,6 +330,8 @@
                                     </button>
                                 </div>
                             </div>
+
+                            <div id="panel-guia-completa-afc" class="panel-guia-completa oculto"></div>
 
                             <form id="form-eslabon-afc">
                                 <!-- Bloque 1: Modo ABA 4 terminos -->
@@ -382,7 +355,7 @@
                                     </div>
 
                                     <div class="subbloque-afc">
-                                        <h4>2. Antecedente inmediato (A)</h4>
+                                        <h4>2. Antecedente inmediato evocador (A)</h4>
                                         <div class="grid-form">
                                             <div class="campo">
                                                 <label for="aba-ant-tipo">Función del antecedente</label>
@@ -501,8 +474,8 @@
                                     <div class="subbloque-afc">
                                         <h4>3. Puente Clásico-Operante y Secuencia Operante (Ed -> R -> Ec)</h4>
                                         <div class="campo" style="margin-bottom: 12px;">
-                                            <label for="cli-puente-ed">Estímulo discriminativo (Ed / EΔ) o enlace desde la RC</label>
-                                            <textarea id="cli-puente-ed" rows="2" placeholder="Ej. La propia activación fisiológica (RC) actúa como Ed / OMC-R señalando alivio inmediato si cancela la reunión."></textarea>
+                                            <label for="cli-puente-ed">Estímulo discriminativo evocador (Ed / EΔ) o enlace desde la RC</label>
+                                            <textarea id="cli-puente-ed" rows="2" placeholder="Ej. La propia activación fisiológica elicitada (RC) actúa como Ed / OMC-R que evoca cancelar la reunión para obtener alivio inmediato."></textarea>
                                         </div>
                                         <div class="grid-form">
                                             <div class="campo">
@@ -529,7 +502,7 @@
 
                                 <!-- Bloque comun: Funciones multiples (diferenciando Escape vs Evitacion) -->
                                 <div class="subbloque-afc">
-                                    <h4>Hipótesis de funciones de la conducta (puedes marcar más de una)</h4>
+                                    <h4 id="titulo-funciones-afc" class="label-con-ayuda">Hipótesis de funciones de la conducta (puedes marcar más de una)</h4>
                                     <p class="texto-suave" style="margin-bottom: 10px;">
                                         Diferencia temporal clave: <strong>Escape</strong> interrumpe un aversivo <em>ya presente</em>; <strong>Evitación</strong> previene un aversivo <em>que aún no ocurre</em>.
                                     </p>
@@ -556,16 +529,184 @@
                         </div>
                     </div>
                 </section>
+                <!-- Vista 4: Objetivos, tecnicas, sesiones y seguimiento -->
+                 <section id="vista-objetivos" class="vista">
+                    <h2 class="vista-titulo">Objetivos, técnicas, sesiones y seguimiento</h2>
+                    <p class="vista-subtitulo">Formula objetivos operacionales (ABA / Conducta Verbal o clínico general), selecciona técnicas por enfoque y función del AFC, y prepara el plan de sesiones.</p>
 
-                <section id="vista-objetivos" class="vista">
-                    <h2 class="vista-titulo">Objetivos operacionales y seguimiento</h2>
-                    <div class="tarjeta">Módulo planificado para vincular técnicas conductuales y metas medibles.</div>
-                </section>
+                    <div id="bloqueo-mod4" class="tarjeta">
+                        <div class="alerta alerta-etica">
+                            <strong>Compuerta ética activa:</strong> primero registra un código de caso y confirma el consentimiento informado en <em>Inicio y resguardo</em> para habilitar el Módulo 4.
+                        </div>
+                        <button type="button" id="btn-ir-inicio-mod4" class="btn-primario">Ir a Inicio y resguardo</button>
+                    </div>
 
-                <section id="vista-educativo" class="vista">
-                    <h2 class="vista-titulo">Estudio de Psicología Educativa</h2>
-                    <div class="tarjeta">Módulo planificado para construir talleres, planes por niveles (MTSS) y guías docentes.</div>
-                </section>
+                    <div id="panel-mod4" class="oculto">
+                        <div id="resumen-catalogo-mod4"></div>
+
+                        <!-- Subnavegacion interna del Modulo 4 -->
+                        <div class="subtabs-mod4" role="tablist" aria-label="Secciones del Módulo 4">
+                            <button type="button" class="btn-subtab-mod4 activo" data-subtab="objetivos">1. Objetivos operacionales</button>
+                            <button type="button" class="btn-subtab-mod4" data-subtab="tecnicas">2. Recomendador de técnicas</button>
+                            <button type="button" class="btn-subtab-mod4" data-subtab="sesiones">3. Planificador de sesiones (Fase 4B)</button>
+                            <button type="button" class="btn-subtab-mod4" data-subtab="seguimiento">4. Seguimiento y progreso (Fase 4B)</button>
+                        </div>
+
+                        <!-- Subvista 1: Constructor de Objetivos -->
+                        <div id="subvista-mod4-objetivos" class="subvista-mod4">
+                            <div class="tarjeta">
+                                <div class="cabecera-seccion">
+                                    <div>
+                                        <h3>Constructor de objetivos generales y específicos</h3>
+                                        <p class="texto-suave">Cada objetivo específico se construye con sujeto, conducta observable, condiciones de actuación, criterio cuantitativo y justificación técnica.</p>
+                                    </div>
+                                    <div class="toggle-modo-afc" role="group" aria-label="Enfoque de objetivos">
+                                        <button type="button" class="btn-modo-afc btn-modo-obj activo" data-modo-obj="aba_tea">
+                                            ABA / Conducta Verbal (TEA y neurodesarrollo)
+                                        </button>
+                                        <button type="button" class="btn-modo-afc btn-modo-obj" data-modo-obj="clinico_general">
+                                            Clínico general (Froxán, TCC, ACT, DBT)
+                                        </button>
+                                    </div>
+                                </div>
+                                <div id="nota-modo-objetivo" class="justificacion-clinica" style="margin-top: 12px; margin-bottom: 14px;"></div>
+
+                                <form id="form-objetivo-mod4">
+                                    <div class="grid-form">
+                                        <div class="campo">
+                                            <label for="obj-area">Área de intervención *</label>
+                                            <select id="obj-area"></select>
+                                        </div>
+                                        <div id="grupo-obj-operante" class="campo">
+                                            <label for="obj-operante">Repertorio precurrente u operante verbal (ABA)</label>
+                                            <select id="obj-operante"></select>
+                                        </div>
+                                        <div class="campo">
+                                            <label for="obj-funcion">Función del AFC vinculada (opcional)</label>
+                                            <select id="obj-funcion"></select>
+                                        </div>
+                                    </div>
+
+                                    <div class="campo" style="margin-bottom: 12px;">
+                                        <label for="obj-general">Objetivo general (agrupa varios objetivos específicos) *</label>
+                                        <input type="text" id="obj-general" list="datalist-obj-generales" placeholder="Ej. Desarrollar repertorios comunicativos funcionales para sustituir conductas disruptivas en aula.">
+                                        <datalist id="datalist-obj-generales"></datalist>
+                                    </div>
+
+                                    <div class="subbloque-afc">
+                                        <h4>Cuatro componentes obligatorios del objetivo específico</h4>
+                                        <div class="grid-form">
+                                            <div class="campo">
+                                                <label for="obj-sujeto">1. Sujeto *</label>
+                                                <input type="text" id="obj-sujeto" placeholder="Ej. El evaluado (CASO-001)">
+                                            </div>
+                                            <div class="campo">
+                                                <label for="obj-conducta">2. Conducta observable y medible *</label>
+                                                <textarea id="obj-conducta" rows="2" placeholder="Ej. entregará la tarjeta visual de pausa al docente en lugar de arrojar la ficha"></textarea>
+                                            </div>
+                                        </div>
+                                        <div id="alerta-verbo-obj" class="oculto"></div>
+                                        <div class="grid-form">
+                                            <div class="campo">
+                                                <label for="obj-condiciones">3. Condiciones de actuación (antecedentes, materiales, ayudas) *</label>
+                                                <textarea id="obj-condiciones" rows="2" placeholder="Ej. ante tareas académicas de alta demanda con tarjeta disponible en su carpeta y sin ayuda verbal"></textarea>
+                                            </div>
+                                            <div class="campo">
+                                                <label for="obj-criterio">4. Criterio cuantitativo de actuación *</label>
+                                                <textarea id="obj-criterio" rows="2" placeholder="Ej. con un 80 % de respuestas independientes durante tres sesiones consecutivas"></textarea>
+                                            </div>
+                                        </div>
+
+                                        <div class="preview-objetivo-box">
+                                            <strong>Previsualización del objetivo operativo:</strong>
+                                            <p id="preview-objetivo-mod4"></p>
+                                        </div>
+                                    </div>
+
+                                    <div class="campo" style="margin-bottom: 12px;">
+                                        <label for="obj-justificacion">Justificación clínica y conductual *</label>
+                                        <textarea id="obj-justificacion" rows="2" placeholder="Ej. Sustituye la conducta mantenida por escape social mediante un mando funcional de menor esfuerzo, previniendo interrupciones en el aula."></textarea>
+                                    </div>
+
+                                    <div id="alerta-form-obj" class="oculto"></div>
+                                    <button type="submit" class="btn-primario">Agregar objetivo específico al plan</button>
+                                </form>
+                            </div>
+
+                            <div class="tarjeta">
+                                <h3>Plan de objetivos del caso</h3>
+                                <div id="lista-objetivos-mod4"></div>
+                            </div>
+                        </div>
+
+                        <!-- Subvista 2: Recomendador de Tecnicas Multi-Enfoque -->
+                        <div id="subvista-mod4-tecnicas" class="subvista-mod4 oculto">
+                            <div class="tarjeta">
+                                <div class="cabecera-seccion">
+                                    <div>
+                                        <h3>Recomendador de técnicas (ABA, Froxán, TCC, ACT y DBT)</h3>
+                                        <p class="texto-suave">Elige los enfoques terapéuticos que deseas usar y selecciona una o más funciones conductuales (o impórtalas directo desde tu AFC).</p>
+                                    </div>
+                                    <span id="contador-tec-seleccionadas" class="badge badge-activo">0 tecnica(s) seleccionada(s) para plan de sesion</span>
+                                </div>
+
+                                <div class="acciones-inline" style="margin: 12px 0;">
+                                    <button type="button" id="btn-importar-afc-mod4" class="btn-primario">
+                                        Importar funciones detectadas en el AFC (Módulo 3)
+                                    </button>
+                                    <button type="button" id="btn-limpiar-filtros-tec" class="btn-secundario">
+                                        Restablecer filtros
+                                    </button>
+                                </div>
+
+                                <div id="estado-importacion-afc" class="oculto"></div>
+
+                                <div class="subbloque-afc">
+                                    <h4>1. Enfoques terapéuticos a incluir</h4>
+                                    <div id="filtro-tec-enfoques" class="grid-chips-filtro"></div>
+                                </div>
+
+                                <div class="subbloque-afc">
+                                    <h4>2. Función o funciones de la conducta a intervenir</h4>
+                                    <div id="filtro-tec-funciones" class="grid-chips-filtro"></div>
+                                </div>
+
+                                <div class="grid-form">
+                                    <div class="campo">
+                                        <label for="filtro-tec-proposito">3. Propósito clínico</label>
+                                        <select id="filtro-tec-proposito"></select>
+                                    </div>
+                                    <div class="campo">
+                                        <label for="filtro-tec-busqueda">4. Buscar técnica por nombre o descripción</label>
+                                        <input type="text" id="filtro-tec-busqueda" placeholder="Ej. FCT, defusión, DEAR MAN, EPR, moldeamiento...">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div id="alertas-clinicas-tecnicas" class="oculto"></div>
+
+                            <div class="tarjeta">
+                                <h3>Técnicas recomendadas</h3>
+                                <div id="lista-tecnicas-mod4" class="lista-tecnicas"></div>
+                            </div>
+                        </div>
+
+                        <!-- Subvista 3 y 4: Preparadas para Fase 4B -->
+                        <div id="subvista-mod4-sesiones" class="subvista-mod4 oculto">
+                            <div class="tarjeta">
+                                <h3>Planificador de sesiones (Fase 4B)</h3>
+                                <p class="texto-suave">Aquí estructuraremos cada sesión conectando los objetivos y técnicas que selecciones arriba, con bloques de actividades, materiales, duración, protocolo CE/CNE y exportación a PDF.</p>
+                            </div>
+                        </div>
+
+                        <div id="subvista-mod4-seguimiento" class="subvista-mod4 oculto">
+                            <div class="tarjeta">
+                                <h3>Seguimiento, registro de ensayos y gráfico de evolución (Fase 4B)</h3>
+                                <p class="texto-suave">Aquí registraremos ensayos con jerarquía de ayudas, parámetros conductuales, semáforo de logro (Inicio / Proceso / Logrado), gráfico SVG de tendencia y guardado local en archivo .json.</p>
+                            </div>
+                        </div>
+                    </div>
+                 </section>
             </main>
         </div>
     </div>

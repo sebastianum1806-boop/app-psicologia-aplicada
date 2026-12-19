@@ -1,4 +1,7 @@
 import { inicializarAsistenteAfc } from "./asistente_afc.js";
+import { actualizarGuiaModo, inicializarGuiaAfc } from "./guia_afc.js";
+import { exportarSintesisPdf } from "./exportar_afc_pdf.js";
+
 const estadoAfc = {
     taxonomia: null,
     casoActivo: null,
@@ -107,6 +110,7 @@ function actualizarModoVisual(nuevoModo) {
     if (nota) {
         nota.textContent = NOTAS_TEORICAS[nuevoModo] || "";
     }
+    actualizarGuiaModo(nuevoModo);
 }
 
 function obtenerInfoFuncion(idFuncion) {
@@ -259,7 +263,8 @@ function agregarElicitadorDesdeCampos({ silencioso = false } = {}) {
     if (!estimulo && !respuesta) {
         if (!silencioso && alerta) {
             alerta.className = "alerta alerta-error";
-            alerta.textContent = "Escribe al menos el Estímulo elicitador (EC/EI) o la Respuesta elicitada (RC/RI) antes de agregarlo.";
+            alerta.textContent =
+                "Escribe al menos el Estímulo elicitador (EC/EI) o la Respuesta elicitada (RC/RI) antes de agregarlo.";
         }
         return false;
     }
@@ -577,65 +582,17 @@ function enlazarDesdeUltimoEslabon() {
     }
 }
 
-function exportarSintesisTxt() {
+function exportarSintesisAfc() {
     if (!estadoAfc.casoActivo) return;
     const cadenas = obtenerCadenasCasoActual();
-    const lineas = [
-        "SINTESIS DE ANALISIS FUNCIONAL DE LA CONDUCTA (AFC)",
-        `Caso (seudonimizado): ${estadoAfc.casoActivo.codigo}`,
-        `Fecha de exportacion: ${new Date().toISOString().split("T")[0]}`,
-        "Aviso: Documento de apoyo clinico local; resguardar segun normativa de confidencialidad.",
-        ""
-    ];
-
-    for (const cad of cadenas) {
-        lineas.push(`=== ${cad.nombre} ===`);
-        lineas.push(`Contexto: ${cad.contexto}`);
-        if (cad.eslabones.length === 0) {
-            lineas.push("  (Sin eslabones registrados)");
-        }
-        cad.eslabones.forEach((esl, i) => {
-            const etiquetasFunc = esl.funciones.map((id) => obtenerInfoFuncion(id).etiqueta);
-            lineas.push(`  Eslabon ${i + 1} [${esl.modo === "clinico_integrado" ? "Clinico Integrado" : "ABA 4 Terminos"}]`);
-            if (esl.modo === "aba_cuatro_terminos") {
-                lineas.push(`    OM: ${esl.omEfecto} / ${esl.omOrigen} - ${esl.omDesc || "-"}`);
-                lineas.push(`    A (${esl.antTipo}): ${esl.antDesc || "-"}`);
-                lineas.push(`    B (Conducta): ${esl.conducta} ${esl.parametros ? `(${esl.parametros})` : ""}`);
-                lineas.push(`    C (Consecuencia): ${esl.consecuencia} [${esl.proceso}]`);
-            } else {
-                lineas.push(`    Disposicionales: Org=${esl.dispOrganismo || "-"} | Ent=${esl.dispEntorno || "-"}`);
-                if (esl.elicitadores && esl.elicitadores.length > 0) {
-                    lineas.push("    Secuencia Clasica (Funcion elicitadora):");
-                    esl.elicitadores.forEach((el, idx) => {
-                        const marcaRel =
-                            idx === 0
-                                ? "[Inicial]"
-                                : el.relacion === "encadenado_desde_rc"
-                                ? "[Encadenado desde RC previa]"
-                                : "[En paralelo]";
-                        lineas.push(
-                            `      ${idx + 1}. ${marcaRel} (${el.tipo} | ${el.valencia}) EC/EI: ${el.estimulo || "-"} -> RC/RI: ${el.respuesta || "-"}`
-                        );
-                    });
-                } else {
-                    lineas.push("    Secuencia Clasica: Sin componente clasico registrado");
-                }
-                lineas.push(`    Operante: Ed=${esl.puenteEd || "-"} | R=${esl.conducta || "-"}`);
-                lineas.push(`    Consecuencias: Corto=${esl.consecuencia || "-"} [${esl.proceso}] | Largo=${esl.consLargo || "-"}`);
-            }
-            lineas.push(`    Funciones hipotetizadas: ${etiquetasFunc.join("; ")}`);
-        });
-        lineas.push("");
-    }
-
-    const blob = new Blob([lineas.join("\n")], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const enlace = document.createElement("a");
-    enlace.href = url;
-    enlace.download = `AFC_${estadoAfc.casoActivo.codigo}.txt`;
-    enlace.click();
-    URL.revokeObjectURL(url);
+    exportarSintesisPdf({
+        casoActivo: estadoAfc.casoActivo,
+        cadenas,
+        taxonomia: estadoAfc.taxonomia,
+        obtenerInfoFuncion
+    });
 }
+
 function limpiarResaltadoBorrador() {
     document
         .querySelectorAll("#form-eslabon-afc .campo-borrador-ia")
@@ -698,10 +655,11 @@ function aplicarBorradorEnFormulario(borrador) {
     if (alerta) {
         alerta.className = "alerta alerta-etica";
         alerta.textContent =
-            "Borrador cargado desde el asistente (campos resaltados en ámbar). Revisa, corrige lo necesario y presiona Agregar eslabón a la cadena activa.";
+            "Borrador cargado desde el Puente JSON (campos resaltados en ámbar). Revisa, corrige lo necesario y presiona Agregar eslabón a la cadena activa.";
     }
     form.scrollIntoView({ behavior: "smooth", block: "start" });
 }
+
 export function sincronizarCasoAfc(casoActivo) {
     const cambioCaso = estadoAfc.casoActivo?.codigo !== casoActivo?.codigo;
     estadoAfc.casoActivo = casoActivo;
@@ -738,7 +696,7 @@ export async function inicializarAfc({ irAInicio }) {
 
     document.getElementById("btn-encadenar-rc")?.addEventListener("click", prepararEncadenamientoDesdeRc);
     document.getElementById("btn-enlazar-anterior")?.addEventListener("click", enlazarDesdeUltimoEslabon);
-    document.getElementById("btn-exportar-afc")?.addEventListener("click", exportarSintesisTxt);
+    document.getElementById("btn-exportar-afc")?.addEventListener("click", exportarSintesisAfc);
 
     document.getElementById("form-nueva-cadena")?.addEventListener("submit", (e) => {
         e.preventDefault();
@@ -796,7 +754,8 @@ export async function inicializarAfc({ irAInicio }) {
 
             if (!conducta || !consecuencia) {
                 alerta.className = "alerta alerta-error";
-                alerta.textContent = "En el modo ABA debes completar al menos la Conducta operacional (B) y la Consecuencia inmediata (C).";
+                alerta.textContent =
+                    "En el modo ABA debes completar al menos la Conducta operacional (B) y la Consecuencia inmediata (C).";
                 return;
             }
             if (funcionesMarcadas.length === 0) {
@@ -889,7 +848,8 @@ export async function inicializarAfc({ irAInicio }) {
 
         renderizarChecklistFunciones();
         actualizarModoVisual("aba_cuatro_terminos");
-document.getElementById("form-eslabon-afc")?.addEventListener("input", (ev) => {
+
+        document.getElementById("form-eslabon-afc")?.addEventListener("input", (ev) => {
             ev.target.classList?.remove("campo-borrador-ia");
             ev.target.closest?.(".funcion-opcion")?.classList.remove("campo-borrador-ia");
         });
@@ -899,6 +859,11 @@ document.getElementById("form-eslabon-afc")?.addEventListener("input", (ev) => {
             obtenerModoActivo: () => estadoAfc.modoActivo,
             aplicarBorrador: aplicarBorradorEnFormulario
         });
+
+        await inicializarGuiaAfc({
+            obtenerModoActivo: () => estadoAfc.modoActivo
+        });
+
         if (resumen) {
             resumen.className = "alerta alerta-exito";
             resumen.textContent = `Taxonomía AFC cargada (${estadoAfc.taxonomia.funciones_conducta.length} categorías funcionales, esquema v${estadoAfc.taxonomia.version_esquema}).`;
@@ -906,8 +871,39 @@ document.getElementById("form-eslabon-afc")?.addEventListener("input", (ev) => {
     } catch (error) {
         if (resumen) {
             resumen.className = "alerta alerta-error";
-            resumen.textContent = "No se pudo cargar data/afc_taxonomia.json. Verifica que el archivo exista y tenga sintaxis JSON válida.";
+            resumen.textContent =
+                "No se pudo cargar data/afc_taxonomia.json. Verifica que el archivo exista y tenga sintaxis JSON válida.";
         }
         console.error(error);
     }
+}
+export function obtenerResumenFuncionesCasoActivo() {
+    if (!estadoAfc.casoActivo) {
+        return { codigoCaso: null, totalCadenas: 0, totalEslabones: 0, funciones: [] };
+    }
+    const cadenas = obtenerCadenasCasoActual();
+    const conteo = new Map();
+    let totalEslabones = 0;
+
+    for (const cad of cadenas) {
+        totalEslabones += cad.eslabones.length;
+        for (const esl of cad.eslabones) {
+            for (const idFunc of esl.funciones || []) {
+                conteo.set(idFunc, (conteo.get(idFunc) || 0) + 1);
+            }
+        }
+    }
+
+    const funciones = Array.from(conteo.entries()).map(([id, cantidad]) => ({
+        id,
+        cantidad,
+        etiqueta: obtenerInfoFuncion(id).etiqueta
+    }));
+
+    return {
+        codigoCaso: estadoAfc.casoActivo.codigo,
+        totalCadenas: cadenas.length,
+        totalEslabones,
+        funciones
+    };
 }
