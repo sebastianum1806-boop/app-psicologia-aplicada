@@ -25,3 +25,21 @@ Thumbs.db
 node_modules/
 dist/
 target/
+# Archivos temporales de Python y sistema operativo
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Configuraciones locales de editores y variables de entorno
+.vscode/
+.env
+.env.local
+
+# Bloqueo preventivo de respaldos locales y reportes exportados (privacidad)
+Expediente_*.json
+Respaldo_Mod4_*.json
+Proyecto_Educativo_*.json
+AFC_*.txt
+*.pdf

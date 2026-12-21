@@ -1,0 +1,19 @@
+{
+  "name": "Psicologia Aplicada - Apoyo Clinico y Educativo",
+  "short_name": "Psicologia App",
+  "description": "Entorno local-first para evaluacion psicologica, analisis funcional de la conducta (AFC), intervencion conductual y psicologia educativa.",
+  "start_url": "./index.html",
+  "scope": "../",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#1E40AF",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "./icons/icono-psi.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

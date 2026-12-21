@@ -7,6 +7,8 @@
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231E40AF'/%3E%3Ctext x='32' y='45' font-size='38' text-anchor='middle' fill='white' font-family='serif'%3E%CE%A8%3C/text%3E%3C/svg%3E">
     <link rel="stylesheet" href="css/tokens.css">
     <link rel="stylesheet" href="css/estilos.css">
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#1E40AF">
 </head>
 <body>
     <div class="layout">
@@ -671,6 +673,7 @@
                                                     <option value="ensayos">Porcentaje de respuestas independientes (ensayos)</option>
                                                     <option value="param_disminuir">Parámetro conductual – Disminuir hasta un tope (≤ umbral)</option>
                                                     <option value="param_aumentar">Parámetro conductual – Aumentar hasta una meta (≥ umbral)</option>
+                                                    <option value="analisis_tareas">Análisis de tareas – % de pasos independientes en cadena</option>
                                                 </select>
                                             </div>
                                             <div id="grupo-meta-pct" class="campo">
@@ -693,6 +696,24 @@
                                             <div class="campo">
                                                 <label for="obj-meta-sesiones">Sesiones consecutivas para marcar Logrado</label>
                                                 <input type="number" id="obj-meta-sesiones" min="1" max="10" value="3">
+                                            </div>
+                                        </div>
+                                        <div id="grupo-analisis-tareas" class="subbloque-afc oculto" style="margin-top: 10px; background-color: #F8FAFC;">
+                                            <h4>Configuración del Análisis de Tareas (cadena paso a paso)</h4>
+                                            <div class="grid-form">
+                                                <div class="campo">
+                                                    <label for="obj-tipo-encadenamiento">Procedimiento de encadenamiento</label>
+                                                    <select id="obj-tipo-encadenamiento">
+                                                        <option value="Tarea completa (Total-Task Chaining)">Tarea completa (Total-Task Chaining)</option>
+                                                        <option value="Encadenamiento hacia adelante (Forward Chaining)">Encadenamiento hacia adelante (Forward Chaining)</option>
+                                                        <option value="Encadenamiento hacia atrás (Backward Chaining)">Encadenamiento hacia atrás (Backward Chaining)</option>
+                                                        <option value="Encadenamiento hacia atrás con saltos">Encadenamiento hacia atrás con saltos (Backward Chaining with Leaps Ahead)</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <div class="campo">
+                                                <label for="obj-pasos-cadena">Pasos secuenciales observables (escribe un paso por línea, mínimo 2 pasos) *</label>
+                                                <textarea id="obj-pasos-cadena" rows="5" placeholder="Ej.&#10;Abre el grifo de agua&#10;Moja ambas manos&#10;Aplica jabón y frota palmas y dorsos por 20 s&#10;Enjuaga completamente las manos&#10;Cierra el grifo y seca con toalla"></textarea>
                                             </div>
                                         </div>
 
@@ -936,6 +957,7 @@
                                             <select id="seg-modo-registro">
                                                 <option value="ensayos">Ensayos con jerarquía completa de ayudas (Respuesta y Estímulo)</option>
                                                 <option value="parametros">Parámetro conductual (frecuencia, duración, latencia, intensidad)</option>
+                                                <option value="analisis_tareas">Análisis de tareas (nivel de ayuda paso a paso)</option>
                                             </select>
                                         </div>
                                     </div>
@@ -1037,6 +1059,32 @@
                                             <input type="number" id="seg-param-valor" step="0.1" min="0" placeholder="Ej. 4">
                                         </div>
                                     </div>
+                                    <!-- Modo C: Registro de Analisis de Tareas paso a paso -->
+                                    <div id="bloque-seg-tareas" class="bloque-ensayos oculto">
+                                        <div class="grid-form" style="margin-bottom: 10px;">
+                                            <div class="campo">
+                                                <label for="seg-estrategia-ayuda-ta">Procedimiento de desvanecimiento aplicado en la cadena</label>
+                                                <select id="seg-estrategia-ayuda-ta">
+                                                    <option value="No especificado">No especificado</option>
+                                                    <option value="Sin ayudas (sondeo / independencia)">Sin ayudas (sondeo / independencia)</option>
+                                                    <option value="De menos a más intrusiva (Least-to-Most)">De menos a más intrusiva (Least-to-Most)</option>
+                                                    <option value="De más a menos intrusiva (Most-to-Least)">De más a menos intrusiva (Most-to-Least)</option>
+                                                    <option value="Demora temporal constante">Demora temporal constante</option>
+                                                    <option value="Demora temporal progresiva">Demora temporal progresiva</option>
+                                                    <option value="Guía graduada (Graduated Guidance)">Guía graduada (Graduated Guidance)</option>
+                                                    <option value="Desvanecimiento / moldeamiento de estímulo">Desvanecimiento / moldeamiento de estímulo</option>
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        <p class="texto-suave" style="margin-bottom: 8px;">
+                                            Selecciona el código obtenido en cada paso de la cadena (usa <strong>Ad</strong> en los pasos completados por el adulto que aún no están en foco en encadenamiento hacia adelante o atrás):
+                                        </p>
+
+                                        <div id="lista-pasos-registro-ta"></div>
+                                        <div id="resumen-ta-vivo" class="resumen-ensayos-box" style="margin-top: 10px;"></div>
+                                        <div id="alerta-dependencia-ta" class="oculto"></div>
+                                    </div>
 
                                     <div class="grid-form" style="margin-top: 10px;">
                                         <div class="campo">
@@ -1070,6 +1118,460 @@
                         </div>
                     </div>
                  </section>
+                 <!-- Vista 5: Psicologia Educativa (Talleres y Planes Escolares) -->
+                <section id="vista-educativo" class="vista">
+                    <h2 class="vista-titulo">Psicología educativa: talleres y planes escolares</h2>
+                    <p class="vista-subtitulo">Diseña talleres psicoeducativos por momentos didácticos, selecciona estrategias basadas en evidencia (MTSS / PBIS y DUA) y gestiona proyectos de aula de forma autónoma y local.</p>
+
+                    <div id="resumen-catalogo-mod5"></div>
+
+                    <!-- Gestor de proyectos / aulas educativas (autonomo del caso clinico individual) -->
+                    <div class="tarjeta barra-respaldo-edu">
+                        <div class="cabecera-seccion" style="align-items: center;">
+                            <div>
+                                <h3>Proyecto institucional, aula o grupo destinatario</h3>
+                                <p class="texto-suave">Funciona de forma independiente al expediente clínico individual; utiliza siempre códigos institucionales o de sección seudonimizados.</p>
+                            </div>
+                            <div class="badges-grupo">
+                                <span id="badge-proyecto-activo-edu" class="badge badge-pendiente">Sin proyecto educativo activo</span>
+                                <span id="badge-autoguardado-mod5" class="badge badge-activo">Autoguardado local activo</span>
+                            </div>
+                        </div>
+
+                        <div class="grid-form-inline" style="margin-top: 12px;">
+                            <div class="campo">
+                                <label for="select-proyectos-edu">Proyectos o aulas guardados en este navegador</label>
+                                <select id="select-proyectos-edu">
+                                    <option value="">Aún no hay aulas o proyectos guardados</option>
+                                </select>
+                            </div>
+                            <div class="campo campo-boton acciones-inline">
+                                <button type="button" id="btn-abrir-proyecto-edu" class="btn-secundario">Abrir</button>
+                                <button type="button" id="btn-eliminar-proyecto-edu" class="btn-peligro">Eliminar</button>
+                            </div>
+                        </div>
+
+                        <details style="margin-top: 12px;" open>
+                            <summary style="cursor: pointer; font-weight: 600; color: var(--color-educativo);">
+                                + Crear o actualizar proyecto / aula educativa
+                            </summary>
+                            <form id="form-proyecto-edu" style="margin-top: 12px;">
+                                <div class="grid-form">
+                                    <div class="campo">
+                                        <label for="edu-codigo">Código del proyecto o institución *</label>
+                                        <input type="text" id="edu-codigo" placeholder="Ej. IE-NORTE-3B" required>
+                                    </div>
+                                    <div class="campo">
+                                        <label for="edu-nivel">Nivel educativo</label>
+                                        <select id="edu-nivel">
+                                            <option value="Inicial">Educación Inicial</option>
+                                            <option value="Primaria" selected>Educación Primaria</option>
+                                            <option value="Secundaria">Educación Secundaria</option>
+                                            <option value="Superior / Universitaria">Educación Superior / Universitaria</option>
+                                        </select>
+                                    </div>
+                                    <div class="campo">
+                                        <label for="edu-grupo">Grado, ciclo o sección *</label>
+                                        <input type="text" id="edu-grupo" placeholder="Ej. 3.° de Primaria – Sección B" required>
+                                    </div>
+                                    <div class="campo">
+                                        <label for="edu-destinatario">Población destinataria principal</label>
+                                        <select id="edu-destinatario">
+                                            <option value="Estudiantes">Estudiantes / Aula</option>
+                                            <option value="Familias / Cuidadores">Familias / Escuela de padres</option>
+                                            <option value="Docentes / Equipo escolar">Docentes / Claustro</option>
+                                            <option value="Comunidad mixta (estudiantes, docentes y familias)">Comunidad mixta</option>
+                                        </select>
+                                    </div>
+                                    <div class="campo">
+                                        <label for="edu-fecha-aut">Fecha de autorización institucional</label>
+                                        <input type="date" id="edu-fecha-aut">
+                                    </div>
+                                </div>
+
+                                <div class="campo" style="margin-bottom: 12px;">
+                                    <label class="check-item">
+                                        <input type="checkbox" id="edu-autorizacion-ok" required>
+                                        <span>Confirmo autorización institucional / consentimiento informado grupal y el uso exclusivo de códigos seudonimizados.</span>
+                                    </label>
+                                </div>
+
+                                <button type="submit" class="btn-edu-primario">Activar y guardar proyecto educativo</button>
+                            </form>
+                        </details>
+
+                        <div id="estado-proyecto-edu" class="oculto" style="margin-top: 10px;"></div>
+                    </div>
+
+                    <div id="panel-mod5" class="oculto">
+                        <!-- Barra de respaldo local (.json) e informe consolidado PDF -->
+                        <div class="tarjeta barra-respaldo-edu" style="padding: 12px 16px;">
+                            <div class="cabecera-seccion" style="align-items: center;">
+                                <div>
+                                    <strong>Respaldo e informes del proyecto educativo activo</strong>
+                                </div>
+                                <div class="acciones-inline">
+                                    <button type="button" id="btn-exportar-edu-json" class="btn-secundario">Guardar proyecto (.json)</button>
+                                    <button type="button" id="btn-importar-edu-json" class="btn-secundario">Cargar proyecto (.json)</button>
+                                    <input type="file" id="input-importar-edu-json" accept=".json" class="oculto">
+                                    <button type="button" id="btn-pdf-plan-edu" class="btn-guia">Exportar Plan / Ajustes (PDF)</button>
+                                    <button type="button" id="btn-pdf-consolidado-edu" class="btn-edu-primario">Informe Educativo Consolidado (PDF)</button>
+                                </div>
+                            </div>
+                            <div id="estado-respaldo-edu" class="oculto" style="margin-top: 10px;"></div>
+                        </div>
+
+                        <!-- Subnavegacion interna del Modulo 5 -->
+                        <div class="subtabs-mod4" role="tablist" aria-label="Secciones del Módulo 5">
+                            <button type="button" class="btn-subtab-mod5 activo" data-subtab-mod5="talleres">1. Diseñador de talleres</button>
+                            <button type="button" class="btn-subtab-mod5" data-subtab-mod5="estrategias">2. Banco MTSS / DUA</button>
+                            <button type="button" class="btn-subtab-mod5" data-subtab-mod5="plan">3. Plan escolar y ajustes</button>
+                            <button type="button" class="btn-subtab-mod5" data-subtab-mod5="impacto">4. Impacto Pre / Post</button>
+                        </div>
+
+                        <!-- Subvista 1: Disenador de Talleres Psicoeducativos -->
+                        <div id="subvista-mod5-talleres" class="subvista-mod5">
+                            <div class="tarjeta">
+                                <h3>Talleres psicoeducativos del proyecto</h3>
+                                <p class="texto-suave" style="margin-bottom: 12px;">Crea uno o más talleres eligiendo el eje temático y la metodología activa; luego estructura sus momentos didácticos y exporta el guion en PDF.</p>
+
+                                <div id="lista-tabs-talleres" class="tabs-cadenas"></div>
+
+                                <form id="form-nuevo-taller" class="subbloque-afc">
+                                    <h4>Crear nuevo taller o sesión grupal</h4>
+                                    <div class="grid-form">
+                                        <div class="campo">
+                                            <label for="tal-titulo">Título del taller / sesión *</label>
+                                            <input type="text" id="tal-titulo" placeholder="Ej. Taller 1 – Optimización de la atención y hábitos de estudio">
+                                        </div>
+                                        <div class="campo">
+                                            <label for="tal-eje">Eje temático</label>
+                                            <select id="tal-eje">
+                                                <option value="Atención, concentración y hábitos de estudio">Atención, concentración y hábitos de estudio</option>
+                                                <option value="Convivencia escolar y prevención del acoso">Convivencia escolar y prevención del acoso</option>
+                                                <option value="Regulación socioemocional y manejo del estrés">Regulación socioemocional y manejo del estrés</option>
+                                                <option value="Habilidades sociales y resolución de conflictos">Habilidades sociales y resolución de conflictos</option>
+                                                <option value="Crianza positiva y manejo conductual (familias)">Crianza positiva y manejo conductual (familias)</option>
+                                                <option value="Estrategias de aula e inclusión (docentes)">Estrategias de aula e inclusión (docentes)</option>
+                                                <option value="Orientación vocacional y proyecto de vida">Orientación vocacional y proyecto de vida</option>
+                                            </select>
+                                        </div>
+                                        <div class="campo">
+                                            <label for="tal-metodologia">Metodología predominante</label>
+                                            <select id="tal-metodologia">
+                                                <option value="Aprendizaje Basado en Problemas (ABP)">Aprendizaje Basado en Problemas (ABP)</option>
+                                                <option value="Aprendizaje-Servicio (A+S)">Aprendizaje-Servicio (A+S)</option>
+                                                <option value="Entrenamiento en Habilidades Conductuales (BST)">Entrenamiento en Habilidades Conductuales (BST)</option>
+                                                <option value="Taller vivencial / ensayo conductual">Taller vivencial / ensayo conductual</option>
+                                                <option value="Expositivo-participativo con DUA">Expositivo-participativo con DUA</option>
+                                            </select>
+                                        </div>
+                                        <div class="campo">
+                                            <label for="tal-fecha">Fecha programada</label>
+                                            <input type="date" id="tal-fecha">
+                                        </div>
+                                        <div class="campo">
+                                            <label for="tal-duracion-meta">Duración meta (min)</label>
+                                            <input type="number" id="tal-duracion-meta" min="15" max="240" value="60">
+                                        </div>
+                                        <div class="campo">
+                                            <label for="tal-participantes">N.° estimado de participantes</label>
+                                            <input type="text" id="tal-participantes" placeholder="Ej. 28 estudiantes">
+                                        </div>
+                                    </div>
+
+                                    <div class="grid-form">
+                                        <div class="campo">
+                                            <label for="tal-obj-general">Objetivo general del taller *</label>
+                                            <textarea id="tal-obj-general" rows="2" placeholder="Ej. Fortalecer estrategias prácticas de autorregulación atencional en tareas académicas cotidianas."></textarea>
+                                        </div>
+                                        <div class="campo">
+                                            <label for="tal-obj-especifico">Objetivo específico operativo *</label>
+                                            <textarea id="tal-obj-especifico" rows="2" placeholder="Ej. Al cierre del taller, al menos el 80 % de participantes diseñará su rutina semanal con bloques de enfoque y pausas activas."></textarea>
+                                        </div>
+                                    </div>
+
+                                    <div id="alerta-form-taller" class="oculto"></div>
+                                    <button type="submit" class="btn-edu-primario">+ Crear taller</button>
+                                </form>
+                            </div>
+
+                            <div id="panel-taller-activo" class="tarjeta oculto">
+                                <div class="cabecera-seccion" style="margin-bottom: 10px;">
+                                    <div>
+                                        <h3 id="titulo-taller-activo">Taller activo</h3>
+                                        <p id="meta-taller-activo" class="texto-suave"></p>
+                                    </div>
+                                    <div class="acciones-inline">
+                                        <span id="resumen-tiempo-taller" class="badge badge-activo">Tiempo: 0 / 60 min</span>
+                                        <button type="button" id="btn-pdf-taller-activo" class="btn-guia">Exportar Guion de Taller (PDF)</button>
+                                        <button type="button" id="btn-eliminar-taller" class="btn-peligro">Eliminar taller</button>
+                                    </div>
+                                </div>
+
+                                <div id="objetivos-taller-activo" class="justificacion-clinica"></div>
+
+                                <form id="form-bloque-taller" class="subbloque-afc">
+                                    <h4>Agregar momento didáctico a la secuencia</h4>
+                                    <div class="grid-form">
+                                        <div class="campo">
+                                            <label for="btal-momento">Momento didáctico</label>
+                                            <select id="btal-momento">
+                                                <option value="Inicio y encuadre">1. Inicio y encuadre</option>
+                                                <option value="Exploración de saberes previos">2. Exploración de saberes previos</option>
+                                                <option value="Desarrollo y práctica guiada">3. Desarrollo y práctica guiada</option>
+                                                <option value="Transferencia y compromisos">4. Transferencia y compromisos</option>
+                                                <option value="Cierre y verificación">5. Cierre y verificación</option>
+                                            </select>
+                                        </div>
+                                        <div class="campo">
+                                            <label for="btal-actividad">Nombre de la actividad *</label>
+                                            <input type="text" id="btal-actividad" placeholder="Ej. Caso problematizador sobre distractores digitales">
+                                        </div>
+                                        <div class="campo">
+                                            <label for="btal-duracion">Duración (min) *</label>
+                                            <input type="number" id="btal-duracion" min="1" max="120" value="15">
+                                        </div>
+                                        <div class="campo">
+                                            <label for="btal-materiales">Materiales / recursos</label>
+                                            <input type="text" id="btal-materiales" placeholder="Ej. Fichas de caso, plumones, cronómetro visible">
+                                        </div>
+                                    </div>
+
+                                    <div class="campo" style="margin-bottom: 10px;">
+                                        <label>Estrategias seleccionadas del Banco MTSS / DUA</label>
+                                        <div id="btal-estrategias-checks" class="grid-chips-filtro"></div>
+                                    </div>
+
+                                    <div class="campo" style="margin-bottom: 10px;">
+                                        <label for="btal-estrategia-extra">Dinámica o técnica adicional (opcional)</label>
+                                        <input type="text" id="btal-estrategia-extra" placeholder="Ej. Lluvia de ideas en equipos de 4 + plenaria breve">
+                                    </div>
+
+                                    <div class="grid-form">
+                                        <div class="campo">
+                                            <label for="btal-consigna">Consigna operativa / desarrollo paso a paso *</label>
+                                            <textarea id="btal-consigna" rows="2" placeholder="Ej. Cada equipo identifica tres distractores del caso y propone dos cambios ambientales concretos en 10 minutos."></textarea>
+                                        </div>
+                                        <div class="campo">
+                                            <label for="btal-indicador">Indicador de logro o verificación</label>
+                                            <textarea id="btal-indicador" rows="2" placeholder="Ej. Entrega de ficha grupal con al menos dos estrategias aplicables al estudio semanal."></textarea>
+                                        </div>
+                                    </div>
+
+                                    <div id="alerta-bloque-taller" class="oculto"></div>
+                                    <button type="submit" class="btn-edu-primario">+ Agregar momento a la secuencia</button>
+                                </form>
+
+                                <div id="lista-bloques-taller"></div>
+                            </div>
+                        </div>
+
+                        <!-- Subvista 2: Banco de Estrategias MTSS / DUA -->
+                        <div id="subvista-mod5-estrategias" class="subvista-mod5 oculto">
+                            <div class="tarjeta">
+                                <div class="cabecera-seccion">
+                                    <div>
+                                        <h3>Banco de estrategias educativas (MTSS / PBIS y DUA)</h3>
+                                        <p class="texto-suave">Filtra estrategias por nivel de apoyo, destinatario y foco escolar; las que selecciones quedarán disponibles dentro del diseñador de talleres.</p>
+                                    </div>
+                                    <span id="contador-est-seleccionadas" class="badge badge-activo">0 estrategia(s) seleccionada(s) para talleres</span>
+                                </div>
+
+                                <div class="acciones-inline" style="margin: 12px 0;">
+                                    <button type="button" id="btn-limpiar-filtros-est" class="btn-secundario">Restablecer filtros</button>
+                                </div>
+
+                                <div class="subbloque-afc">
+                                    <h4>1. Nivel de apoyo (MTSS / PBIS)</h4>
+                                    <div id="filtro-est-niveles" class="grid-chips-filtro"></div>
+                                </div>
+
+                                <div class="subbloque-afc">
+                                    <h4>2. Destinatarios</h4>
+                                    <div id="filtro-est-destinatarios" class="grid-chips-filtro"></div>
+                                </div>
+
+                                <div class="grid-form">
+                                    <div class="campo">
+                                        <label for="filtro-est-foco">3. Foco escolar</label>
+                                        <select id="filtro-est-foco"></select>
+                                    </div>
+                                    <div class="campo">
+                                        <label for="filtro-est-busqueda">4. Buscar estrategia por nombre o aplicación</label>
+                                        <input type="text" id="filtro-est-busqueda" placeholder="Ej. CICO, DUA, ABP, elogio, acoso, vocacional...">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="tarjeta">
+                                <h3>Estrategias recomendadas</h3>
+                                <div id="lista-estrategias-mod5" class="lista-tecnicas"></div>
+                            </div>
+                        </div>
+
+                        <!-- Subvista 3: Plan Escolar y Matriz de Ajustes Razonables (PEI / PAI) -->
+                        <div id="subvista-mod5-plan" class="subvista-mod5 oculto">
+                            <!-- Puente opcional hacia caso individual activo (Modulos 3 y 4) -->
+                            <div class="tarjeta panel-puente-clinico">
+                                <div class="cabecera-seccion" style="align-items: center;">
+                                    <div>
+                                        <h3>Puente opcional con expediente clínico individual (Módulos 3 y 4)</h3>
+                                        <p class="texto-suave">Si tienes un caso individual activo en Inicio, importa aquí sus funciones del AFC y objetivos del Módulo 4 para traducirlos en ajustes razonables para el docente y la familia.</p>
+                                    </div>
+                                    <button type="button" id="btn-cargar-puente-clinico-mod5" class="btn-secundario">
+                                        Consultar AFC y objetivos del caso activo
+                                    </button>
+                                </div>
+                                <div id="panel-puente-clinico-mod5" class="oculto" style="margin-top: 12px;"></div>
+                            </div>
+
+                            <div class="tarjeta">
+                                <h3>Registrar acción de plan escolar o ajuste razonable</h3>
+                                <p class="texto-suave" style="margin-bottom: 12px;">Documenta barreras de aprendizaje o participación, los ajustes concretos en aula, las pautas para el hogar y el estado de implementación.</p>
+
+                                <form id="form-ajuste-edu" class="subbloque-afc">
+                                    <div class="grid-form">
+                                        <div class="campo">
+                                            <label for="aj-tipo-plan">Tipo de plan / instrumento</label>
+                                            <select id="aj-tipo-plan">
+                                                <option value="Ajuste razonable individual (PEI / PAI)">Ajuste razonable individual (PEI / PAI)</option>
+                                                <option value="Plan de convivencia y disciplina positiva">Plan de convivencia y disciplina positiva</option>
+                                                <option value="Plan de tutoría y hábitos de estudio">Plan de tutoría y hábitos de estudio</option>
+                                                <option value="Accesibilidad universal en aula (DUA)">Accesibilidad universal en aula (DUA)</option>
+                                            </select>
+                                        </div>
+                                        <div class="campo">
+                                            <label for="aj-dimension">Dimensión del ajuste</label>
+                                            <select id="aj-dimension">
+                                                <option value="Acceso (entorno, tiempo, formato)">Acceso (entorno, tiempo, formato)</option>
+                                                <option value="Metodología y enseñanza">Metodología y enseñanza</option>
+                                                <option value="Evaluación y calificación">Evaluación y calificación</option>
+                                                <option value="Regulación conductual y socioemocional">Regulación conductual y socioemocional</option>
+                                                <option value="Coordinación familia-escuela">Coordinación familia-escuela</option>
+                                            </select>
+                                        </div>
+                                        <div class="campo">
+                                            <label for="aj-responsable">Responsable principal</label>
+                                            <input type="text" id="aj-responsable" placeholder="Ej. Docente tutora + psicología educativa">
+                                        </div>
+                                        <div class="campo">
+                                            <label for="aj-estado">Estado de implementación</label>
+                                            <select id="aj-estado">
+                                                <option value="Planificado">Planificado</option>
+                                                <option value="En aplicación">En aplicación</option>
+                                                <option value="Consolidado">Consolidado</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="campo" style="margin-bottom: 10px;">
+                                        <label for="aj-barrera">Barrera detectada o necesidad prioritaria *</label>
+                                        <textarea id="aj-barrera" rows="2" placeholder="Ej. Sobrecarga en fichas extensas de lectura con conductas de escape tras 5 minutos de demanda continua."></textarea>
+                                    </div>
+
+                                    <div class="grid-form">
+                                        <div class="campo">
+                                            <label for="aj-aula">Ajuste razonable / pauta operativa para el docente en aula *</label>
+                                            <textarea id="aj-aula" rows="2" placeholder="Ej. Fragmentar fichas en bloques de 4 ítems, ofrecer tarjeta visual de pausa de 2 min y elogiar inicio de tarea en razón 4:1."></textarea>
+                                        </div>
+                                        <div class="campo">
+                                            <label for="aj-familia">Pauta coordinada para la familia / hogar</label>
+                                            <textarea id="aj-familia" rows="2" placeholder="Ej. Revisar la Tarjeta Diaria de Reporte Conductual (DBRC) al llegar a casa y entregar privilegio pactado sin castigos físicos ni verbales."></textarea>
+                                        </div>
+                                    </div>
+
+                                    <input type="hidden" id="aj-origen-vinculo" value="">
+                                    <div id="alerta-form-ajuste" class="oculto"></div>
+                                    <button type="submit" class="btn-edu-primario">+ Agregar a la matriz del plan</button>
+                                </form>
+                            </div>
+
+                            <div class="tarjeta">
+                                <div class="cabecera-seccion" style="margin-bottom: 10px;">
+                                    <h3>Matriz de Plan Escolar y Ajustes Razonables</h3>
+                                    <button type="button" id="btn-pdf-plan-edu-tabla" class="btn-guia">Exportar matriz (PDF)</button>
+                                </div>
+                                <div id="lista-ajustes-edu"></div>
+                            </div>
+                        </div>
+
+                        <!-- Subvista 4: Evaluacion de Impacto (Pre / Post y Seguimiento) -->
+                        <div id="subvista-mod5-impacto" class="subvista-mod5 oculto">
+                            <div class="tarjeta">
+                                <h3>Evaluación de impacto educativo (Pretest frente a Postest)</h3>
+                                <p class="texto-suave" style="margin-bottom: 12px;">Registra indicadores cuantitativos antes y después de tus talleres o planes escolares para verificar el cambio real y generar reportes para dirección o docentes.</p>
+
+                                <form id="form-impacto-edu" class="subbloque-afc">
+                                    <div class="grid-form">
+                                        <div class="campo">
+                                            <label for="imp-indicador">Indicador medido *</label>
+                                            <input type="text" id="imp-indicador" placeholder="Ej. Puntaje medio en escala de hábitos de estudio">
+                                        </div>
+                                        <div class="campo">
+                                            <label for="imp-unidad">Unidad o escala</label>
+                                            <select id="imp-unidad">
+                                                <option value="Porcentaje (%)">Porcentaje (%)</option>
+                                                <option value="Puntaje medio (escala)">Puntaje medio (escala)</option>
+                                                <option value="Incidentes semanales">Incidentes semanales</option>
+                                                <option value="Escala 1 a 5">Escala 1 a 5</option>
+                                                <option value="Estudiantes que cumplen meta">Estudiantes que cumplen meta</option>
+                                            </select>
+                                        </div>
+                                        <div class="campo">
+                                            <label for="imp-direccion">Dirección esperada de mejora</label>
+                                            <select id="imp-direccion">
+                                                <option value="aumentar">Aumentar (mayor puntaje / logro es mejor)</option>
+                                                <option value="disminuir">Disminuir (menor frecuencia de incidentes es mejor)</option>
+                                            </select>
+                                        </div>
+                                        <div class="campo">
+                                            <label for="imp-fecha">Fecha de cierre / postest</label>
+                                            <input type="date" id="imp-fecha">
+                                        </div>
+                                    </div>
+
+                                    <div class="grid-form">
+                                        <div class="campo">
+                                            <label for="imp-pre">Valor Pretest (línea base) *</label>
+                                            <input type="number" id="imp-pre" step="0.1" placeholder="Ej. 45">
+                                        </div>
+                                        <div class="campo">
+                                            <label for="imp-post">Valor Postest (resultado) *</label>
+                                            <input type="number" id="imp-post" step="0.1" placeholder="Ej. 78">
+                                        </div>
+                                        <div class="campo">
+                                            <label for="imp-participantes">Participantes evaluados (N)</label>
+                                            <input type="number" id="imp-participantes" min="1" placeholder="Ej. 28">
+                                        </div>
+                                        <div class="campo">
+                                            <label for="imp-sesiones">Sesiones ejecutadas</label>
+                                            <input type="number" id="imp-sesiones" min="1" value="1">
+                                        </div>
+                                    </div>
+
+                                    <div class="campo" style="margin-bottom: 10px;">
+                                        <label for="imp-observaciones">Observaciones cualitativas, asistencia y acuerdos de sostenibilidad</label>
+                                        <textarea id="imp-observaciones" rows="2" placeholder="Ej. 92 % de asistencia sostenida; los docentes solicitan réplica breve del organizador visual al inicio del siguiente bimestre."></textarea>
+                                    </div>
+
+                                    <div id="alerta-form-impacto" class="oculto"></div>
+                                    <button type="submit" class="btn-edu-primario">+ Registrar indicador Pre / Post</button>
+                                </form>
+                            </div>
+
+                            <div class="tarjeta">
+                                <h3>Gráfico comparativo de impacto (SVG – Pretest frente a Postest)</h3>
+                                <div id="contenedor-grafico-impacto-svg"></div>
+                            </div>
+
+                            <div class="tarjeta">
+                                <h3>Tabla de indicadores y variación registrada</h3>
+                                <div id="tabla-impacto-edu"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
             </main>
         </div>
     </div>

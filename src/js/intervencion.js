@@ -17,7 +17,9 @@ const estadoMod4 = {
     expedientes: new Map(),
     sesionActivaId: null,
     objetivoSeguimientoId: null,
-    ensayosBorrador: []
+    ensayosBorrador: [],
+    pasosTaBorrador: [],
+    ultimoObjModoSincronizado: null
 };
 
 const AREAS_OBJETIVO = {
@@ -88,6 +90,7 @@ const CATALOGO_AYUDAS = {
     Av: { etiqueta: "Ayuda visual (previa)", categoria: "estimulo", peso: 1, clase: "btn-ens-estimulo" },
     Iv: { etiqueta: "Ayuda verbal (previa)", categoria: "respuesta", peso: 4, clase: "btn-ens-resp-media" },
     If: { etiqueta: "Instigación física (previa)", categoria: "respuesta", peso: 6, clase: "btn-ens-resp-alta" },
+    Ad: { etiqueta: "Completado por adulto / fuera de foco actual", categoria: "adulto", peso: null, clase: "btn-ens-adulto" },
     X: { etiqueta: "Error", categoria: "error", peso: null, clase: "btn-ens-err" },
     "0": { etiqueta: "No respuesta", categoria: "error", peso: null, clase: "btn-ens-err" }
 };
@@ -476,6 +479,22 @@ function renderizarListaObjetivos() {
             metaUmbral.className = "texto-suave";
             metaUmbral.style.marginBottom = "6px";
             metaUmbral.textContent = `Criterio automático de seguimiento: ${formatearCriterioObjetivo(item)}.`;
+            card.append(top, frase, metaUmbral);
+
+            if (item.pasosCadena && item.pasosCadena.length > 0) {
+                const detTa = document.createElement("details");
+                detTa.className = "detalles-pasos-ta";
+                const sumTa = document.createElement("summary");
+                sumTa.textContent = `Ver Análisis de Tareas (${item.pasosCadena.length} pasos – ${item.tipoEncadenamiento || "Encadenamiento"})`;
+                const olTa = document.createElement("ol");
+                for (const pasoTxt of item.pasosCadena) {
+                    const li = document.createElement("li");
+                    li.textContent = pasoTxt;
+                    olTa.appendChild(li);
+                }
+                detTa.append(sumTa, olTa);
+                card.appendChild(detTa);
+            }
 
             const justif = document.createElement("p");
             justif.className = "justificacion-clinica";
@@ -484,7 +503,7 @@ function renderizarListaObjetivos() {
             strongJust.textContent = "Justificacion clinica y conductual: ";
             justif.append(strongJust, document.createTextNode(item.justificacion));
 
-            card.append(top, frase, metaUmbral, justif);
+            card.append(justif);
             bloque.appendChild(card);
         }
 
@@ -1196,6 +1215,9 @@ function formatearCriterioObjetivo(obj) {
     if (obj.tipoCriterio === "param_aumentar") {
         return `Parámetro (${obj.metaParamUnidad || "valor"}): ≥ ${obj.metaParamUmbral ?? 0} durante ${ses} sesión(es) consecutivas`;
     }
+    if (obj.tipoCriterio === "analisis_tareas") {
+        return `Análisis de tareas (${obj.pasosCadena?.length || 0} pasos): ≥ ${obj.metaPct || 80}% pasos independientes durante ${ses} sesión(es) consecutivas`;
+    }
     return `Ensayos: ≥ ${obj.metaPct || 80}% de independencia durante ${ses} sesión(es) consecutivas`;
 }
 
@@ -1242,13 +1264,14 @@ function evaluarEstadoAutomaticoObjetivo(objetivo) {
         return;
     }
 
-    const regsEnsayosInt = regs.filter(
-        (r) => r.modoRegistro === "ensayos" && (r.fase === "intervencion" || r.fase === "mantenimiento")
+    const modoEsperado = tipo === "analisis_tareas" ? "analisis_tareas" : "ensayos";
+    const regsPctInt = regs.filter(
+        (r) => r.modoRegistro === modoEsperado && (r.fase === "intervencion" || r.fase === "mantenimiento")
     );
     const metaPct = Number(objetivo.metaPct) || 80;
 
-    if (regsEnsayosInt.length >= metaSes) {
-        const ultimos = regsEnsayosInt.slice(-metaSes);
+    if (regsPctInt.length >= metaSes) {
+        const ultimos = regsPctInt.slice(-metaSes);
         const cumpleTodos = ultimos.every((r) => (r.pctIndependiente || 0) >= metaPct);
         if (cumpleTodos) {
             objetivo.estado = "Logrado";
@@ -1257,6 +1280,289 @@ function evaluarEstadoAutomaticoObjetivo(objetivo) {
     }
 
     objetivo.estado = "Proceso";
+}
+
+const OPCIONES_CODIGO_TA = [
+    ["1", "1 – Independiente (Peso 0)"],
+    ["Ep", "Ep – Estímulo: Posición (Peso 1)"],
+    ["Em", "Em – Estímulo: Movimiento (Peso 1)"],
+    ["Er", "Er – Estímulo: Redundancia (Peso 1)"],
+    ["At", "At – Respuesta: Textual (Peso 1)"],
+    ["Ag", "Ag – Respuesta: Gestual (Peso 2)"],
+    ["Ivp", "Ivp – Verbal parcial (Peso 3)"],
+    ["Mod", "Mod – Modelado (Peso 3)"],
+    ["Ivt", "Ivt – Verbal total (Peso 4)"],
+    ["Ifp", "Ifp – Física parcial (Peso 5)"],
+    ["Ift", "Ift – Física total (Peso 6)"],
+    ["X", "X – Error"],
+    ["0", "0 – No respuesta"],
+    ["Ad", "Ad – Completado por adulto (fuera de foco)"]
+];
+
+function alternarBloquesModoRegistro(modo) {
+    document.getElementById("bloque-seg-ensayos")?.classList.toggle("oculto", modo !== "ensayos");
+    document.getElementById("bloque-seg-parametros")?.classList.toggle("oculto", modo !== "parametros");
+    document.getElementById("bloque-seg-tareas")?.classList.toggle("oculto", modo !== "analisis_tareas");
+}
+
+function calcularResumenAnalisisTareas(pasosCadena, codigosPorPaso, registrosPreviosObjetivo = []) {
+    const totalPasos = pasosCadena.length;
+    if (totalPasos === 0) {
+        return {
+            totalPasos: 0,
+            independientes: 0,
+            conAyuda: 0,
+            incorrectos: 0,
+            completadosAdulto: 0,
+            pctIndependiente: 0,
+            pctConAyuda: 0,
+            indiceIntrusividad: null,
+            desgloseAyudas: "",
+            pasosRegistrados: [],
+            estadoDependencia: "normal",
+            mensajeDependencia: ""
+        };
+    }
+
+    let independientes = 0;
+    let conAyuda = 0;
+    let incorrectos = 0;
+    let completadosAdulto = 0;
+    let sumaPesos = 0;
+    const pasosRegistrados = [];
+
+    pasosCadena.forEach((textoPaso, idx) => {
+        const cod = codigosPorPaso[idx] || "1";
+        const info = CATALOGO_AYUDAS[cod];
+        pasosRegistrados.push({ numero: idx + 1, paso: textoPaso, codigo: cod });
+
+        if (cod === "1") {
+            independientes += 1;
+        } else if (cod === "Ad") {
+            completadosAdulto += 1;
+        } else if (info && (info.categoria === "estimulo" || info.categoria === "respuesta")) {
+            conAyuda += 1;
+            sumaPesos += info.peso;
+        } else {
+            incorrectos += 1;
+        }
+    });
+
+    const pasosActivosExito = independientes + conAyuda;
+    const pctIndependiente = Math.round((independientes / totalPasos) * 100);
+    const pctConAyuda = Math.round((conAyuda / totalPasos) * 100);
+    const indiceIntrusividad =
+        pasosActivosExito > 0 ? Number((sumaPesos / pasosActivosExito).toFixed(2)) : null;
+
+    const desgloseAyudas = pasosRegistrados.map((p) => `P${p.numero}:${p.codigo}`).join(" | ");
+
+    let estadoDependencia = "normal";
+    let mensajeDependencia = "";
+
+    const previosTa = registrosPreviosObjetivo.filter((r) => r.modoRegistro === "analisis_tareas");
+    const ultimoPrevio = previosTa[previosTa.length - 1];
+    if (ultimoPrevio && indiceIntrusividad !== null && conAyuda > 0) {
+        const indPrev = ultimoPrevio.indiceIntrusividad;
+        if (indPrev !== null && indPrev !== undefined) {
+            if (indiceIntrusividad < indPrev - 0.25) {
+                estadoDependencia = "desvanecimiento_positivo";
+                mensajeDependencia = `Desvanecimiento efectivo en la cadena: la intrusividad promedio bajó de ${indPrev}/6 a ${indiceIntrusividad}/6 frente a ${ultimoPrevio.etiquetaSesion}.`;
+            } else if (pctConAyuda >= 40 && indiceIntrusividad >= indPrev) {
+                estadoDependencia = "dependencia";
+                mensajeDependencia = `Estancamiento de ayudas en la cadena: la intrusividad se mantiene en ${indiceIntrusividad}/6 (previa: ${indPrev}/6 en ${ultimoPrevio.etiquetaSesion}). Revisa los pasos bloqueados abajo.`;
+            }
+        }
+    }
+
+    return {
+        totalPasos,
+        independientes,
+        conAyuda,
+        incorrectos,
+        completadosAdulto,
+        pctIndependiente,
+        pctConAyuda,
+        indiceIntrusividad,
+        desgloseAyudas,
+        pasosRegistrados,
+        estadoDependencia,
+        mensajeDependencia
+    };
+}
+
+function renderizarResumenTaEnVivo(objActivo) {
+    const boxResumen = document.getElementById("resumen-ta-vivo");
+    const boxDep = document.getElementById("alerta-dependencia-ta");
+    if (!boxResumen || !objActivo?.pasosCadena?.length) return;
+
+    const previos = obtenerRegistrosCasoActual().filter((r) => r.objetivoId === objActivo.id);
+    const stats = calcularResumenAnalisisTareas(objActivo.pasosCadena, estadoMod4.pasosTaBorrador, previos);
+
+    const txtIntrus = stats.indiceIntrusividad !== null ? `${stats.indiceIntrusividad} / 6.0` : "N/A";
+    boxResumen.textContent =
+        `Cadena (${stats.totalPasos} pasos): Independientes (1): ${stats.independientes} (${stats.pctIndependiente}%) | ` +
+        `Con ayuda: ${stats.conAyuda} (${stats.pctConAyuda}%) | Error/0: ${stats.incorrectos} | ` +
+        `Adulto (Ad): ${stats.completadosAdulto} | Intrusividad promedio: ${txtIntrus}`;
+
+    if (boxDep) {
+        if (stats.estadoDependencia === "dependencia") {
+            boxDep.className = "alerta alerta-error";
+            boxDep.textContent = stats.mensajeDependencia;
+        } else if (stats.estadoDependencia === "desvanecimiento_positivo") {
+            boxDep.className = "alerta alerta-exito";
+            boxDep.textContent = stats.mensajeDependencia;
+        } else {
+            boxDep.className = "oculto";
+            boxDep.textContent = "";
+        }
+    }
+}
+
+function renderizarFormularioPasosTa(objActivo) {
+    const contenedor = document.getElementById("lista-pasos-registro-ta");
+    const boxResumen = document.getElementById("resumen-ta-vivo");
+    const boxDep = document.getElementById("alerta-dependencia-ta");
+    if (!contenedor) return;
+    contenedor.textContent = "";
+
+    const pasos = objActivo?.pasosCadena || [];
+    if (pasos.length === 0) {
+        const aviso = document.createElement("div");
+        aviso.className = "alerta alerta-etica";
+        aviso.textContent =
+            "Este objetivo no tiene pasos de Análisis de Tareas configurados. Crea un objetivo seleccionando ‘Análisis de tareas’ en el tipo de criterio para habilitar la tabla paso a paso.";
+        contenedor.appendChild(aviso);
+        if (boxResumen) boxResumen.textContent = "";
+        if (boxDep) boxDep.className = "oculto";
+        return;
+    }
+
+    if (estadoMod4.pasosTaBorrador.length !== pasos.length) {
+        estadoMod4.pasosTaBorrador = pasos.map(() => "1");
+    }
+
+    const tabla = document.createElement("table");
+    tabla.className = "tabla-ta-registro";
+    tabla.innerHTML = `
+        <thead>
+            <tr>
+                <th style="width: 8%;">Paso</th>
+                <th style="width: 54%;">Conducta observable del eslabón</th>
+                <th style="width: 38%;">Nivel de ayuda / Resultado</th>
+            </tr>
+        </thead>
+    `;
+    const tbody = document.createElement("tbody");
+
+    pasos.forEach((textoPaso, idx) => {
+        const tr = document.createElement("tr");
+
+        const tdNum = document.createElement("td");
+        tdNum.innerHTML = `<strong>${idx + 1}</strong>`;
+
+        const tdDesc = document.createElement("td");
+        tdDesc.textContent = textoPaso;
+
+        const tdSel = document.createElement("td");
+        const sel = document.createElement("select");
+        for (const [cod, etiq] of OPCIONES_CODIGO_TA) {
+            const opt = document.createElement("option");
+            opt.value = cod;
+            opt.textContent = etiq;
+            if (estadoMod4.pasosTaBorrador[idx] === cod) opt.selected = true;
+            sel.appendChild(opt);
+        }
+        sel.addEventListener("change", () => {
+            estadoMod4.pasosTaBorrador[idx] = sel.value;
+            renderizarResumenTaEnVivo(objActivo);
+        });
+        tdSel.appendChild(sel);
+
+        tr.append(tdNum, tdDesc, tdSel);
+        tbody.appendChild(tr);
+    });
+
+    tabla.appendChild(tbody);
+    contenedor.appendChild(tabla);
+    renderizarResumenTaEnVivo(objActivo);
+}
+
+function construirPanelBloqueosTa(objActivo, regsObj) {
+    const pasos = objActivo?.pasosCadena || [];
+    const regsTa = regsObj.filter((r) => r.modoRegistro === "analisis_tareas" && Array.isArray(r.pasosRegistrados));
+    if (pasos.length === 0 || regsTa.length === 0) return null;
+
+    const panel = document.createElement("div");
+    panel.className = "panel-bloqueos-ta";
+
+    const h4 = document.createElement("h4");
+    h4.textContent = `Diagnóstico por eslabón de la cadena (${objActivo.tipoEncadenamiento || "Análisis de tareas"} – últimas ${Math.min(regsTa.length, 3)} sesiones)`;
+    panel.appendChild(h4);
+
+    const grid = document.createElement("div");
+    grid.className = "grid-pasos-estado";
+
+    pasos.forEach((textoPaso, idx) => {
+        const historialPaso = regsTa
+            .slice(-3)
+            .map((r) => r.pasosRegistrados[idx]?.codigo || "-")
+            .filter((c) => c !== "-");
+
+        const ultimo = historialPaso[historialPaso.length - 1] || "-";
+        const penultimo = historialPaso.length >= 2 ? historialPaso[historialPaso.length - 2] : null;
+        const infoUlt = CATALOGO_AYUDAS[ultimo];
+        const infoPen = penultimo ? CATALOGO_AYUDAS[penultimo] : null;
+
+        let claseEstado = "";
+        let etiquetaEstado = "En adquisición";
+
+        const esConsolidado =
+            historialPaso.length >= 2 &&
+            historialPaso.slice(-2).every((c) => c === "1");
+
+        const esBloqueoError =
+            ultimo === "X" ||
+            ultimo === "0" ||
+            (penultimo && (penultimo === "X" || penultimo === "0") && ultimo !== "1");
+
+        const esBloqueoAyudaAlta =
+            infoUlt?.peso !== null &&
+            infoUlt?.peso !== undefined &&
+            infoUlt.peso >= 3 &&
+            infoPen?.peso !== null &&
+            infoPen?.peso !== undefined &&
+            infoUlt.peso >= infoPen.peso;
+
+        if (esConsolidado) {
+            claseEstado = "paso-consolidado";
+            etiquetaEstado = "Consolidado (independiente)";
+        } else if (esBloqueoError || esBloqueoAyudaAlta) {
+            claseEstado = "paso-bloqueado";
+            etiquetaEstado = "Posible bloqueo (revisar ayuda o subdividir paso)";
+        } else if (ultimo === "Ad") {
+            etiquetaEstado = "Completado por adulto (en espera de turno)";
+        }
+
+        const card = document.createElement("div");
+        card.className = `tarjeta-paso-estado ${claseEstado}`.trim();
+
+        const tit = document.createElement("strong");
+        tit.textContent = `Paso ${idx + 1}: ${textoPaso}`;
+
+        const lineaHist = document.createElement("p");
+        lineaHist.style.marginTop = "4px";
+        lineaHist.textContent = `Evolución reciente: ${historialPaso.join(" -> ")}`;
+
+        const lineaEst = document.createElement("p");
+        lineaEst.className = "texto-suave";
+        lineaEst.textContent = `Estado: ${etiquetaEstado}`;
+
+        card.append(tit, lineaHist, lineaEst);
+        grid.appendChild(card);
+    });
+
+    panel.appendChild(grid);
+    return panel;
 }
 
 function renderizarSubvistaSeguimiento() {
@@ -1296,6 +1602,27 @@ function renderizarSubvistaSeguimiento() {
 
     const objActivo = objetivos.find((o) => o.id === estadoMod4.objetivoSeguimientoId);
     const regsObj = obtenerRegistrosCasoActual().filter((r) => r.objetivoId === objActivo.id);
+    if (estadoMod4.ultimoObjModoSincronizado !== objActivo.id) {
+        estadoMod4.ultimoObjModoSincronizado = objActivo.id;
+        estadoMod4.pasosTaBorrador = (objActivo.pasosCadena || []).map(() => "1");
+        const selModoSeg = document.getElementById("seg-modo-registro");
+        if (selModoSeg) {
+            const tipo = objActivo.tipoCriterio || "ensayos";
+            const modoAuto =
+                tipo === "analisis_tareas"
+                    ? "analisis_tareas"
+                    : tipo === "param_disminuir" || tipo === "param_aumentar"
+                    ? "parametros"
+                    : "ensayos";
+            selModoSeg.value = modoAuto;
+            alternarBloquesModoRegistro(modoAuto);
+            const selParamTipo = document.getElementById("seg-param-tipo");
+            if (modoAuto === "parametros" && selParamTipo && objActivo.metaParamUnidad) {
+                selParamTipo.value = objActivo.metaParamUnidad;
+            }
+        }
+    }
+    renderizarFormularioPasosTa(objActivo);
 
     panelSem.classList.remove("oculto");
     formReg.classList.remove("oculto");
@@ -1359,6 +1686,10 @@ function renderizarSubvistaSeguimiento() {
 
     // Tabla historial
     contTabla.textContent = "";
+    const panelBloqueos = construirPanelBloqueosTa(objActivo, regsObj);
+    if (panelBloqueos) {
+        contTabla.appendChild(panelBloqueos);
+    }
     if (regsObj.length === 0) {
         const p = document.createElement("p");
         p.className = "texto-suave";
@@ -1386,7 +1717,8 @@ function renderizarSubvistaSeguimiento() {
     regsObj.forEach((reg) => {
         const tr = document.createElement("tr");
         let desempeno = "";
-        if (reg.modoRegistro === "ensayos") {
+        if (reg.modoRegistro === "ensayos" || reg.modoRegistro === "analisis_tareas") {
+            const prefijo = reg.modoRegistro === "analisis_tareas" ? "Pasos indep." : "Indep.";
             const resumenCalc =
                 reg.indiceIntrusividad !== undefined && reg.desgloseAyudas
                     ? { indiceIntrusividad: reg.indiceIntrusividad, desgloseTexto: reg.desgloseAyudas }
@@ -1399,7 +1731,7 @@ function renderizarSubvistaSeguimiento() {
                 reg.estrategiaAyuda && reg.estrategiaAyuda !== "No especificado"
                     ? ` | Estrat.: ${reg.estrategiaAyuda}`
                     : "";
-            desempeno = `Indep.: ${reg.pctIndependiente}% | Ayuda: ${reg.pctConAyuda}%${txtIntrus} [${resumenCalc.desgloseTexto}]${txtEst}`;
+            desempeno = `${prefijo}: ${reg.pctIndependiente}% | Ayuda: ${reg.pctConAyuda}%${txtIntrus} [${resumenCalc.desgloseTexto}]${txtEst}`;
         } else {
             desempeno = `${reg.paramTipo}: ${reg.paramValor}`;
         }
@@ -1552,9 +1884,11 @@ export async function inicializarModulo4({ irAInicio, alExportarExpediente, alIm
     const actualizarCamposCriterioObj = () => {
         const tipo = document.getElementById("obj-tipo-criterio")?.value || "ensayos";
         const esParam = tipo === "param_disminuir" || tipo === "param_aumentar";
+        const esTa = tipo === "analisis_tareas";
         document.getElementById("grupo-meta-pct")?.classList.toggle("oculto", esParam);
         document.getElementById("grupo-meta-param-umbral")?.classList.toggle("oculto", !esParam);
         document.getElementById("grupo-meta-param-unidad")?.classList.toggle("oculto", !esParam);
+        document.getElementById("grupo-analisis-tareas")?.classList.toggle("oculto", !esTa);
     };
     document.getElementById("obj-tipo-criterio")?.addEventListener("change", actualizarCamposCriterioObj);
     actualizarCamposCriterioObj();
@@ -1585,6 +1919,24 @@ export async function inicializarModulo4({ irAInicio, alExportarExpediente, alIm
             return;
         }
 
+        let pasosCadena = [];
+        let tipoEncadenamiento = "";
+        if (tipoCriterio === "analisis_tareas") {
+            const textoPasos = document.getElementById("obj-pasos-cadena")?.value || "";
+            pasosCadena = textoPasos
+                .split(/\r?\n/)
+                .map((linea) => linea.trim().replace(/^(\d+[\.\)\-]|[-*•])\s*/, "").trim())
+                .filter(Boolean);
+            if (pasosCadena.length < 2) {
+                alerta.className = "alerta alerta-error";
+                alerta.textContent =
+                    "En un objetivo de Análisis de Tareas debes ingresar al menos 2 pasos secuenciales (uno por línea).";
+                return;
+            }
+            tipoEncadenamiento =
+                document.getElementById("obj-tipo-encadenamiento")?.value || "Tarea completa (Total-Task Chaining)";
+        }
+
         const nuevoObj = {
             id: `obj-${Date.now()}`,
             modo: estadoMod4.modoObjetivo,
@@ -1601,10 +1953,15 @@ export async function inicializarModulo4({ irAInicio, alExportarExpediente, alIm
             tipoCriterio,
             metaParamUmbral,
             metaParamUnidad,
+            pasosCadena,
+            tipoEncadenamiento,
             fraseCompleta: ensamblarFraseObjetivo({ sujeto, conducta, condiciones, criterio }),
             justificacion,
             estado: "Inicio"
         };
+
+        const elPasos = document.getElementById("obj-pasos-cadena");
+        if (elPasos) elPasos.value = "";
 
         obtenerObjetivosCasoActual().push(nuevoObj);
         if (!estadoMod4.objetivoSeguimientoId) estadoMod4.objetivoSeguimientoId = nuevoObj.id;
@@ -1730,26 +2087,16 @@ export async function inicializarModulo4({ irAInicio, alExportarExpediente, alIm
     // Eventos de Seguimiento y Ensayos
     document.getElementById("seg-objetivo")?.addEventListener("change", (ev) => {
         estadoMod4.objetivoSeguimientoId = ev.target.value;
-        const objSel = obtenerObjetivosCasoActual().find((o) => o.id === ev.target.value);
-        const selModoSeg = document.getElementById("seg-modo-registro");
-        if (objSel && selModoSeg) {
-            const esParam = objSel.tipoCriterio === "param_disminuir" || objSel.tipoCriterio === "param_aumentar";
-            selModoSeg.value = esParam ? "parametros" : "ensayos";
-            document.getElementById("bloque-seg-ensayos")?.classList.toggle("oculto", esParam);
-            document.getElementById("bloque-seg-parametros")?.classList.toggle("oculto", !esParam);
-            const selParamTipo = document.getElementById("seg-param-tipo");
-            if (esParam && selParamTipo && objSel.metaParamUnidad) {
-                selParamTipo.value = objSel.metaParamUnidad;
-            }
-        }
         renderizarEnsayosBorrador();
         renderizarSubvistaSeguimiento();
     });
 
     document.getElementById("seg-modo-registro")?.addEventListener("change", (ev) => {
-        const esEnsayos = ev.target.value === "ensayos";
-        document.getElementById("bloque-seg-ensayos")?.classList.toggle("oculto", !esEnsayos);
-        document.getElementById("bloque-seg-parametros")?.classList.toggle("oculto", esEnsayos);
+        alternarBloquesModoRegistro(ev.target.value);
+        if (ev.target.value === "analisis_tareas") {
+            const objSel = obtenerObjetivosCasoActual().find((o) => o.id === estadoMod4.objetivoSeguimientoId);
+            renderizarFormularioPasosTa(objSel);
+        }
     });
 
     document.querySelectorAll(".btn-ensayo").forEach((btn) => {
@@ -1816,6 +2163,26 @@ export async function inicializarModulo4({ irAInicio, alExportarExpediente, alIm
             registro.indiceIntrusividad = stats.indiceIntrusividad;
             registro.desgloseAyudas = stats.desgloseTexto;
             registro.estrategiaAyuda = document.getElementById("seg-estrategia-ayuda")?.value || "No especificado";
+        }  else if (modoRegistro === "analisis_tareas") {
+            const objActivo = obtenerObjetivosCasoActual().find((o) => o.id === estadoMod4.objetivoSeguimientoId);
+            const pasos = objActivo?.pasosCadena || [];
+            if (pasos.length === 0) {
+                alerta.className = "alerta alerta-error";
+                alerta.textContent =
+                    "Este objetivo no tiene pasos de Análisis de Tareas definidos. Crea un objetivo con criterio ‘Análisis de tareas’.";
+                return;
+            }
+            const previosObj = obtenerRegistrosCasoActual().filter(
+                (r) => r.objetivoId === estadoMod4.objetivoSeguimientoId
+            );
+            const statsTa = calcularResumenAnalisisTareas(pasos, estadoMod4.pasosTaBorrador, previosObj);
+            registro.pasosRegistrados = statsTa.pasosRegistrados;
+            registro.pctIndependiente = statsTa.pctIndependiente;
+            registro.pctConAyuda = statsTa.pctConAyuda;
+            registro.indiceIntrusividad = statsTa.indiceIntrusividad;
+            registro.desgloseAyudas = statsTa.desgloseAyudas;
+            registro.estrategiaAyuda =
+                document.getElementById("seg-estrategia-ayuda-ta")?.value || "No especificado";
         } else {
             const valorRaw = document.getElementById("seg-param-valor").value;
             if (valorRaw === "") {

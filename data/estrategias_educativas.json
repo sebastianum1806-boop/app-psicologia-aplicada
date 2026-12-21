@@ -1,0 +1,252 @@
+{
+  "version_esquema": "1.0.0",
+  "niveles_mtss": {
+    "nivel_1": {
+      "etiqueta": "Nivel 1 - Universal y preventivo (toda el aula / escuela)",
+      "clase_badge": "badge-mtss-1"
+    },
+    "nivel_2": {
+      "etiqueta": "Nivel 2 - Focalizado (grupos pequenos / riesgo moderado)",
+      "clase_badge": "badge-mtss-2"
+    },
+    "nivel_3": {
+      "etiqueta": "Nivel 3 - Intensivo e individualizado (ajustes y apoyo directo)",
+      "clase_badge": "badge-mtss-3"
+    }
+  },
+  "destinatarios": {
+    "estudiantes": "Estudiantes / Aula",
+    "familias": "Familias / Cuidadores",
+    "docentes": "Docentes / Equipo escolar"
+  },
+  "focos": {
+    "convivencia_conducta": "Convivencia escolar y manejo conductual",
+    "dua_accesibilidad": "DUA y accesibilidad curricular",
+    "aprendizaje_autorregulacion": "Atencion, habitos y autorregulacion del aprendizaje",
+    "socioemocional_vinculo": "Regulacion socioemocional y habilidades sociales",
+    "familia_escuela": "Alianza familia-escuela y crianza positiva",
+    "vocacional_transicion": "Orientacion vocacional y proyecto de vida"
+  },
+  "estrategias": [
+    {
+      "id": "mtss1_expectativas",
+      "nombre": "Matriz de expectativas conductuales positivas en aula (PBIS)",
+      "nivel": "nivel_1",
+      "destinatarios": ["estudiantes", "docentes"],
+      "foco": "convivencia_conducta",
+      "descripcion": "Define de 3 a 5 expectativas breves redactadas en positivo y traduce cada una a conductas observables especificas para el aula, pasillos y recreo.",
+      "aplicacion_aula": "Ensenar explicitamente cada conducta al inicio del periodo mediante modelado y practica guiada, publicando la matriz visual a la vista del grupo.",
+      "alerta_etica": "Evitar listas extensas de prohibiciones centradas en el castigo; enfatizar que conducta si se espera en cada espacio.",
+      "referencia_apa": "Sugai, G., & Horner, R. H. (2009). Responsiveness-to-intervention and school-wide positive behavior supports. Exceptionality, 17(4), 223-237."
+    },
+    {
+      "id": "mtss1_juego_buena_conducta",
+      "nombre": "Juego de la Buena Conducta (contingencia grupal interdependiente)",
+      "nivel": "nivel_1",
+      "destinatarios": ["estudiantes", "docentes"],
+      "foco": "convivencia_conducta",
+      "descripcion": "Divide el aula en equipos que trabajan por metas compartidas de respeto a normas observables durante bloques academicos acotados para acceder a privilegios grupales.",
+      "aplicacion_aula": "Definir reglas claras, registrar marcas de forma neutra sin sermones y permitir que todos los equipos que cumplan el criterio ganen el reforzador.",
+      "alerta_etica": "Vigilar que no genere presion punitiva o senalamiento entre companeros hacia estudiantes con mayores dificultades conductuales.",
+      "referencia_apa": "Embry, D. D. (2002). The Good Behavior Game: A best practice candidate as a universal behavioral vaccine. Clinical Child and Family Psychology Review, 5(4), 273-297."
+    },
+    {
+      "id": "mtss1_elogio_4a1",
+      "nombre": "Elogio especifico de conducta y proporcion 4:1",
+      "nivel": "nivel_1",
+      "destinatarios": ["docentes", "familias"],
+      "foco": "convivencia_conducta",
+      "descripcion": "Mantiene al menos cuatro interacciones de retroalimentacion positiva y descriptiva por cada correccion conductual, describiendo exactamente la conducta adecuada emitida.",
+      "aplicacion_aula": "Sustituir elogios genericos por descripciones concretas (p. ej., 'gracias por levantar la mano y esperar tu turno antes de responder').",
+      "alerta_etica": "Respetar preferencias individuales en adolescentes, usando reconocimiento discreto o escrito cuando el elogio publico resulte aversivo.",
+      "referencia_apa": "Simonsen, B., Fairbanks, S., Briesch, A., Myers, D., & Sugai, G. (2008). Evidence-based practices in classroom management. Education and Treatment of Children, 31(3), 351-380."
+    },
+    {
+      "id": "mtss1_rutinas_visuales",
+      "nombre": "Rutinas predecibles, agenda visual y senales de transicion",
+      "nivel": "nivel_1",
+      "destinatarios": ["estudiantes", "docentes"],
+      "foco": "convivencia_conducta",
+      "descripcion": "Organiza la jornada escolar con secuencia visible de actividades, avisos previos antes de cambiar de tarea y rutinas entrenadas de entrada, trabajo y cierre.",
+      "aplicacion_aula": "Anticipar transiciones con cuenta regresiva visual (5 y 2 minutos) y colocar instrucciones breves en la pizarra para reducir conductas de escape por incertidumbre.",
+      "alerta_etica": "Asegurar que las ayudas visuales sean claras y adecuadas a la edad del grupo para favorecer autonomia sin estigmatizar.",
+      "referencia_apa": "Cooper, J. O., Heron, T. E., & Heward, W. L. (2020). Applied behavior analysis (3rd ed.). Pearson."
+    },
+    {
+      "id": "mtss1_dua_implicacion",
+      "nombre": "DUA - Multiples formas de implicacion y compromiso",
+      "nivel": "nivel_1",
+      "destinatarios": ["estudiantes", "docentes"],
+      "foco": "dua_accesibilidad",
+      "descripcion": "Minimiza amenazas o distracciones en el aula, ofrece opciones autenticas de eleccion y gradua desafios para sostener el esfuerzo y la autorregulacion.",
+      "aplicacion_aula": "Permitir elegir entre dos temas o formatos equivalentes de actividad, conectar tareas con intereses reales y dividir proyectos largos en metas parciales.",
+      "alerta_etica": "La flexibilidad motivacional no implica reducir expectativas de aprendizaje, sino eliminar barreras innecesarias para participar.",
+      "referencia_apa": "CAST. (2018). Universal Design for Learning Guidelines version 2.2."
+    },
+    {
+      "id": "mtss1_dua_representacion",
+      "nombre": "DUA - Multiples formas de representacion del contenido",
+      "nivel": "nivel_1",
+      "destinatarios": ["estudiantes", "docentes"],
+      "foco": "dua_accesibilidad",
+      "descripcion": "Presenta la informacion a traves de canales complementarios (visual, auditivo, manipulativo y organizadores graficos) activando conocimientos previos y vocabulario clave.",
+      "aplicacion_aula": "Acompanar explicaciones orales con mapas conceptuales, glosarios simples, ejemplos resueltos paso a paso y texto con buen contraste.",
+      "alerta_etica": "Evitar sobrecarga visual en diapositivas o fichas; priorizar claridad estructural para todo el grupo.",
+      "referencia_apa": "CAST. (2018). Universal Design for Learning Guidelines version 2.2."
+    },
+    {
+      "id": "mtss1_dua_expresion",
+      "nombre": "DUA - Multiples formas de accion y expresion",
+      "nivel": "nivel_1",
+      "destinatarios": ["estudiantes", "docentes"],
+      "foco": "dua_accesibilidad",
+      "descripcion": "Diversifica los medios por los cuales el estudiantado demuestra lo aprendido y brinda andamiajes para planificacion y seguimiento de metas.",
+      "aplicacion_aula": "Ofrecer listas de verificacion, plantillas de redaccion y alternativas de entrega (exposicion breve, esquema grafico, audio o produccion escrita).",
+      "alerta_etica": "Mantener criterios de evaluacion equivalentes y transparentes mediante rubricas compartidas antes de la actividad.",
+      "referencia_apa": "CAST. (2018). Universal Design for Learning Guidelines version 2.2."
+    },
+    {
+      "id": "mtss1_abp",
+      "nombre": "Aprendizaje Basado en Problemas (ABP) en talleres psicoeducativos",
+      "nivel": "nivel_1",
+      "destinatarios": ["estudiantes", "docentes"],
+      "foco": "aprendizaje_autorregulacion",
+      "descripcion": "Parte de un dilema o situacion cotidiana realista para que pequenos grupos analicen causas, investiguen estrategias y construyan soluciones aplicables con guia facilitadora.",
+      "aplicacion_aula": "Presentar un caso escolar desidentificado, asignar roles rotativos en equipos y cerrar con plenaria de transferencia a situaciones propias.",
+      "alerta_etica": "Construir casos ficticios que no aludan indirectamente a conflictos privados o estudiantes identificables de la misma seccion.",
+      "referencia_apa": "Hmelo-Silver, C. E. (2004). Problem-based learning: What and how do students learn? Educational Psychology Review, 16(3), 235-266."
+    },
+    {
+      "id": "mtss1_aprendizaje_servicio",
+      "nombre": "Aprendizaje-Servicio (A+S) y proyectos prosociales escolares",
+      "nivel": "nivel_1",
+      "destinatarios": ["estudiantes", "docentes", "familias"],
+      "foco": "socioemocional_vinculo",
+      "descripcion": "Integra contenidos curriculares y habilidades socioemocionales con una accion solidaria concreta orientada a resolver una necesidad real de la comunidad escolar.",
+      "aplicacion_aula": "Diagnosticar una necesidad del colegio (p. ej., bienvenida a nuevos estudiantes), disenar la accion, ejecutarla y reflexionar sobre el impacto logrado.",
+      "alerta_etica": "Asegurar que el servicio sea genuinamente formativo y consensuado, sin sustituir responsabilidades administrativas de la institucion.",
+      "referencia_apa": "Celio, C. I., Durlak, J., & Dymnicki, A. (2011). A meta-analysis of the impact of service-learning on students. Journal of Experiential Education, 34(2), 164-181."
+    },
+    {
+      "id": "mtss1_prevencion_acoso",
+      "nombre": "Prevencion universal del acoso escolar y rol activo del espectador",
+      "nivel": "nivel_1",
+      "destinatarios": ["estudiantes", "docentes", "familias"],
+      "foco": "socioemocional_vinculo",
+      "descripcion": "Entrena al grupo en reconocer agresiones fisicas, verbales y digitales, retirar el reforzamiento social al agresor y activar rutas seguras de apoyo.",
+      "aplicacion_aula": "Ensayar respuestas seguras de espectadores (acompanar a la victima, no reenviar burlas, avisar a un adulto referente) y difundir canales de reporte.",
+      "alerta_etica": "Nunca emplear mediacion entre pares en situaciones de acoso escolar establecido donde existe asimetria de poder; activar el protocolo institucional.",
+      "referencia_apa": "Gaffney, H., Ttofi, M. M., & Farrington, D. P. (2019). Evaluating the effectiveness of school-bullying prevention programs: An updated meta-analysis. Aggression and Violent Behavior, 45, 111-133."
+    },
+    {
+      "id": "mtss2_cico",
+      "nombre": "Protocolo Check-In / Check-Out (CICO)",
+      "nivel": "nivel_2",
+      "destinatarios": ["estudiantes", "docentes", "familias"],
+      "foco": "convivencia_conducta",
+      "descripcion": "Intervencion diaria de contacto positivo al iniciar y cerrar la jornada con un mentor escolar, usando una ficha de metas conductuales evaluada por bloques y firmada en casa.",
+      "aplicacion_aula": "Ideal para conductas de intensidad moderada mantenidas por atencion adulta; entregar retroalimentacion breve y alentadora en cada cambio de hora.",
+      "alerta_etica": "Verificar mediante evaluacion funcional que la atencion del adulto sea reforzante; si la conducta es por escape academico, adaptar CICO con apoyos de tarea.",
+      "referencia_apa": "Hawken, L. S., Crone, D. A., Bundock, K., & Horner, R. H. (2021). Responding to problem behavior in schools: The Check-In, Check-Out intervention (3rd ed.). Guilford Press."
+    },
+    {
+      "id": "mtss2_dbrc",
+      "nombre": "Tarjeta Diaria de Reporte Conductual (DBRC) hogar-escuela",
+      "nivel": "nivel_2",
+      "destinatarios": ["estudiantes", "docentes", "familias"],
+      "foco": "familia_escuela",
+      "descripcion": "Registro diario de 2 a 4 conductas operacionales metas evaluadas por el docente y vinculadas a reforzadores acordados con la familia al llegar a casa.",
+      "aplicacion_aula": "Calificar metas alcanzables (p. ej., iniciar tarea en menos de 2 min) y enviar la tarjeta diariamente para fortalecer la coordinacion entre escuela y hogar.",
+      "alerta_etica": "Capacitar a la familia para evitar castigos severos cuando no se alcanza el puntaje diario; centrar la tarjeta en ganar privilegios por logros.",
+      "referencia_apa": "Vannest, K. J., Davis, J. L., Davis, C. R., Mason, B. A., & Burke, M. D. (2010). Effective intervention for behavior with a Daily Behavior Report Card: A meta-analysis. School Psychology Review, 39(4), 654-672."
+    },
+    {
+      "id": "mtss2_autorregulacion_estudio",
+      "nombre": "Entrenamiento en autorregulacion, atencion y habitos de estudio",
+      "nivel": "nivel_2",
+      "destinatarios": ["estudiantes"],
+      "foco": "aprendizaje_autorregulacion",
+      "descripcion": "Entrena el ciclo de planificacion, monitoreo y autoevaluacion mediante control de distractores, bloques breves de enfoque, organizadores graficos y practica distribuida.",
+      "aplicacion_aula": "Ensenar tecnicas concretas (p. ej., bloques de enfoque con pausas breves, autoverificacion de consignas y planificador semanal) practicandolas en vivo en taller.",
+      "alerta_etica": "Ajustar la duracion de los bloques de atencion al perfil evolutivo y a la presencia de dificultades atencionales sin exigir tiempos irreales.",
+      "referencia_apa": "Zimmerman, B. J. (2002). Becoming a self-regulated learner: An overview. Theory Into Practice, 41(2), 64-70."
+    },
+    {
+      "id": "mtss2_tutoria_pares",
+      "nombre": "Tutoria estructurada entre pares (PALS / aprendizaje cooperativo)",
+      "nivel": "nivel_2",
+      "destinatarios": ["estudiantes", "docentes"],
+      "foco": "aprendizaje_autorregulacion",
+      "descripcion": "Empareja estudiantes con roles alternantes de tutor y aprendiz bajo guiones breves y retroalimentacion estructurada para fortalecer lectura, calculo o comprension.",
+      "aplicacion_aula": "Modelar primero como corregir errores con respeto, rotar parejas periodicamente y supervisar activamente los intercambios en el aula.",
+      "alerta_etica": "Asegurar que ambos estudiantes asuman el rol de tutor en algun momento para evitar jerarquias rigidas o estigmatizacion.",
+      "referencia_apa": "Fuchs, D., Fuchs, L. S., Mathes, P. G., & Simmons, D. C. (1997). Peer-Assisted Learning Strategies: Making classrooms more responsive to diversity. American Educational Research Journal, 34(1), 174-206."
+    },
+    {
+      "id": "mtss2_sel_focalizado",
+      "nombre": "Talleres focalizados de aprendizaje socioemocional (SEL)",
+      "nivel": "nivel_2",
+      "destinatarios": ["estudiantes"],
+      "foco": "socioemocional_vinculo",
+      "descripcion": "Programa secuenciado y explicito (modelo SAFE) en grupos pequenos para entrenar reconocimiento emocional, regulacion, empatia y resolucion constructiva de conflictos.",
+      "aplicacion_aula": "Usar ensayos conductuales, tarjetas de situaciones escolares reales y practicas semanales de transferencia con retroalimentacion del tutor.",
+      "alerta_etica": "Garantizar confidencialidad grupal mediante acuerdos claros y derivar oportunamente casos que requieran atencion clinica individual.",
+      "referencia_apa": "Durlak, J. A., Weissberg, R. P., Dymnicki, A. B., Taylor, R. D., & Schellinger, K. B. (2011). The impact of enhancing students' social and emotional learning: A meta-analysis. Child Development, 82(1), 405-432."
+    },
+    {
+      "id": "mtss2_bst_docentes_familias",
+      "nombre": "Entrenamiento en Habilidades Conductuales (BST) para docentes y familias",
+      "nivel": "nivel_2",
+      "destinatarios": ["docentes", "familias"],
+      "foco": "familia_escuela",
+      "descripcion": "Capacita a adultos significativos en manejo conductual o crianza positiva mediante cuatro pasos activos: instruccion breve, modelado, ensayo en vivo y retroalimentacion.",
+      "aplicacion_aula": "Sustituir charlas exclusivamente expositivas por practicas breves de como dar consignas efectivas, elogiar contingentemente o aplicar limites sin escalada.",
+      "alerta_etica": "Cuidar un clima de colaboracion sin culpabilizar a familias ni docentes por las dificultades previas.",
+      "referencia_apa": "Parsons, M. B., Rollyson, J. H., & Reid, D. H. (2012). Evidence-based staff training: A guide for practitioners. Behavior Analysis in Practice, 5(2), 2-11."
+    },
+    {
+      "id": "mtss2_orientacion_vocacional",
+      "nombre": "Orientacion vocacional y construccion de proyecto de vida",
+      "nivel": "nivel_2",
+      "destinatarios": ["estudiantes", "familias"],
+      "foco": "vocacional_transicion",
+      "descripcion": "Acompana la exploracion de intereses, habilidades, valores ocupacionales y opciones formativas realistas para tomar decisiones informadas en secundaria o educacion superior.",
+      "aplicacion_aula": "Integrar ejercicios de autoconocimiento, investigacion de perfiles ocupacionales, entrevistas informativas y toma de decisiones paso a paso.",
+      "alerta_etica": "Evitar reducir la orientacion a un unico puntaje de inventario de intereses; promover autonomia frente a presiones familiares o estereotipos.",
+      "referencia_apa": "Savickas, M. L. (2013). Career construction theory and practice. En S. D. Brown & R. W. Lent (Eds.), Career development and counseling (2nd ed., pp. 147-183). Wiley."
+    },
+    {
+      "id": "mtss3_ajustes_razonables",
+      "nombre": "Ajustes razonables de acceso, metodologia y evaluacion",
+      "nivel": "nivel_3",
+      "destinatarios": ["estudiantes", "docentes", "familias"],
+      "foco": "dua_accesibilidad",
+      "descripcion": "Adaptaciones individualizadas de tiempo, ubicacion, formato de consignas, fragmentacion de fichas o apoyos tecnologicos para eliminar barreras en neurodesarrollo o DEA.",
+      "aplicacion_aula": "Documentar cada ajuste por barrera detectada (p. ej., tiempo adicional, consignas en pasos numerados o evaluacion oral complementaria) y revisar su eficacia bimestralmente.",
+      "alerta_etica": "Resguardar la privacidad del estudiante al aplicar ajustes en aula y coordinar siempre con la familia y la direccion academica.",
+      "referencia_apa": "Ministerio de Educación del Perú. (2016). Currículo Nacional de la Educación Básica. MINEDU."
+    },
+    {
+      "id": "mtss3_contrato_hogar_escuela",
+      "nombre": "Contrato conductual colaborativo estudiante-docente-familia",
+      "nivel": "nivel_3",
+      "destinatarios": ["estudiantes", "docentes", "familias"],
+      "foco": "familia_escuela",
+      "descripcion": "Acuerdo escrito y consensuado que especifica conductas operacionales del estudiante, apoyos que brindara el docente y reforzadores contingentes pactados con la familia.",
+      "aplicacion_aula": "Redactar clausulas breves en lenguaje claro, fijar criterios progresivos alcanzables desde la primera semana y programar fecha de revision conjunta.",
+      "alerta_etica": "Asegurar participacion real del estudiante en la redaccion del acuerdo y evitar compromisos unilaterales o punitivos.",
+      "referencia_apa": "Cooper, J. O., Heron, T. E., & Heward, W. L. (2020). Applied behavior analysis (3rd ed.). Pearson."
+    },
+    {
+      "id": "mtss3_plan_desescalada",
+      "nombre": "Plan preventivo de desescalada y apoyo conductual basado en funcion",
+      "nivel": "nivel_3",
+      "destinatarios": ["estudiantes", "docentes", "familias"],
+      "foco": "convivencia_conducta",
+      "descripcion": "Protocolo individualizado en aula derivado del AFC que especifica senales tempranas de malestar, respuesta preventiva del adulto, uso de pausas funcionales y reincorporacion segura.",
+      "aplicacion_aula": "Entrenar al docente mediante BST en los pasos exactos ante precursores, asegurando una tarjeta o senal discreta de pausa antes de la escalada.",
+      "alerta_etica": "Priorizar siempre estrategias proactivas y comunicacion funcional; proscribir medidas humillantes, aislamiento o contencion no autorizada.",
+      "referencia_apa": "Sugai, G., & Horner, R. H. (2009). Responsiveness-to-intervention and school-wide positive behavior supports. Exceptionality, 17(4), 223-237."
+    }
+  ]
+}

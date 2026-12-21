@@ -17,6 +17,7 @@ import {
     limpiarCacheMod4Memoria,
     sincronizarCasoModulo4
 } from "./intervencion.js";
+import { inicializarModulo5, limpiarCacheMod5Memoria } from "./educativo.js";
 
 const CLAVE_CASOS_LOCAL = "psico_app_casos_v1";
 const CLAVE_ULTIMO_CASO = "psico_app_ultimo_caso_v1";
@@ -272,6 +273,7 @@ function limpiarDatosLocalesNavegador() {
     estado.casoActivo = null;
     limpiarCacheAfcMemoria();
     limpiarCacheMod4Memoria();
+    limpiarCacheMod5Memoria();
 
     const formCons = document.getElementById("form-consentimiento");
     if (formCons) formCons.reset();
@@ -632,6 +634,7 @@ async function inicializar() {
         alExportarExpediente: exportarExpedienteCompletoJson,
         alImportarExpediente: importarExpedienteCompletoJson
     });
+    await inicializarModulo5();
 
     // Restaurar automaticamente el ultimo caso activo si existe en localStorage
     const ultimoCodigo = localStorage.getItem(CLAVE_ULTIMO_CASO);
@@ -641,6 +644,16 @@ async function inicializar() {
     } else {
         renderizarSelectorCasosLocales();
         actualizarEstadoSuperior();
+    }
+if (
+        "serviceWorker" in navigator &&
+        (window.location.protocol === "https:" ||
+            window.location.hostname === "localhost" ||
+            window.location.hostname === "127.0.0.1")
+    ) {
+        navigator.serviceWorker.register("../sw.js").catch((err) => {
+            console.warn("No se pudo registrar el Service Worker:", err);
+        });
     }
 }
 

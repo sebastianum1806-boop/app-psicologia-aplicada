@@ -21,6 +21,9 @@ function describirMetaCorta(obj) {
     if (obj?.tipoCriterio === "param_aumentar") {
         return `Meta: ≥ ${obj.metaParamUmbral ?? 0} (${ses} ses.)`;
     }
+    if (obj?.tipoCriterio === "analisis_tareas") {
+        return `Meta TA (${obj.pasosCadena?.length || 0} pasos): ≥ ${obj?.metaPct || 80}% (${ses} ses.)`;
+    }
     return `Meta: ≥ ${obj?.metaPct || 80}% (${ses} ses.)`;
 }
 
@@ -42,7 +45,10 @@ export function generarSvgGraficoProgreso(registros, objetivo) {
         return `<div class="grafico-vacio">Aún no existen registros de seguimiento para graficar la evolución de este objetivo.</div>`;
     }
 
-    const modoEnsayos = registros.some((r) => r.modoRegistro === "ensayos");
+    const esAnalisisTareas = registros.some((r) => r.modoRegistro === "analisis_tareas");
+    const modoPorcentual = registros.some(
+        (r) => r.modoRegistro === "ensayos" || r.modoRegistro === "analisis_tareas"
+    );
     const registrosOrdenados = [...registros];
     const segmentosFase = agruparSegmentosPorFase(registrosOrdenados);
 
@@ -62,14 +68,14 @@ export function generarSvgGraficoProgreso(registros, objetivo) {
     };
 
     const tieneMetaParam =
-        !modoEnsayos &&
+        !modoPorcentual &&
         (objetivo?.tipoCriterio === "param_disminuir" || objetivo?.tipoCriterio === "param_aumentar") &&
         objetivo?.metaParamUmbral !== undefined &&
         objetivo?.metaParamUmbral !== null;
 
     let maxY = 100;
     let unidadY = "%";
-    if (!modoEnsayos) {
+    if (!modoPorcentual) {
         const valores = registrosOrdenados.map((r) => Number(r.paramValor) || 0);
         if (tieneMetaParam) valores.push(Number(objetivo.metaParamUmbral) || 0);
         maxY = Math.max(5, Math.ceil(Math.max(...valores) * 1.15));
@@ -92,7 +98,7 @@ export function generarSvgGraficoProgreso(registros, objetivo) {
             `<line x1="${padIzq}" y1="${y}" x2="${ancho - padDer}" y2="${y}" stroke="#E2E8F0" stroke-width="1" />`
         );
         elementos.push(
-            `<text x="${padIzq - 8}" y="${y + 4}" text-anchor="end" font-size="10.5" fill="#475569" font-family="Segoe UI, Arial, sans-serif">${modoEnsayos ? `${Math.round(val)}%` : val}</text>`
+            `<text x="${padIzq - 8}" y="${y + 4}" text-anchor="end" font-size="10.5" fill="#475569" font-family="Segoe UI, Arial, sans-serif">${modoPorcentual ? `${Math.round(val)}%` : val}</text>`
         );
     }
 
@@ -104,8 +110,8 @@ export function generarSvgGraficoProgreso(registros, objetivo) {
         `<line x1="${padIzq}" y1="${alto - padAbajo}" x2="${ancho - padDer}" y2="${alto - padAbajo}" stroke="#64748B" stroke-width="1.5" />`
     );
 
-    // Linea de criterio de logro (ensayos o parametros)
-    if (modoEnsayos) {
+    // Linea de criterio de logro (ensayos, analisis de tareas o parametros)
+    if (modoPorcentual) {
         const metaPct = Number(objetivo?.metaPct) || 80;
         const yMeta = calcularY(metaPct);
         elementos.push(
@@ -152,18 +158,22 @@ export function generarSvgGraficoProgreso(registros, objetivo) {
         );
     });
 
-    if (modoEnsayos) {
+    if (modoPorcentual) {
         for (const seg of segmentosFase) {
-            const indicesEnsayos = seg.indices.filter((i) => registrosOrdenados[i].modoRegistro === "ensayos");
-            if (indicesEnsayos.length > 1) {
-                const puntosAyuda = indicesEnsayos
+            const indicesPct = seg.indices.filter(
+                (i) =>
+                    registrosOrdenados[i].modoRegistro === "ensayos" ||
+                    registrosOrdenados[i].modoRegistro === "analisis_tareas"
+            );
+            if (indicesPct.length > 1) {
+                const puntosAyuda = indicesPct
                     .map((i) => `${calcularX(i)},${calcularY(registrosOrdenados[i].pctConAyuda ?? 0)}`)
                     .join(" ");
                 elementos.push(
                     `<polyline points="${puntosAyuda}" fill="none" stroke="#D97706" stroke-width="2" stroke-dasharray="5,3" />`
                 );
 
-                const puntosIndep = indicesEnsayos
+                const puntosIndep = indicesPct
                     .map((i) => `${calcularX(i)},${calcularY(registrosOrdenados[i].pctIndependiente ?? 0)}`)
                     .join(" ");
                 elementos.push(
@@ -182,7 +192,7 @@ export function generarSvgGraficoProgreso(registros, objetivo) {
                 `<text x="${x}" y="${alto - padAbajo + 29}" text-anchor="middle" font-size="9" fill="#64748B" font-family="Segoe UI, Arial, sans-serif">${escaparHtml(r.fecha || "")}</text>`
             );
 
-            if (r.modoRegistro !== "ensayos") return;
+            if (r.modoRegistro !== "ensayos" && r.modoRegistro !== "analisis_tareas") return;
 
             const yInd = calcularY(r.pctIndependiente ?? 0);
             const yAyu = calcularY(r.pctConAyuda ?? 0);
@@ -223,10 +233,17 @@ export function generarSvgGraficoProgreso(registros, objetivo) {
         });
     }
 
-    const leyenda = modoEnsayos
+    const etiquetaIndep = esAnalisisTareas
+        ? "% Pasos independientes de la cadena (1)"
+        : "% Respuestas independientes (1)";
+    const etiquetaAyuda = esAnalisisTareas
+        ? "% Pasos con ayuda (estímulo o respuesta)"
+        : "% Respuestas con ayuda (estímulo o respuesta)";
+
+    const leyenda = modoPorcentual
         ? `<div class="leyenda-grafico">
-               <span><i class="dot-indep"></i> % Respuestas independientes (1)</span>
-               <span><i class="dot-ayuda"></i> % Respuestas con ayuda (estímulo o respuesta)</span>
+               <span><i class="dot-indep"></i> ${etiquetaIndep}</span>
+               <span><i class="dot-ayuda"></i> ${etiquetaAyuda}</span>
                <span><i class="dot-meta"></i> Criterio cuantitativo de logro (líneas interrumpidas por fase)</span>
            </div>`
         : `<div class="leyenda-grafico">
@@ -276,6 +293,7 @@ function cssBasePdf(orientacion = "landscape") {
         .grafico-vacio { padding: 10px; font-style: italic; color: #64748B; }
         .sub-detalle { font-size: 9.5px; color: #475569; margin-top: 3px; }
         .nota-gen { font-size: 9.5px; padding: 5px 8px; border-radius: 4px; margin-bottom: 8px; background: #F1F5F9; color: #334155; }
+        .lista-pasos-pdf { margin: 5px 0 0 16px; font-size: 9.5px; color: #334155; }
         @media print { .barra-acciones-pdf { display: none !important; } }
     `;
 }
@@ -339,21 +357,32 @@ export function exportarPlanIntervencionPdf({ casoActivo, objetivos, tecnicasSel
 
     const filasObj = objetivos.length === 0
         ? `<tr><td colspan="5">Sin objetivos operacionales registrados.</td></tr>`
-        : objetivos.map((obj) => `
+        : objetivos.map((obj) => {
+            const bloqueTa =
+                obj.pasosCadena && obj.pasosCadena.length > 0
+                    ? `<div class="sub-detalle"><strong>Análisis de tareas (${escaparHtml(obj.tipoEncadenamiento || "Encadenamiento")}):</strong></div>
+                       <ol class="lista-pasos-pdf">${obj.pasosCadena.map((p) => `<li>${escaparHtml(p)}</li>`).join("")}</ol>`
+                    : "";
+
+            return `
             <tr>
                 <td>
                     <strong>${escaparHtml(obj.area)}</strong>
                     ${obj.operante && !obj.operante.startsWith("No aplica") ? `<div style="margin-top:4px;color:#6B21A8;">${escaparHtml(obj.operante)}</div>` : ""}
                 </td>
                 <td>${escaparHtml(obj.objetivoGeneral)}</td>
-                <td><strong>- ${escaparHtml(obj.fraseCompleta)}</strong></td>
+                <td>
+                    <strong>- ${escaparHtml(obj.fraseCompleta)}</strong>
+                    ${bloqueTa}
+                </td>
                 <td>${escaparHtml(obj.justificacion)}</td>
                 <td style="text-align:center;">
                     <span class="estado-pill estado-${escaparHtml(obj.estado)}">${escaparHtml(obj.estado)}</span>
                     <div style="margin-top:4px;font-size:9.5px;color:#475569;">${escaparHtml(describirMetaCorta(obj))}</div>
                 </td>
             </tr>
-        `).join("");
+        `;
+        }).join("");
 
     const filasTec = tecnicasSeleccionadas.length === 0
         ? `<tr><td colspan="3">Sin técnicas seleccionadas en el recomendador.</td></tr>`
@@ -372,9 +401,9 @@ export function exportarPlanIntervencionPdf({ casoActivo, objetivos, tecnicasSel
             <thead>
                 <tr>
                     <th style="width:17%;"><strong>Área / Operante</strong></th>
-                    <th style="width:19%;"><strong>Objetivo General</strong></th>
-                    <th style="width:28%;"><strong>Objetivo Específico Operacional</strong></th>
-                    <th style="width:24%;"><strong>Justificación Clínica y Conductual</strong></th>
+                    <th style="width:18%;"><strong>Objetivo General</strong></th>
+                    <th style="width:30%;"><strong>Objetivo Específico Operacional / Pasos TA</strong></th>
+                    <th style="width:23%;"><strong>Justificación Clínica y Conductual</strong></th>
                     <th style="width:12%;text-align:center;"><strong>Estado (I/P/L)</strong></th>
                 </tr>
             </thead>
@@ -471,14 +500,15 @@ export function exportarSeguimientoPdf({ casoActivo, objetivos, registrosPorObje
                 ? `<tr><td colspan="6">Sin sesiones registradas aún para este objetivo.</td></tr>`
                 : regs.map((r) => {
                     let indicadorHtml = "";
-                    if (r.modoRegistro === "ensayos") {
+                    if (r.modoRegistro === "ensayos" || r.modoRegistro === "analisis_tareas") {
+                        const prefijo = r.modoRegistro === "analisis_tareas" ? "Pasos indep." : "Indep.";
                         const txtIntrus =
                             r.indiceIntrusividad !== undefined && r.indiceIntrusividad !== null
                                 ? ` | Intrusividad: ${r.indiceIntrusividad}/6`
                                 : "";
                         indicadorHtml = `
-                            <div><strong>Indep.: ${r.pctIndependiente}% | Ayuda: ${r.pctConAyuda}%${escaparHtml(txtIntrus)}</strong></div>
-                            ${r.desgloseAyudas ? `<div class="sub-detalle">Desglose: ${escaparHtml(r.desgloseAyudas)}</div>` : ""}
+                            <div><strong>${prefijo}: ${r.pctIndependiente}% | Ayuda: ${r.pctConAyuda}%${escaparHtml(txtIntrus)}</strong></div>
+                            ${r.desgloseAyudas ? `<div class="sub-detalle">Detalle: ${escaparHtml(r.desgloseAyudas)}</div>` : ""}
                             ${r.estrategiaAyuda && r.estrategiaAyuda !== "No especificado" ? `<div class="sub-detalle">Estrategia: ${escaparHtml(r.estrategiaAyuda)}</div>` : ""}
                         `;
                     } else {
@@ -512,7 +542,7 @@ export function exportarSeguimientoPdf({ casoActivo, objetivos, registrosPorObje
                             <tr>
                                 <th style="width:13%;"><strong>Fecha / Sesión</strong></th>
                                 <th style="width:16%;"><strong>Fase / Contexto e Interlocutor</strong></th>
-                                <th style="width:25%;"><strong>Desempeño / Intrusividad / Estrategia</strong></th>
+                                <th style="width:25%;"><strong>Desempeño / Intrusividad / Detalle</strong></th>
                                 <th style="width:14%;"><strong>Disposición</strong></th>
                                 <th style="width:16%;"><strong>Incidentes / Crisis</strong></th>
                                 <th style="width:16%;"><strong>Acuerdos cuidadores / aula</strong></th>
