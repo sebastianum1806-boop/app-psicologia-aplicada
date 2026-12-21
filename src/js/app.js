@@ -3,13 +3,28 @@ import {
     recomendarInstrumentos,
     validarCatalogo
 } from "./recomendador.js";
-import { inicializarAfc, sincronizarCasoAfc } from "./afc.js";
-import { inicializarModulo4, sincronizarCasoModulo4 } from "./intervencion.js";
+import {
+    exportarDatosAfcCaso,
+    importarDatosAfcCaso,
+    inicializarAfc,
+    limpiarCacheAfcMemoria,
+    sincronizarCasoAfc
+} from "./afc.js";
+import {
+    exportarDatosMod4Caso,
+    importarDatosMod4Caso,
+    inicializarModulo4,
+    limpiarCacheMod4Memoria,
+    sincronizarCasoModulo4
+} from "./intervencion.js";
+
+const CLAVE_CASOS_LOCAL = "psico_app_casos_v1";
+const CLAVE_ULTIMO_CASO = "psico_app_ultimo_caso_v1";
+
 const estado = {
     casoActivo: null,
     catalogo: null
 };
-
 
 const ETIQUETAS_NIVEL = {
     1: "Nivel 1 - Entrada, entrevista y tamizaje",
@@ -30,6 +45,254 @@ const ETIQUETAS_ROL = {
     diferencial: "Rol: Descarte diferencial",
     general: "Coincidencia general"
 };
+
+function fechaHoyIso() {
+    return new Date().toISOString().split("T")[0];
+}
+
+function leerDiccionarioCasosLocal() {
+    try {
+        const crudo = localStorage.getItem(CLAVE_CASOS_LOCAL);
+        const parsed = crudo ? JSON.parse(crudo) : {};
+        return parsed && typeof parsed === "object" ? parsed : {};
+    } catch {
+        return {};
+    }
+}
+
+function guardarCasoEnLocal(caso) {
+    if (!caso?.codigo) return;
+    try {
+        const dic = leerDiccionarioCasosLocal();
+        dic[caso.codigo] = {
+            ...caso,
+            actualizadoEn: new Date().toISOString()
+        };
+        localStorage.setItem(CLAVE_CASOS_LOCAL, JSON.stringify(dic));
+        localStorage.setItem(CLAVE_ULTIMO_CASO, caso.codigo);
+    } catch (err) {
+        console.error("No se pudo guardar el caso en localStorage:", err);
+    }
+}
+
+function mostrarEstadoExpedienteGlobal(clase, mensaje) {
+    ["estado-expediente-global", "estado-respaldo-mod4"].forEach((id) => {
+        const box = document.getElementById(id);
+        if (!box) return;
+        box.className = `alerta ${clase}`;
+        box.textContent = mensaje;
+    });
+}
+
+function renderizarSelectorCasosLocales() {
+    const select = document.getElementById("select-casos-guardados");
+    if (!select) return;
+    const dic = leerDiccionarioCasosLocal();
+    const codigos = Object.keys(dic).sort();
+
+    select.textContent = "";
+    if (codigos.length === 0) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "No hay casos guardados localmente";
+        select.appendChild(opt);
+        return;
+    }
+
+    for (const cod of codigos) {
+        const c = dic[cod];
+        const opt = document.createElement("option");
+        opt.value = cod;
+        opt.textContent = `${cod} (${c.edadAnios} años, ${c.edadMesesExtra || 0} m. - Consent.: ${c.fechaConsentimiento})`;
+        if (estado.casoActivo?.codigo === cod) opt.selected = true;
+        select.appendChild(opt);
+    }
+}
+
+function cargarCasoEnFormularioInicio(caso) {
+    if (!caso) return;
+    const elCod = document.getElementById("codigo-caso");
+    const elAnios = document.getElementById("edad-anios");
+    const elMeses = document.getElementById("edad-meses");
+    const elFecha = document.getElementById("fecha-consentimiento");
+    const elResp = document.getElementById("responsable-consentimiento");
+    const elOk = document.getElementById("consentimiento-ok");
+
+    if (elCod) elCod.value = caso.codigo || "";
+    if (elAnios) elAnios.value = caso.edadAnios ?? 18;
+    if (elMeses) elMeses.value = caso.edadMesesExtra ?? 0;
+    if (elFecha) elFecha.value = caso.fechaConsentimiento || fechaHoyIso();
+    if (elResp && caso.responsableConsentimiento) elResp.value = caso.responsableConsentimiento;
+    if (elOk) elOk.checked = true;
+}
+
+function activarCaso(caso, { guardar = true } = {}) {
+    estado.casoActivo = caso;
+    if (guardar && caso) {
+        guardarCasoEnLocal(caso);
+    }
+    cargarCasoEnFormularioInicio(caso);
+    renderizarSelectorCasosLocales();
+    actualizarEstadoSuperior();
+}
+
+function exportarExpedienteCompletoJson() {
+    if (!estado.casoActivo) {
+        mostrarEstadoExpedienteGlobal(
+            "alerta-etica",
+            "Primero activa o abre un caso en Inicio y resguardo para exportar su expediente completo."
+        );
+        return;
+    }
+
+    const codigo = estado.casoActivo.codigo;
+    const cadenasAfc = exportarDatosAfcCaso(codigo);
+    const datosMod4 = exportarDatosMod4Caso(codigo);
+
+    const payload = {
+        version: "2.0.0",
+        tipo: "expediente_completo_psico_app",
+        fechaExportacion: new Date().toISOString(),
+        caso: estado.casoActivo,
+        afc: {
+            cadenas: cadenasAfc
+        },
+        modulo4: datosMod4
+    };
+
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const enlace = document.createElement("a");
+    enlace.href = url;
+    enlace.download = `Expediente_${codigo}_${fechaHoyIso()}.json`;
+    enlace.click();
+    URL.revokeObjectURL(url);
+
+    const totalEslabones = cadenasAfc.reduce((acc, c) => acc + (c.eslabones?.length || 0), 0);
+    mostrarEstadoExpedienteGlobal(
+        "alerta-exito",
+        `Expediente completo descargado (${codigo}): ${cadenasAfc.length} cadena(s) AFC (${totalEslabones} eslabones), ${datosMod4.objetivos.length} objetivo(s), ${datosMod4.sesiones.length} sesión(es) y ${datosMod4.registrosSeguimiento.length} registro(s).`
+    );
+}
+
+function importarExpedienteCompletoJson(archivo) {
+    if (!archivo) return;
+    const lector = new FileReader();
+    lector.onload = () => {
+        try {
+            const datos = JSON.parse(String(lector.result || "{}"));
+
+            // Formato v2.0.0 unificado (Modulos 1 + 3 + 4)
+            if (datos.tipo === "expediente_completo_psico_app" && datos.caso?.codigo) {
+                const caso = {
+                    codigo: String(datos.caso.codigo).trim(),
+                    edadAnios: Number(datos.caso.edadAnios) || 0,
+                    edadMesesExtra: Number(datos.caso.edadMesesExtra) || 0,
+                    edadTotalMeses:
+                        Number(datos.caso.edadTotalMeses) ||
+                        (Number(datos.caso.edadAnios) || 0) * 12 + (Number(datos.caso.edadMesesExtra) || 0),
+                    fechaConsentimiento: datos.caso.fechaConsentimiento || fechaHoyIso(),
+                    responsableConsentimiento: datos.caso.responsableConsentimiento || "evaluado"
+                };
+
+                if (datos.afc?.cadenas) {
+                    importarDatosAfcCaso(caso.codigo, datos.afc.cadenas);
+                }
+                if (datos.modulo4) {
+                    importarDatosMod4Caso(caso.codigo, datos.modulo4);
+                }
+
+                activarCaso(caso, { guardar: true });
+                mostrarEstadoExpedienteGlobal(
+                    "alerta-exito",
+                    `Expediente completo v2.0.0 restaurado para el caso ${caso.codigo} (Módulos 1, 3 y 4).`
+                );
+                return;
+            }
+
+            // Compatibilidad retroactiva con respaldos antiguos solo del Modulo 4 (v1.0.0)
+            if (Array.isArray(datos.objetivos) || Array.isArray(datos.sesiones)) {
+                const codigoDestino = estado.casoActivo?.codigo || datos.codigoCaso;
+                if (!codigoDestino) {
+                    throw new Error("Activa primero un caso para importar un respaldo parcial del Módulo 4.");
+                }
+                if (!estado.casoActivo) {
+                    activarCaso(
+                        {
+                            codigo: codigoDestino,
+                            edadAnios: 18,
+                            edadMesesExtra: 0,
+                            edadTotalMeses: 216,
+                            fechaConsentimiento: fechaHoyIso(),
+                            responsableConsentimiento: "evaluado"
+                        },
+                        { guardar: true }
+                    );
+                }
+                importarDatosMod4Caso(codigoDestino, datos);
+                mostrarEstadoExpedienteGlobal(
+                    "alerta-exito",
+                    `Respaldo del Módulo 4 (v1.0.0) importado correctamente en el caso ${codigoDestino}.`
+                );
+                return;
+            }
+
+            throw new Error("El archivo .json no corresponde a un expediente válido de esta aplicación.");
+        } catch (error) {
+            mostrarEstadoExpedienteGlobal("alerta-error", `No se pudo importar el expediente: ${error.message}`);
+        }
+    };
+    lector.readAsText(archivo);
+}
+
+function limpiarDatosLocalesNavegador() {
+    const confirmado = window.confirm(
+        "¿Seguro que deseas borrar TODOS los casos, análisis funcionales, objetivos, sesiones y seguimientos guardados en este navegador?\n\nSi necesitas conservarlos, descarga antes un respaldo .json."
+    );
+    if (!confirmado) return;
+
+    const clavesEliminar = [];
+    for (let i = 0; i < localStorage.length; i += 1) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith("psico_app_")) {
+            clavesEliminar.push(k);
+        }
+    }
+    clavesEliminar.forEach((k) => localStorage.removeItem(k));
+
+    const clavesSesion = [];
+    for (let i = 0; i < sessionStorage.length; i += 1) {
+        const k = sessionStorage.key(i);
+        if (k && k.startsWith("psico_app_")) {
+            clavesSesion.push(k);
+        }
+    }
+    clavesSesion.forEach((k) => sessionStorage.removeItem(k));
+
+    estado.casoActivo = null;
+    limpiarCacheAfcMemoria();
+    limpiarCacheMod4Memoria();
+
+    const formCons = document.getElementById("form-consentimiento");
+    if (formCons) formCons.reset();
+    const inputFecha = document.getElementById("fecha-consentimiento");
+    if (inputFecha) inputFecha.value = fechaHoyIso();
+
+    renderizarSelectorCasosLocales();
+    actualizarEstadoSuperior();
+    cambiarVista("inicio");
+
+    const mensaje = document.getElementById("mensaje-inicio");
+    if (mensaje) {
+        mensaje.className = "oculto";
+        mensaje.textContent = "";
+    }
+
+    mostrarEstadoExpedienteGlobal(
+        "alerta-exito",
+        `Datos locales eliminados de forma segura (${clavesEliminar.length} registro(s) borrado(s) de este navegador).`
+    );
+}
 
 function cambiarVista(nombreVista) {
     document.querySelectorAll(".vista").forEach((seccion) => {
@@ -222,20 +485,46 @@ async function inicializar() {
         boton.addEventListener("click", () => cambiarVista(boton.dataset.vista));
     });
 
-    document.getElementById("btn-ir-inicio").addEventListener("click", () => {
+    document.getElementById("btn-ir-inicio")?.addEventListener("click", () => {
         cambiarVista("inicio");
     });
 
     const inputFecha = document.getElementById("fecha-consentimiento");
-    inputFecha.value = new Date().toISOString().split("T")[0];
+    if (inputFecha) inputFecha.value = fechaHoyIso();
 
-    document.getElementById("form-consentimiento").addEventListener("submit", (evento) => {
+    // Eventos del expediente local unificado en Inicio
+    document.getElementById("btn-cargar-caso-local")?.addEventListener("click", () => {
+        const codigoSel = document.getElementById("select-casos-guardados")?.value;
+        if (!codigoSel) return;
+        const dic = leerDiccionarioCasosLocal();
+        if (!dic[codigoSel]) return;
+        activarCaso(dic[codigoSel], { guardar: true });
+        mostrarEstadoExpedienteGlobal(
+            "alerta-exito",
+            `Caso ${codigoSel} cargado desde el almacenamiento local (Módulos 1, 3 y 4 sincronizados).`
+        );
+    });
+
+    document.getElementById("btn-exportar-expediente-global")?.addEventListener("click", exportarExpedienteCompletoJson);
+
+    const inputImportGlobal = document.getElementById("input-importar-expediente-global");
+    document.getElementById("btn-importar-expediente-global")?.addEventListener("click", () => inputImportGlobal?.click());
+    inputImportGlobal?.addEventListener("change", (ev) => {
+        const archivo = ev.target.files?.[0];
+        if (archivo) importarExpedienteCompletoJson(archivo);
+        ev.target.value = "";
+    });
+
+    document.getElementById("btn-limpiar-datos-locales")?.addEventListener("click", limpiarDatosLocalesNavegador);
+
+    document.getElementById("form-consentimiento")?.addEventListener("submit", (evento) => {
         evento.preventDefault();
 
         const codigo = document.getElementById("codigo-caso").value.trim();
         const edadAnios = Number(document.getElementById("edad-anios").value);
         const edadMesesExtra = Number(document.getElementById("edad-meses").value);
         const fechaConsentimiento = document.getElementById("fecha-consentimiento").value;
+        const responsableConsentimiento = document.getElementById("responsable-consentimiento")?.value || "evaluado";
         const consentimientoOk = document.getElementById("consentimiento-ok").checked;
         const mensaje = document.getElementById("mensaje-inicio");
 
@@ -245,20 +534,23 @@ async function inicializar() {
             return;
         }
 
-        estado.casoActivo = {
-            codigo,
-            edadAnios,
-            edadMesesExtra,
-            edadTotalMeses: edadAnios * 12 + edadMesesExtra,
-            fechaConsentimiento
-        };
-        
-        actualizarEstadoSuperior();
+        activarCaso(
+            {
+                codigo,
+                edadAnios,
+                edadMesesExtra,
+                edadTotalMeses: edadAnios * 12 + edadMesesExtra,
+                fechaConsentimiento,
+                responsableConsentimiento
+            },
+            { guardar: true }
+        );
+
         mensaje.className = "alerta alerta-exito";
-        mensaje.textContent = `Sesión activada para ${codigo}. Ya puedes pasar al Recomendador de evaluación.`;
+        mensaje.textContent = `Sesión activada y guardada localmente para ${codigo}. Ya puedes navegar por todos los módulos.`;
     });
 
-    document.getElementById("form-recomendador").addEventListener("submit", (evento) => {
+    document.getElementById("form-recomendador")?.addEventListener("submit", (evento) => {
         evento.preventDefault();
         if (!estado.casoActivo || !estado.catalogo) return;
 
@@ -291,7 +583,7 @@ async function inicializar() {
             dominio: elDominio.value,
             informantes: informantesMarcados,
             acreditadoComercial: elAcreditado.checked,
-            busqueda: document.getElementById("filtro-busqueda")?.value || "",
+            busqueda: document.getElementById("filtro-busqueda")?.value || ""
         };
 
         const resultado = recomendarInstrumentos(estado.catalogo.instrumentos, perfil);
@@ -333,9 +625,23 @@ async function inicializar() {
             "No se pudo leer data/instrumentos.json. Verifica que el JSON sea válido y que el servidor local esté activo.";
         console.error(error);
     }
-await inicializarAfc({ irAInicio: () => cambiarVista("inicio") });
-await inicializarModulo4({ irAInicio: () => cambiarVista("inicio") });
-    actualizarEstadoSuperior();
+
+    await inicializarAfc({ irAInicio: () => cambiarVista("inicio") });
+    await inicializarModulo4({
+        irAInicio: () => cambiarVista("inicio"),
+        alExportarExpediente: exportarExpedienteCompletoJson,
+        alImportarExpediente: importarExpedienteCompletoJson
+    });
+
+    // Restaurar automaticamente el ultimo caso activo si existe en localStorage
+    const ultimoCodigo = localStorage.getItem(CLAVE_ULTIMO_CASO);
+    const dicCasos = leerDiccionarioCasosLocal();
+    if (ultimoCodigo && dicCasos[ultimoCodigo]) {
+        activarCaso(dicCasos[ultimoCodigo], { guardar: false });
+    } else {
+        renderizarSelectorCasosLocales();
+        actualizarEstadoSuperior();
+    }
 }
 
 inicializar();

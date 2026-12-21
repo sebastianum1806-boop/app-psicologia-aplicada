@@ -43,7 +43,7 @@
                     <p class="vista-subtitulo">Registra el código seudonimizado del caso y confirma el consentimiento informado antes de habilitar el recomendador.</p>
 
                     <div class="alerta alerta-etica">
-                        <strong>Modo prototipo en memoria:</strong> los datos ingresados aquí no se envían a internet y se borran al recargar la página. Utiliza únicamente códigos o casos ficticios hasta implementar el cifrado local.
+                        <strong>Modo local-first en navegador:</strong> los datos seudonimizado del caso (Módulos 1, 3 y 4) se guardan solo en este navegador sin enviarse a servidores. Usa siempre códigos ficticios o seudonimizados y pulsa <em>Limpiar datos locales</em> si trabajas en una computadora compartida.
                     </div>
 
                     <div class="tarjeta">
@@ -91,6 +91,35 @@
                     </div>
 
                     <div id="mensaje-inicio" class="oculto"></div>
+                    <div class="tarjeta barra-respaldo-mod4" style="margin-top: 16px;">
+                        <div class="cabecera-seccion">
+                            <div>
+                                <h3>Expediente local unificado (Módulos 1, 3 y 4)</h3>
+                                <p class="texto-suave">Retoma un caso guardado en este navegador, descarga un respaldo completo (.json) o limpia los datos locales al terminar.</p>
+                            </div>
+                        </div>
+
+                        <div class="grid-form-inline" style="margin-top: 12px;">
+                            <div class="campo">
+                                <label for="select-casos-guardados">Casos guardados en este navegador</label>
+                                <select id="select-casos-guardados">
+                                    <option value="">No hay casos guardados localmente</option>
+                                </select>
+                            </div>
+                            <div class="campo campo-boton">
+                                <button type="button" id="btn-cargar-caso-local" class="btn-secundario">Abrir caso seleccionado</button>
+                            </div>
+                        </div>
+
+                        <div class="acciones-inline" style="margin-top: 10px;">
+                            <button type="button" id="btn-exportar-expediente-global" class="btn-secundario">Guardar expediente completo (.json)</button>
+                            <button type="button" id="btn-importar-expediente-global" class="btn-secundario">Cargar expediente (.json)</button>
+                            <input type="file" id="input-importar-expediente-global" accept=".json" class="oculto">
+                            <button type="button" id="btn-limpiar-datos-locales" class="btn-peligro">Limpiar datos locales de este navegador</button>
+                        </div>
+
+                        <div id="estado-expediente-global" class="oculto" style="margin-top: 10px;"></div>
+                    </div>
                 </section>
 
                 <!-- Vista 2: Recomendador de Evaluacion -->
@@ -544,12 +573,30 @@
                     <div id="panel-mod4" class="oculto">
                         <div id="resumen-catalogo-mod4"></div>
 
+                        <!-- Barra de persistencia local (.json) y exportacion PDF -->
+                        <div class="tarjeta barra-respaldo-mod4">
+                            <div class="cabecera-seccion" style="align-items: center;">
+                                <div>
+                                    <strong>Expediente completo del caso</strong>
+                                    <span id="badge-autoguardado-mod4" class="badge badge-activo" style="margin-left: 8px;">Autoguardado local activo</span>
+                                </div>
+                                <div class="acciones-inline">
+                                    <button type="button" id="btn-exportar-respaldo-json" class="btn-secundario">Guardar respaldo (.json)</button>
+                                    <button type="button" id="btn-importar-respaldo-json" class="btn-secundario">Cargar respaldo (.json)</button>
+                                    <input type="file" id="input-importar-respaldo-json" accept=".json" class="oculto">
+                                    <button type="button" id="btn-pdf-plan-mod4" class="btn-guia">Exportar Plan (PDF)</button>
+                                    <button type="button" id="btn-pdf-seguimiento-mod4" class="btn-guia">Exportar Seguimiento (PDF)</button>
+                                </div>
+                            </div>
+                            <div id="estado-respaldo-mod4" class="oculto" style="margin-top: 10px;"></div>
+                        </div>
+
                         <!-- Subnavegacion interna del Modulo 4 -->
                         <div class="subtabs-mod4" role="tablist" aria-label="Secciones del Módulo 4">
                             <button type="button" class="btn-subtab-mod4 activo" data-subtab="objetivos">1. Objetivos operacionales</button>
                             <button type="button" class="btn-subtab-mod4" data-subtab="tecnicas">2. Recomendador de técnicas</button>
-                            <button type="button" class="btn-subtab-mod4" data-subtab="sesiones">3. Planificador de sesiones (Fase 4B)</button>
-                            <button type="button" class="btn-subtab-mod4" data-subtab="seguimiento">4. Seguimiento y progreso (Fase 4B)</button>
+                            <button type="button" class="btn-subtab-mod4" data-subtab="sesiones">3. Planificador de sesiones</button>
+                            <button type="button" class="btn-subtab-mod4" data-subtab="seguimiento">4. Seguimiento y progreso</button>
                         </div>
 
                         <!-- Subvista 1: Constructor de Objetivos -->
@@ -614,6 +661,38 @@
                                             <div class="campo">
                                                 <label for="obj-criterio">4. Criterio cuantitativo de actuación *</label>
                                                 <textarea id="obj-criterio" rows="2" placeholder="Ej. con un 80 % de respuestas independientes durante tres sesiones consecutivas"></textarea>
+                                            </div>
+                                        </div>
+
+                                        <div class="grid-form">
+                                            <div class="campo">
+                                                <label for="obj-tipo-criterio">Tipo de criterio automático para el semáforo</label>
+                                                <select id="obj-tipo-criterio">
+                                                    <option value="ensayos">Porcentaje de respuestas independientes (ensayos)</option>
+                                                    <option value="param_disminuir">Parámetro conductual – Disminuir hasta un tope (≤ umbral)</option>
+                                                    <option value="param_aumentar">Parámetro conductual – Aumentar hasta una meta (≥ umbral)</option>
+                                                </select>
+                                            </div>
+                                            <div id="grupo-meta-pct" class="campo">
+                                                <label for="obj-meta-pct">Umbral de logro (% independencia)</label>
+                                                <input type="number" id="obj-meta-pct" min="10" max="100" value="80">
+                                            </div>
+                                            <div id="grupo-meta-param-umbral" class="campo oculto">
+                                                <label for="obj-meta-param-umbral">Umbral numérico del parámetro</label>
+                                                <input type="number" id="obj-meta-param-umbral" step="0.1" min="0" value="1">
+                                            </div>
+                                            <div id="grupo-meta-param-unidad" class="campo oculto">
+                                                <label for="obj-meta-param-unidad">Parámetro objetivo</label>
+                                                <select id="obj-meta-param-unidad">
+                                                    <option value="Frecuencia (episodios)">Frecuencia (episodios)</option>
+                                                    <option value="Duración (minutos)">Duración (minutos)</option>
+                                                    <option value="Latencia (segundos)">Latencia (segundos)</option>
+                                                    <option value="Intensidad / USAs (0 a 10)">Intensidad / USAs (0 a 10)</option>
+                                                </select>
+                                            </div>
+                                            <div class="campo">
+                                                <label for="obj-meta-sesiones">Sesiones consecutivas para marcar Logrado</label>
+                                                <input type="number" id="obj-meta-sesiones" min="1" max="10" value="3">
                                             </div>
                                         </div>
 
@@ -691,18 +770,302 @@
                             </div>
                         </div>
 
-                        <!-- Subvista 3 y 4: Preparadas para Fase 4B -->
+                        <!-- Subvista 3: Planificador de Sesiones -->
                         <div id="subvista-mod4-sesiones" class="subvista-mod4 oculto">
                             <div class="tarjeta">
-                                <h3>Planificador de sesiones (Fase 4B)</h3>
-                                <p class="texto-suave">Aquí estructuraremos cada sesión conectando los objetivos y técnicas que selecciones arriba, con bloques de actividades, materiales, duración, protocolo CE/CNE y exportación a PDF.</p>
+                                <h3>Crear o seleccionar sesión</h3>
+                                <p class="texto-suave" style="margin-bottom: 12px;">Estructura cada sesión vinculando objetivos del caso, actividades, materiales, tiempos y el mini-protocolo ABC (Ed, CE y actuación ante CNE).</p>
+
+                                <div id="lista-tabs-sesiones" class="tabs-cadenas"></div>
+
+                                <form id="form-nueva-sesion">
+                                    <div class="grid-form">
+                                        <div class="campo">
+                                            <label for="ses-titulo">Nombre / N.° de sesión *</label>
+                                            <input type="text" id="ses-titulo" placeholder="Ej. Sesión 1 - Inicio de FCT y mandos">
+                                        </div>
+                                        <div class="campo">
+                                            <label for="ses-fecha">Fecha programada</label>
+                                            <input type="date" id="ses-fecha">
+                                        </div>
+                                        <div class="campo">
+                                            <label for="ses-enfoque">Modalidad / Enfoque de sesión</label>
+                                            <select id="ses-enfoque">
+                                                <option value="ABA - Ensayos discretos (DTT)">ABA - Ensayos discretos (DTT)</option>
+                                                <option value="ABA - Enseñanza naturalista (NDBI / NET)">ABA - Enseñanza naturalista (NDBI / NET)</option>
+                                                <option value="Clínico integrado (Froxán / TCC / ACT / DBT)">Clínico integrado (Froxán / TCC / ACT / DBT)</option>
+                                                <option value="Entrenamiento a cuidadores / docentes">Entrenamiento a cuidadores / docentes</option>
+                                                <option value="Monitoreo y generalización">Monitoreo y generalización</option>
+                                            </select>
+                                        </div>
+                                        <div class="campo">
+                                            <label for="ses-duracion-meta">Duración meta (minutos)</label>
+                                            <input type="number" id="ses-duracion-meta" min="10" max="180" value="45">
+                                        </div>
+                                    </div>
+
+                                    <div class="campo" style="margin-bottom: 12px;">
+                                        <label>Objetivos del caso a trabajar en esta sesión (opcional)</label>
+                                        <div id="ses-objetivos-checks" class="grid-chips-filtro"></div>
+                                    </div>
+
+                                    <button type="submit" class="btn-primario">+ Crear nueva sesión</button>
+                                </form>
+                            </div>
+
+                            <div id="panel-sesion-activa" class="tarjeta oculto">
+                                <div class="cabecera-seccion" style="margin-bottom: 12px;">
+                                    <div>
+                                        <h3 id="titulo-sesion-activa">Sesión activa</h3>
+                                        <p id="meta-sesion-activa" class="texto-suave"></p>
+                                    </div>
+                                    <div class="acciones-inline">
+                                        <span id="resumen-tiempo-sesion" class="badge badge-activo">0 / 45 min</span>
+                                        <button type="button" id="btn-pdf-sesion-activa" class="btn-guia">Exportar Guion (PDF)</button>
+                                        <button type="button" id="btn-eliminar-sesion" class="btn-peligro">Eliminar sesión</button>
+                                    </div>
+                                </div>
+
+                                <form id="form-bloque-sesion" class="subbloque-afc">
+                                    <h4>Agregar bloque de actividad a la sesión</h4>
+                                    <div class="grid-form">
+                                        <div class="campo">
+                                            <label for="blq-actividad">Actividad *</label>
+                                            <input type="text" id="blq-actividad" placeholder="Ej. Entrenamiento de petición de pausa con tarjeta visual">
+                                        </div>
+                                        <div class="campo">
+                                            <label for="blq-duracion">Duración (min) *</label>
+                                            <input type="number" id="blq-duracion" min="1" max="120" value="15">
+                                        </div>
+                                        <div class="campo">
+                                            <label for="blq-materiales">Materiales</label>
+                                            <input type="text" id="blq-materiales" placeholder="Ej. Tarjeta visual de pausa, fichas graduadas, cronómetro">
+                                        </div>
+                                    </div>
+
+                                    <div class="campo" style="margin-bottom: 10px;">
+                                        <label>Técnicas seleccionadas del catálogo para aplicar en este bloque</label>
+                                        <div id="blq-tecnicas-checks" class="grid-chips-filtro"></div>
+                                    </div>
+
+                                    <div class="grid-form">
+                                        <div class="campo">
+                                            <label for="blq-tecnica-extra">Otra técnica o procedimiento complementario (opcional)</label>
+                                            <input type="text" id="blq-tecnica-extra" placeholder="Ej. Modelado en vivo + desvanecimiento de ayuda gestual">
+                                        </div>
+                                        <div class="campo">
+                                            <label for="blq-estrategia-ayuda">Estrategia de transferencia / desvanecimiento de ayudas</label>
+                                            <select id="blq-estrategia-ayuda">
+                                                <option value="No aplica / sin instigación planificada">No aplica / sin instigación planificada</option>
+                                                <option value="De menos a más intrusiva (Least-to-Most)">De menos a más intrusiva (Least-to-Most)</option>
+                                                <option value="De más a menos intrusiva (Most-to-Least)">De más a menos intrusiva (Most-to-Least)</option>
+                                                <option value="Demora temporal constante (p. ej., 3 s o 5 s)">Demora temporal constante (p. ej., 3 s o 5 s)</option>
+                                                <option value="Demora temporal progresiva (0 s -> 2 s -> 4 s)">Demora temporal progresiva (0 s -> 2 s -> 4 s)</option>
+                                                <option value="Guía graduada (Graduated Guidance)">Guía graduada (Graduated Guidance)</option>
+                                                <option value="Desvanecimiento o moldeamiento de estímulo">Desvanecimiento o moldeamiento de estímulo</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="grid-form">
+                                        <div class="campo">
+                                            <label for="blq-ed">Antecedente / Consigna (Ed)</label>
+                                            <textarea id="blq-ed" rows="2" placeholder="Ej. Se presenta ficha de 4 ejercicios con tarjeta de pausa visible en esquina derecha."></textarea>
+                                        </div>
+                                        <div class="campo">
+                                            <label for="blq-ce">Conducta Esperada (CE) *</label>
+                                            <textarea id="blq-ce" rows="2" placeholder="Ej. Toma la tarjeta y la entrega al terapeuta al sentir dificultad o fatiga."></textarea>
+                                        </div>
+                                    </div>
+
+                                    <div class="grid-form">
+                                        <div class="campo">
+                                            <label for="blq-cons-ce">Consecuencia ante CE (reforzador / retroalimentación)</label>
+                                            <textarea id="blq-cons-ce" rows="2" placeholder="Ej. Retiro inmediato de la ficha durante 2 minutos + elogio descriptivo."></textarea>
+                                        </div>
+                                        <div class="campo">
+                                            <label for="blq-cne">Actuación ante Conducta No Esperada (CNE / corrección)</label>
+                                            <textarea id="blq-cne" rows="2" placeholder="Ej. Extinción de escape, guía gestual hacia la tarjeta, reforzar el intercambio asistido y retomar tarea breve."></textarea>
+                                        </div>
+                                    </div>
+
+                                    <div id="alerta-form-bloque" class="oculto"></div>
+                                    <button type="submit" class="btn-primario">+ Agregar bloque a la sesión</button>
+                                </form>
+
+                                <div id="lista-bloques-sesion"></div>
                             </div>
                         </div>
 
+                        <!-- Subvista 4: Seguimiento y Progreso -->
                         <div id="subvista-mod4-seguimiento" class="subvista-mod4 oculto">
                             <div class="tarjeta">
-                                <h3>Seguimiento, registro de ensayos y gráfico de evolución (Fase 4B)</h3>
-                                <p class="texto-suave">Aquí registraremos ensayos con jerarquía de ayudas, parámetros conductuales, semáforo de logro (Inicio / Proceso / Logrado), gráfico SVG de tendencia y guardado local en archivo .json.</p>
+                                <h3>Seguimiento sesión a sesión y criterio de logro</h3>
+                                <p class="texto-suave" style="margin-bottom: 12px;">Selecciona un objetivo para registrar ensayos con jerarquía de ayudas o parámetros conductuales, detectar dependencia de ayudas y revisar el gráfico de tendencia.</p>
+
+                                <div class="grid-form">
+                                    <div class="campo">
+                                        <label for="seg-objetivo">Objetivo a monitorear</label>
+                                        <select id="seg-objetivo"></select>
+                                    </div>
+                                </div>
+
+                                <div id="panel-semaforo-objetivo" class="oculto"></div>
+
+                                <form id="form-registro-seg" class="subbloque-afc oculto">
+                                    <h4>Registrar nueva medición de sesión</h4>
+                                    <div class="grid-form">
+                                        <div class="campo">
+                                            <label for="seg-fecha">Fecha *</label>
+                                            <input type="date" id="seg-fecha">
+                                        </div>
+                                        <div class="campo">
+                                            <label for="seg-etiqueta">Sesión / Etiqueta *</label>
+                                            <input type="text" id="seg-etiqueta" placeholder="Ej. S1, S2, LB-1">
+                                        </div>
+                                        <div class="campo">
+                                            <label for="seg-fase">Fase del diseño</label>
+                                            <select id="seg-fase">
+                                                <option value="linea_base">Línea base</option>
+                                                <option value="intervencion" selected>Intervención</option>
+                                                <option value="mantenimiento">Mantenimiento / Generalización</option>
+                                            </select>
+                                        </div>
+                                        <div class="campo">
+                                            <label for="seg-modo-registro">Tipo de medición</label>
+                                            <select id="seg-modo-registro">
+                                                <option value="ensayos">Ensayos con jerarquía completa de ayudas (Respuesta y Estímulo)</option>
+                                                <option value="parametros">Parámetro conductual (frecuencia, duración, latencia, intensidad)</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="grid-form">
+                                        <div class="campo">
+                                            <label for="seg-contexto">Contexto de la medición (generalización)</label>
+                                            <select id="seg-contexto">
+                                                <option value="Consultorio / mesa estructurada">Consultorio / mesa estructurada</option>
+                                                <option value="Hogar">Hogar</option>
+                                                <option value="Aula / institución educativa">Aula / institución educativa</option>
+                                                <option value="Comunidad / entorno natural">Comunidad / entorno natural</option>
+                                                <option value="Teleconsulta / virtual">Teleconsulta / virtual</option>
+                                            </select>
+                                        </div>
+                                        <div class="campo">
+                                            <label for="seg-interlocutor">Interlocutor / quien registra</label>
+                                            <select id="seg-interlocutor">
+                                                <option value="Terapeuta">Terapeuta</option>
+                                                <option value="Madre / padre / cuidador">Madre / padre / cuidador</option>
+                                                <option value="Docente / auxiliar">Docente / auxiliar</option>
+                                                <option value="Pares / compañeros">Pares / compañeros</option>
+                                                <option value="Autorregistro (propio consultante)">Autorregistro (propio consultante)</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <!-- Modo A: Registro de ensayos con jerarquia completa -->
+                                    <div id="bloque-seg-ensayos" class="bloque-ensayos">
+                                        <div class="grid-form" style="margin-bottom: 10px;">
+                                            <div class="campo">
+                                                <label for="seg-estrategia-ayuda">Procedimiento de desvanecimiento aplicado en esta sesión</label>
+                                                <select id="seg-estrategia-ayuda">
+                                                    <option value="No especificado">No especificado</option>
+                                                    <option value="Sin ayudas (sondeo / independencia)">Sin ayudas (sondeo / independencia)</option>
+                                                    <option value="De menos a más intrusiva (Least-to-Most)">De menos a más intrusiva (Least-to-Most)</option>
+                                                    <option value="De más a menos intrusiva (Most-to-Least)">De más a menos intrusiva (Most-to-Least)</option>
+                                                    <option value="Demora temporal constante">Demora temporal constante</option>
+                                                    <option value="Demora temporal progresiva">Demora temporal progresiva</option>
+                                                    <option value="Guía graduada (Graduated Guidance)">Guía graduada (Graduated Guidance)</option>
+                                                    <option value="Desvanecimiento / moldeamiento de estímulo">Desvanecimiento / moldeamiento de estímulo</option>
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        <div class="grupo-botones-ensayo">
+                                            <span class="etiqueta-grupo-ens">Resultado sin ayuda:</span>
+                                            <div class="barra-botones-ensayo">
+                                                <button type="button" class="btn-ensayo btn-ens-1" data-codigo-ens="1" title="Respuesta independiente (Peso 0)">1 - Independiente</button>
+                                                <button type="button" class="btn-ensayo btn-ens-err" data-codigo-ens="X" title="Respuesta incorrecta">X - Error</button>
+                                                <button type="button" class="btn-ensayo btn-ens-err" data-codigo-ens="0" title="Sin respuesta en el intervalo">0 - No respuesta</button>
+                                            </div>
+                                        </div>
+
+                                        <div class="grupo-botones-ensayo">
+                                            <span class="etiqueta-grupo-ens">Ayudas de estímulo (modificación antecedente del Ed – Peso 1):</span>
+                                            <div class="barra-botones-ensayo">
+                                                <button type="button" class="btn-ensayo btn-ens-estimulo" data-codigo-ens="Ep" title="Acercar el estímulo correcto al evaluado (Peso 1)">Ep - Posición</button>
+                                                <button type="button" class="btn-ensayo btn-ens-estimulo" data-codigo-ens="Em" title="Mover o tocar levemente el estímulo correcto (Peso 1)">Em - Movimiento</button>
+                                                <button type="button" class="btn-ensayo btn-ens-estimulo" data-codigo-ens="Er" title="Resaltar color, tamaño o contraste del estímulo (Peso 1)">Er - Redundancia</button>
+                                            </div>
+                                        </div>
+
+                                        <div class="grupo-botones-ensayo">
+                                            <span class="etiqueta-grupo-ens">Ayudas de respuesta (ordenadas de menor a mayor intrusividad – Peso 1 a 6):</span>
+                                            <div class="barra-botones-ensayo">
+                                                <button type="button" class="btn-ensayo btn-ens-resp-baja" data-codigo-ens="At" title="Ayuda textual o visual escrita (Peso 1)">At - Textual (1)</button>
+                                                <button type="button" class="btn-ensayo btn-ens-resp-baja" data-codigo-ens="Ag" title="Ayuda gestual o señalamiento (Peso 2)">Ag - Gestual (2)</button>
+                                                <button type="button" class="btn-ensayo btn-ens-resp-media" data-codigo-ens="Ivp" title="Instigación verbal parcial o indirecta (Peso 3)">Ivp - Verbal parcial (3)</button>
+                                                <button type="button" class="btn-ensayo btn-ens-resp-media" data-codigo-ens="Mod" title="Modelado de la conducta esperada (Peso 3)">Mod - Modelado (3)</button>
+                                                <button type="button" class="btn-ensayo btn-ens-resp-media" data-codigo-ens="Ivt" title="Instigación verbal total o directa (Peso 4)">Ivt - Verbal total (4)</button>
+                                                <button type="button" class="btn-ensayo btn-ens-resp-alta" data-codigo-ens="Ifp" title="Instigación física parcial o sombreado (Peso 5)">Ifp - Física parcial (5)</button>
+                                                <button type="button" class="btn-ensayo btn-ens-resp-alta" data-codigo-ens="Ift" title="Instigación física total mano sobre mano (Peso 6)">Ift - Física total (6)</button>
+                                            </div>
+                                        </div>
+
+                                        <div class="acciones-inline" style="margin-bottom: 10px;">
+                                            <button type="button" id="btn-deshacer-ensayo" class="btn-secundario">Deshacer último</button>
+                                            <button type="button" id="btn-limpiar-ensayos" class="btn-peligro">Limpiar ensayos</button>
+                                        </div>
+
+                                        <div id="lista-ensayos-actuales" class="chips-ensayos"></div>
+                                        <div id="resumen-ensayos-vivo" class="resumen-ensayos-box"></div>
+                                        <div id="alerta-dependencia-ayudas" class="oculto"></div>
+                                    </div>
+
+                                    <!-- Modo B: Registro de parametros -->
+                                    <div id="bloque-seg-parametros" class="grid-form oculto">
+                                        <div class="campo">
+                                            <label for="seg-param-tipo">Parámetro evaluado</label>
+                                            <select id="seg-param-tipo">
+                                                <option value="Frecuencia (episodios)">Frecuencia (episodios)</option>
+                                                <option value="Duración (minutos)">Duración (minutos)</option>
+                                                <option value="Latencia (segundos)">Latencia (segundos)</option>
+                                                <option value="Intensidad / USAs (0 a 10)">Intensidad / USAs (0 a 10)</option>
+                                            </select>
+                                        </div>
+                                        <div class="campo">
+                                            <label for="seg-param-valor">Valor numérico registrado *</label>
+                                            <input type="number" id="seg-param-valor" step="0.1" min="0" placeholder="Ej. 4">
+                                        </div>
+                                    </div>
+
+                                    <div class="grid-form" style="margin-top: 10px;">
+                                        <div class="campo">
+                                            <label for="seg-disposicion">Disposición ante el trabajo</label>
+                                            <input type="text" id="seg-disposicion" placeholder="Ej. Colaborador, fatiga leve en últimos 10 min">
+                                        </div>
+                                        <div class="campo">
+                                            <label for="seg-incidentes">Incidentes o crisis (indicar si &lt;2 min o &gt;2 min)</label>
+                                            <input type="text" id="seg-incidentes" placeholder="Ej. Ninguno / 1 episodio de llanto de 90 s">
+                                        </div>
+                                        <div class="campo">
+                                            <label for="seg-acuerdos">Acuerdos para cuidadores / aula / tarea entre sesiones</label>
+                                            <input type="text" id="seg-acuerdos" placeholder="Ej. Reforzar uso de tarjeta de pausa en casa sin ayuda verbal">
+                                        </div>
+                                    </div>
+
+                                    <div id="alerta-form-seg" class="oculto"></div>
+                                    <button type="submit" class="btn-primario">Guardar registro de sesión</button>
+                                </form>
+                            </div>
+
+                            <div class="tarjeta">
+                                <h3>Gráfico de evolución conductual (SVG)</h3>
+                                <div id="contenedor-grafico-svg"></div>
+                            </div>
+
+                            <div class="tarjeta">
+                                <h3>Historial de sesiones registradas para este objetivo</h3>
+                                <div id="tabla-registros-seg"></div>
                             </div>
                         </div>
                     </div>

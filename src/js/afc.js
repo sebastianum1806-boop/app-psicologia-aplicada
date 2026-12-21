@@ -67,18 +67,48 @@ function renderizarChecklistFunciones() {
     }
 }
 
+const PREFIJO_STORAGE_AFC = "psico_app_afc_caso_v1_";
+
+function cargarAfcLocal(codigo) {
+    try {
+        const crudo = localStorage.getItem(`${PREFIJO_STORAGE_AFC}${codigo}`);
+        if (!crudo) return null;
+        const parsed = JSON.parse(crudo);
+        return Array.isArray(parsed) && parsed.length > 0 ? parsed : null;
+    } catch {
+        return null;
+    }
+}
+
+function guardarAfcLocal(codigoEspecifico = null) {
+    const codigo = codigoEspecifico || estadoAfc.casoActivo?.codigo;
+    if (!codigo) return;
+    const cadenas = estadoAfc.cadenasPorCaso.get(codigo) || [];
+    try {
+        localStorage.setItem(`${PREFIJO_STORAGE_AFC}${codigo}`, JSON.stringify(cadenas));
+    } catch (err) {
+        console.error("No se pudo guardar el AFC en localStorage:", err);
+    }
+}
+
 function obtenerCadenasCasoActual() {
     if (!estadoAfc.casoActivo) return [];
     const clave = estadoAfc.casoActivo.codigo;
     if (!estadoAfc.cadenasPorCaso.has(clave)) {
-        const cadenaInicial = {
-            id: `cad-${Date.now()}`,
-            nombre: "Cadena 1 - Secuencia principal",
-            contexto: "Contexto inicial del caso",
-            eslabones: []
-        };
-        estadoAfc.cadenasPorCaso.set(clave, [cadenaInicial]);
-        estadoAfc.cadenaActivaId = cadenaInicial.id;
+        const guardadas = cargarAfcLocal(clave);
+        if (guardadas) {
+            estadoAfc.cadenasPorCaso.set(clave, guardadas);
+            estadoAfc.cadenaActivaId = guardadas[0]?.id || null;
+        } else {
+            const cadenaInicial = {
+                id: `cad-${Date.now()}`,
+                nombre: "Cadena 1 - Secuencia principal",
+                contexto: "Contexto inicial del caso",
+                eslabones: []
+            };
+            estadoAfc.cadenasPorCaso.set(clave, [cadenaInicial]);
+            estadoAfc.cadenaActivaId = cadenaInicial.id;
+        }
     }
     const cadenas = estadoAfc.cadenasPorCaso.get(clave);
     if (!cadenas.some((c) => c.id === estadoAfc.cadenaActivaId)) {
@@ -430,6 +460,7 @@ function renderizarCadenaVisual() {
         btnBorrar.textContent = "Quitar";
         btnBorrar.addEventListener("click", () => {
             activa.eslabones.splice(indice, 1);
+            guardarAfcLocal();
             renderizarTodoAfc();
         });
         acciones.appendChild(btnBorrar);
@@ -718,6 +749,7 @@ export async function inicializarAfc({ irAInicio }) {
         estadoAfc.cadenaActivaId = nueva.id;
         inputNombre.value = "";
         inputContexto.value = "";
+        guardarAfcLocal();
         renderizarTodoAfc();
     });
 
@@ -733,6 +765,7 @@ export async function inicializarAfc({ irAInicio }) {
             cadenas.splice(indice, 1);
             estadoAfc.cadenaActivaId = cadenas[0].id;
         }
+        guardarAfcLocal();
         renderizarTodoAfc();
     });
 
@@ -829,6 +862,7 @@ export async function inicializarAfc({ irAInicio }) {
         limpiarResaltadoBorrador();
         alerta.className = "alerta alerta-exito";
         alerta.textContent = `Eslabón ${activa.eslabones.length} agregado a ${activa.nombre}.`;
+        guardarAfcLocal();
         renderizarTodoAfc();
     });
 
@@ -906,4 +940,40 @@ export function obtenerResumenFuncionesCasoActivo() {
         totalEslabones,
         funciones
     };
+}
+export function exportarDatosAfcCaso(codigoCaso) {
+    if (!codigoCaso) return [];
+    if (estadoAfc.cadenasPorCaso.has(codigoCaso)) {
+        return estadoAfc.cadenasPorCaso.get(codigoCaso);
+    }
+    return cargarAfcLocal(codigoCaso) || [];
+}
+
+export function importarDatosAfcCaso(codigoCaso, cadenasImportadas) {
+    if (!codigoCaso || !Array.isArray(cadenasImportadas)) return;
+    const listaValida =
+        cadenasImportadas.length > 0
+            ? cadenasImportadas
+            : [
+                  {
+                      id: `cad-${Date.now()}`,
+                      nombre: "Cadena 1 - Secuencia principal",
+                      contexto: "Contexto inicial del caso",
+                      eslabones: []
+                  }
+              ];
+    estadoAfc.cadenasPorCaso.set(codigoCaso, listaValida);
+    guardarAfcLocal(codigoCaso);
+
+    if (estadoAfc.casoActivo?.codigo === codigoCaso) {
+        estadoAfc.cadenaActivaId = listaValida[0]?.id || null;
+        renderizarTodoAfc();
+    }
+}
+
+export function limpiarCacheAfcMemoria() {
+    estadoAfc.cadenasPorCaso.clear();
+    estadoAfc.cadenaActivaId = null;
+    estadoAfc.elicitadoresBorrador = [];
+    renderizarElicitadoresBorrador();
 }

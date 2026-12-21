@@ -1,4 +1,12 @@
 import { obtenerResumenFuncionesCasoActivo } from "./afc.js";
+import {
+    exportarGuionSesionPdf,
+    exportarPlanIntervencionPdf,
+    exportarSeguimientoPdf,
+    generarSvgGraficoProgreso
+} from "./exportar_mod4_pdf.js";
+
+const PREFIJO_STORAGE = "psico_app_mod4_caso_v1_";
 
 const estadoMod4 = {
     catalogo: null,
@@ -6,8 +14,10 @@ const estadoMod4 = {
     casoActivo: null,
     subtabActiva: "objetivos",
     modoObjetivo: "aba_tea",
-    objetivosPorCaso: new Map(),
-    tecnicasSeleccionadasPorCaso: new Map()
+    expedientes: new Map(),
+    sesionActivaId: null,
+    objetivoSeguimientoId: null,
+    ensayosBorrador: []
 };
 
 const AREAS_OBJETIVO = {
@@ -62,11 +72,45 @@ const VERBOS_INOBSERVABLES = [
     "sentirse mejor"
 ];
 
+const CATALOGO_AYUDAS = {
+    "1": { etiqueta: "Independiente", categoria: "independiente", peso: 0, clase: "btn-ens-1" },
+    Ep: { etiqueta: "Estímulo: Posición", categoria: "estimulo", peso: 1, clase: "btn-ens-estimulo" },
+    Em: { etiqueta: "Estímulo: Movimiento", categoria: "estimulo", peso: 1, clase: "btn-ens-estimulo" },
+    Er: { etiqueta: "Estímulo: Redundancia", categoria: "estimulo", peso: 1, clase: "btn-ens-estimulo" },
+    At: { etiqueta: "Respuesta: Textual", categoria: "respuesta", peso: 1, clase: "btn-ens-resp-baja" },
+    Ag: { etiqueta: "Respuesta: Gestual", categoria: "respuesta", peso: 2, clase: "btn-ens-resp-baja" },
+    Ivp: { etiqueta: "Respuesta: Verbal parcial", categoria: "respuesta", peso: 3, clase: "btn-ens-resp-media" },
+    Mod: { etiqueta: "Respuesta: Modelado", categoria: "respuesta", peso: 3, clase: "btn-ens-resp-media" },
+    Ivt: { etiqueta: "Respuesta: Verbal total", categoria: "respuesta", peso: 4, clase: "btn-ens-resp-media" },
+    Ifp: { etiqueta: "Respuesta: Física parcial", categoria: "respuesta", peso: 5, clase: "btn-ens-resp-alta" },
+    Ift: { etiqueta: "Respuesta: Física total", categoria: "respuesta", peso: 6, clase: "btn-ens-resp-alta" },
+    // Compatibilidad retroactiva con sesiones previas guardadas en localStorage
+    Av: { etiqueta: "Ayuda visual (previa)", categoria: "estimulo", peso: 1, clase: "btn-ens-estimulo" },
+    Iv: { etiqueta: "Ayuda verbal (previa)", categoria: "respuesta", peso: 4, clase: "btn-ens-resp-media" },
+    If: { etiqueta: "Instigación física (previa)", categoria: "respuesta", peso: 6, clase: "btn-ens-resp-alta" },
+    X: { etiqueta: "Error", categoria: "error", peso: null, clase: "btn-ens-err" },
+    "0": { etiqueta: "No respuesta", categoria: "error", peso: null, clase: "btn-ens-err" }
+};
+
+function esCodigoAyuda(cod) {
+    const info = CATALOGO_AYUDAS[cod];
+    return Boolean(info && (info.categoria === "estimulo" || info.categoria === "respuesta"));
+}
+const ETIQUETAS_FASE = {
+    linea_base: "Línea base",
+    intervencion: "Intervención",
+    mantenimiento: "Mantenimiento / Generalización"
+};
+
 function normalizarTexto(texto) {
     return String(texto || "")
         .toLowerCase()
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "");
+}
+
+function fechaHoyIso() {
+    return new Date().toISOString().split("T")[0];
 }
 
 async function cargarJson(ruta) {
@@ -77,22 +121,149 @@ async function cargarJson(ruta) {
     return resp.json();
 }
 
-function obtenerObjetivosCasoActual() {
-    if (!estadoMod4.casoActivo) return [];
-    const codigo = estadoMod4.casoActivo.codigo;
-    if (!estadoMod4.objetivosPorCaso.has(codigo)) {
-        estadoMod4.objetivosPorCaso.set(codigo, []);
+function crearExpedienteVacio() {
+    return {
+        objetivos: [],
+        tecnicasSeleccionadas: new Set(),
+        sesiones: [],
+        registrosSeguimiento: []
+    };
+}
+
+function claveStorageCaso(codigo) {
+    return `${PREFIJO_STORAGE}${codigo}`;
+}
+
+function cargarExpedienteLocal(codigo) {
+    try {
+        const crudo = localStorage.getItem(claveStorageCaso(codigo));
+        if (!crudo) return crearExpedienteVacio();
+        const parsed = JSON.parse(crudo);
+        return {
+            objetivos: Array.isArray(parsed.objetivos) ? parsed.objetivos : [],
+            tecnicasSeleccionadas: new Set(Array.isArray(parsed.tecnicasSeleccionadas) ? parsed.tecnicasSeleccionadas : []),
+            sesiones: Array.isArray(parsed.sesiones) ? parsed.sesiones : [],
+            registrosSeguimiento: Array.isArray(parsed.registrosSeguimiento) ? parsed.registrosSeguimiento : []
+        };
+    } catch {
+        return crearExpedienteVacio();
     }
-    return estadoMod4.objetivosPorCaso.get(codigo);
+}
+
+function guardarExpedienteLocal() {
+    if (!estadoMod4.casoActivo) return;
+    const codigo = estadoMod4.casoActivo.codigo;
+    const exp = obtenerExpedienteActual();
+    const payload = {
+        version: "1.0.0",
+        codigoCaso: codigo,
+        actualizadoEn: new Date().toISOString(),
+        objetivos: exp.objetivos,
+        tecnicasSeleccionadas: Array.from(exp.tecnicasSeleccionadas),
+        sesiones: exp.sesiones,
+        registrosSeguimiento: exp.registrosSeguimiento
+    };
+    try {
+        localStorage.setItem(claveStorageCaso(codigo), JSON.stringify(payload));
+        const badge = document.getElementById("badge-autoguardado-mod4");
+        if (badge) {
+            const hora = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+            badge.textContent = `Guardado local (${hora})`;
+        }
+    } catch (err) {
+        console.error("No se pudo guardar en localStorage:", err);
+    }
+}
+
+function obtenerExpedienteActual() {
+    if (!estadoMod4.casoActivo) return crearExpedienteVacio();
+    const codigo = estadoMod4.casoActivo.codigo;
+    if (!estadoMod4.expedientes.has(codigo)) {
+        estadoMod4.expedientes.set(codigo, cargarExpedienteLocal(codigo));
+    }
+    return estadoMod4.expedientes.get(codigo);
+}
+
+function obtenerObjetivosCasoActual() {
+    return obtenerExpedienteActual().objetivos;
 }
 
 function obtenerSetTecnicasCasoActual() {
-    if (!estadoMod4.casoActivo) return new Set();
-    const codigo = estadoMod4.casoActivo.codigo;
-    if (!estadoMod4.tecnicasSeleccionadasPorCaso.has(codigo)) {
-        estadoMod4.tecnicasSeleccionadasPorCaso.set(codigo, new Set());
-    }
-    return estadoMod4.tecnicasSeleccionadasPorCaso.get(codigo);
+    return obtenerExpedienteActual().tecnicasSeleccionadas;
+}
+
+function obtenerSesionesCasoActual() {
+    return obtenerExpedienteActual().sesiones;
+}
+
+function obtenerRegistrosCasoActual() {
+    return obtenerExpedienteActual().registrosSeguimiento;
+}
+
+function obtenerTecnicasSeleccionadasObjetos() {
+    const setIds = obtenerSetTecnicasCasoActual();
+    return (estadoMod4.catalogo?.tecnicas || []).filter((t) => setIds.has(t.id));
+}
+
+function mostrarEstadoRespaldo(clase, mensaje) {
+    const box = document.getElementById("estado-respaldo-mod4");
+    if (!box) return;
+    box.className = `alerta ${clase}`;
+    box.textContent = mensaje;
+}
+
+function exportarRespaldoJson() {
+    if (!estadoMod4.casoActivo) return;
+    const exp = obtenerExpedienteActual();
+    const payload = {
+        version: "1.0.0",
+        modulo: "modulo_4_intervencion_seguimiento",
+        codigoCaso: estadoMod4.casoActivo.codigo,
+        fechaExportacion: new Date().toISOString(),
+        objetivos: exp.objetivos,
+        tecnicasSeleccionadas: Array.from(exp.tecnicasSeleccionadas),
+        sesiones: exp.sesiones,
+        registrosSeguimiento: exp.registrosSeguimiento
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `Respaldo_Mod4_${estadoMod4.casoActivo.codigo}_${fechaHoyIso()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    mostrarEstadoRespaldo("alerta-exito", `Respaldo local descargado para el caso ${estadoMod4.casoActivo.codigo}.`);
+}
+
+function importarRespaldoJson(archivo) {
+    if (!archivo || !estadoMod4.casoActivo) return;
+    const lector = new FileReader();
+    lector.onload = () => {
+        try {
+            const datos = JSON.parse(String(lector.result || "{}"));
+            if (!Array.isArray(datos.objetivos) && !Array.isArray(datos.sesiones)) {
+                throw new Error("El archivo no contiene listas válidas de objetivos o sesiones.");
+            }
+            const nuevoExp = {
+                objetivos: Array.isArray(datos.objetivos) ? datos.objetivos : [],
+                tecnicasSeleccionadas: new Set(Array.isArray(datos.tecnicasSeleccionadas) ? datos.tecnicasSeleccionadas : []),
+                sesiones: Array.isArray(datos.sesiones) ? datos.sesiones : [],
+                registrosSeguimiento: Array.isArray(datos.registrosSeguimiento) ? datos.registrosSeguimiento : []
+            };
+            estadoMod4.expedientes.set(estadoMod4.casoActivo.codigo, nuevoExp);
+            estadoMod4.sesionActivaId = nuevoExp.sesiones[0]?.id || null;
+            estadoMod4.objetivoSeguimientoId = nuevoExp.objetivos[0]?.id || null;
+            guardarExpedienteLocal();
+            renderizarTodoModulo4();
+            mostrarEstadoRespaldo(
+                "alerta-exito",
+                `Respaldo cargado: ${nuevoExp.objetivos.length} objetivo(s), ${nuevoExp.sesiones.length} sesión(es) y ${nuevoExp.registrosSeguimiento.length} registro(s) de seguimiento.`
+            );
+        } catch (err) {
+            mostrarEstadoRespaldo("alerta-error", `Error al importar respaldo JSON: ${err.message}`);
+        }
+    };
+    lector.readAsText(archivo);
 }
 
 function cambiarSubtabMod4(subtab) {
@@ -103,7 +274,13 @@ function cambiarSubtabMod4(subtab) {
     document.querySelectorAll(".subvista-mod4").forEach((sec) => {
         sec.classList.toggle("oculto", sec.id !== `subvista-mod4-${subtab}`);
     });
+    if (subtab === "sesiones") renderizarSubvistaSesiones();
+    if (subtab === "seguimiento") renderizarSubvistaSeguimiento();
 }
+
+// =========================================================================
+// SUBVISTA 1: OBJETIVOS OPERACIONALES
+// =========================================================================
 
 function actualizarModoObjetivo(nuevoModo) {
     estadoMod4.modoObjetivo = nuevoModo;
@@ -140,10 +317,7 @@ function actualizarModoObjetivo(nuevoModo) {
 
 function detectarVerbosAmbiguos(textoConducta) {
     const limpio = normalizarTexto(textoConducta);
-    return VERBOS_INOBSERVABLES.filter((verbo) => {
-        const regex = new RegExp(`\\b${verbo}\\b`, "i");
-        return regex.test(limpio);
-    });
+    return VERBOS_INOBSERVABLES.filter((verbo) => new RegExp(`\\b${verbo}\\b`, "i").test(limpio));
 }
 
 function ensamblarFraseObjetivo({ sujeto, conducta, condiciones, criterio }) {
@@ -155,12 +329,7 @@ function ensamblarFraseObjetivo({ sujeto, conducta, condiciones, criterio }) {
     if (!s && !b && !c && !k) {
         return "Completa los cuatro componentes obligatorios para previsualizar el objetivo operacional en una sola frase.";
     }
-
-    const partes = [];
-    if (s) partes.push(s);
-    if (b) partes.push(b);
-    if (c) partes.push(c);
-    const cuerpo = partes.join(" ");
+    const cuerpo = [s, b, c].filter(Boolean).join(" ");
     return k ? `${cuerpo}, ${k}.` : `${cuerpo}.`;
 }
 
@@ -180,7 +349,7 @@ function actualizarPreviewObjetivo() {
         const ambiguos = detectarVerbosAmbiguos(conducta);
         if (ambiguos.length > 0) {
             alertaVerbo.className = "alerta alerta-etica";
-            alertaVerbo.textContent = `Alerta de operacionalizacion: se detectaron terminos poco observables (${ambiguos.join(", ")}). Conviene reemplazarlos por una accion medible (p. ej., senalar, entregar tarjeta, ejecutar respiracion pausada, verbalizar).`;
+            alertaVerbo.textContent = `Alerta de operacionalizacion: se detectaron terminos poco observables (${ambiguos.join(", ")}). Reemplazalos por una accion medible (p. ej., senalar, entregar tarjeta, ejecutar respiracion pausada, verbalizar).`;
         } else {
             alertaVerbo.className = "oculto";
             alertaVerbo.textContent = "";
@@ -218,13 +387,11 @@ function renderizarListaObjetivos() {
     if (lista.length === 0) {
         const p = document.createElement("p");
         p.className = "texto-suave";
-        p.textContent =
-            "Aun no hay objetivos registrados para este caso. Formula arriba tu primer objetivo general y especifico.";
+        p.textContent = "Aun no hay objetivos registrados para este caso. Formula arriba tu primer objetivo general y especifico.";
         contenedor.appendChild(p);
         return;
     }
 
-    // Agrupar por objetivo general
     const grupos = new Map();
     lista.forEach((obj, idx) => {
         const clave = obj.objetivoGeneral || "Objetivos especificos sin objetivo general asignado";
@@ -268,7 +435,7 @@ function renderizarListaObjetivos() {
             bArea.textContent = item.area;
 
             const bEstado = document.createElement("span");
-            bEstado.className = "badge badge-pendiente";
+            bEstado.className = `estado-pill-ui estado-ui-${item.estado}`;
             bEstado.textContent = `Estado: ${item.estado}`;
 
             badges.append(bModo, bArea, bEstado);
@@ -295,7 +462,8 @@ function renderizarListaObjetivos() {
             btnEliminar.textContent = "Eliminar";
             btnEliminar.addEventListener("click", () => {
                 lista.splice(item.indiceGlobal, 1);
-                renderizarListaObjetivos();
+                guardarExpedienteLocal();
+                renderizarTodoModulo4();
             });
 
             top.append(badges, btnEliminar);
@@ -304,19 +472,29 @@ function renderizarListaObjetivos() {
             frase.className = "frase-objetivo-final";
             frase.textContent = `- ${item.fraseCompleta}`;
 
+            const metaUmbral = document.createElement("p");
+            metaUmbral.className = "texto-suave";
+            metaUmbral.style.marginBottom = "6px";
+            metaUmbral.textContent = `Criterio automático de seguimiento: ${formatearCriterioObjetivo(item)}.`;
+
             const justif = document.createElement("p");
             justif.className = "justificacion-clinica";
             justif.style.marginBottom = "0";
-            justif.innerHTML = "<strong>Justificacion clinica y conductual:</strong> ";
-            justif.append(document.createTextNode(item.justificacion));
+            const strongJust = document.createElement("strong");
+            strongJust.textContent = "Justificacion clinica y conductual: ";
+            justif.append(strongJust, document.createTextNode(item.justificacion));
 
-            card.append(top, frase, justif);
+            card.append(top, frase, metaUmbral, justif);
             bloque.appendChild(card);
         }
 
         contenedor.appendChild(bloque);
     }
 }
+
+// =========================================================================
+// SUBVISTA 2: RECOMENDADOR DE TECNICAS MULTI-ENFOQUE
+// =========================================================================
 
 function renderizarFiltrosTecnicas() {
     const contEnfoques = document.getElementById("filtro-tec-enfoques");
@@ -414,7 +592,7 @@ function construirAlertasClinicasPorFuncion(funcionesMarcadas) {
     }
     if (set.size > 1) {
         alertas.push(
-            `Perfil multifuncional activo (${set.size} funciones): se muestran las tecnicas ordenadas por mayor cobertura funcional; combina estrategias diferenciadas para cada funcion.`
+            `Perfil multifuncional activo (${set.size} funciones): tecnicas ordenadas por mayor cobertura funcional; combina estrategias diferenciadas para cada funcion.`
         );
     }
     return alertas;
@@ -423,8 +601,7 @@ function construirAlertasClinicasPorFuncion(funcionesMarcadas) {
 function actualizarContadorSeleccionadas() {
     const el = document.getElementById("contador-tec-seleccionadas");
     if (!el) return;
-    const cantidad = obtenerSetTecnicasCasoActual().size;
-    el.textContent = `${cantidad} tecnica(s) seleccionada(s) para plan de sesion`;
+    el.textContent = `${obtenerSetTecnicasCasoActual().size} tecnica(s) seleccionada(s) para plan de sesion`;
 }
 
 function renderizarTecnicasFiltradas() {
@@ -441,24 +618,25 @@ function renderizarTecnicasFiltradas() {
     const proposito = document.getElementById("filtro-tec-proposito")?.value || "todos";
     const termino = normalizarTexto(document.getElementById("filtro-tec-busqueda")?.value.trim());
 
-    if (boxAlertas) {
-        const alertas = construirAlertasClinicasPorFuncion(funcionesMarcadas);
-        if (alertas.length > 0) {
-            boxAlertas.className = "alerta alerta-etica";
-            boxAlertas.textContent = alertas.join(" | ");
-        } else {
-            boxAlertas.className = "oculto";
-            boxAlertas.textContent = "";
-        }
-    }
-
+    const contraindicadasGlobales = [];
     const resultados = [];
+
     for (const tec of estadoMod4.catalogo.tecnicas || []) {
+        const contraindicacionesActivas = funcionesMarcadas.filter((f) =>
+            (tec.funciones_contraindicadas || []).includes(f)
+        );
+
+        if (contraindicacionesActivas.length > 0 && enfoquesMarcados.has(tec.enfoque)) {
+            contraindicadasGlobales.push(tec.nombre);
+        }
+
         if (!enfoquesMarcados.has(tec.enfoque)) continue;
         if (proposito !== "todos" && tec.proposito !== proposito) continue;
 
         if (termino) {
-            const buscable = normalizarTexto(`${tec.nombre} ${tec.descripcion} ${tec.aplicacion_clave}`);
+            const buscable = normalizarTexto(
+                `${tec.nombre} ${tec.descripcion} ${tec.aplicacion_clave} ${tec.motivo_contraindicacion || ""}`
+            );
             if (!buscable.includes(termino)) continue;
         }
 
@@ -469,11 +647,34 @@ function renderizarTecnicasFiltradas() {
 
         resultados.push({
             ...tec,
-            coincidenciasFunc
+            coincidenciasFunc,
+            contraindicacionesActivas
         });
     }
 
-    resultados.sort((a, b) => b.coincidenciasFunc.length - a.coincidenciasFunc.length);
+    if (boxAlertas) {
+        const alertas = construirAlertasClinicasPorFuncion(funcionesMarcadas);
+        if (contraindicadasGlobales.length > 0) {
+            alertas.push(
+                `Contraindicaciones funcionales detectadas para el perfil activo (evitar o revisar con extrema cautela): ${contraindicadasGlobales.join("; ")}.`
+            );
+        }
+        if (alertas.length > 0) {
+            boxAlertas.className = contraindicadasGlobales.length > 0 ? "alerta alerta-error" : "alerta alerta-etica";
+            boxAlertas.textContent = alertas.join(" | ");
+        } else {
+            boxAlertas.className = "oculto";
+            boxAlertas.textContent = "";
+        }
+    }
+
+    // Ordenar: primero las tecnicas sin contraindicacion activa y con mayor cobertura funcional
+    resultados.sort((a, b) => {
+        const aContra = a.contraindicacionesActivas.length > 0 ? 1 : 0;
+        const bContra = b.contraindicacionesActivas.length > 0 ? 1 : 0;
+        if (aContra !== bContra) return aContra - bContra;
+        return b.coincidenciasFunc.length - a.coincidenciasFunc.length;
+    });
 
     contenedor.textContent = "";
     actualizarContadorSeleccionadas();
@@ -481,8 +682,7 @@ function renderizarTecnicasFiltradas() {
     if (resultados.length === 0) {
         const vacio = document.createElement("p");
         vacio.className = "texto-suave";
-        vacio.textContent =
-            "Ninguna tecnica coincide con la combinacion actual de enfoques, funciones y busqueda. Activa mas enfoques o limpia algun filtro.";
+        vacio.textContent = "Ninguna tecnica coincide con la combinacion actual de enfoques, funciones y busqueda.";
         contenedor.appendChild(vacio);
         return;
     }
@@ -492,14 +692,12 @@ function renderizarTecnicasFiltradas() {
     const dicPropositos = estadoMod4.catalogo.propositos || {};
 
     for (const tec of resultados) {
-        const infoEnfoque = dicEnfoques[tec.enfoque] || {
-            etiqueta: tec.enfoque,
-            clase_badge: "badge-nivel"
-        };
+        const infoEnfoque = dicEnfoques[tec.enfoque] || { etiqueta: tec.enfoque, clase_badge: "badge-nivel" };
         const estaSeleccionada = setSeleccionadas.has(tec.id);
+        const tieneConflictoActivo = tec.contraindicacionesActivas.length > 0;
 
         const card = document.createElement("article");
-        card.className = `tecnica-card ${estaSeleccionada ? "tecnica-seleccionada" : ""}`.trim();
+        card.className = `tecnica-card ${estaSeleccionada ? "tecnica-seleccionada" : ""} ${tieneConflictoActivo ? "tecnica-contraindicada" : ""}`.trim();
 
         const cab = document.createElement("div");
         cab.className = "instrumento-cabecera";
@@ -527,6 +725,13 @@ function renderizarTecnicasFiltradas() {
             badges.appendChild(bMatch);
         }
 
+        if (tieneConflictoActivo) {
+            const bContra = document.createElement("span");
+            bContra.className = "badge badge-contraindicada";
+            bContra.textContent = `Contraindicada para ${tec.contraindicacionesActivas.length} funcion(es) activa(s)`;
+            badges.appendChild(bContra);
+        }
+
         cab.append(titulo, badges);
 
         const desc = document.createElement("p");
@@ -536,24 +741,39 @@ function renderizarTecnicasFiltradas() {
         const aplic = document.createElement("p");
         aplic.className = "texto-suave";
         aplic.style.marginBottom = "8px";
-        aplic.innerHTML = "<strong>Aplicacion clinica clave:</strong> ";
-        aplic.append(document.createTextNode(tec.aplicacion_clave));
+        const strongAp = document.createElement("strong");
+        strongAp.textContent = "Aplicacion clinica clave: ";
+        aplic.append(strongAp, document.createTextNode(tec.aplicacion_clave));
 
         const funcsBox = document.createElement("div");
         funcsBox.className = "badges-grupo";
         funcsBox.style.marginBottom = "8px";
         for (const idF of tec.funciones_indicadas || []) {
             const chip = document.createElement("span");
-            const coincide = tec.coincidenciasFunc.includes(idF);
-            chip.className = `badge ${coincide ? "badge-func-pos" : "badge-nivel"}`;
+            chip.className = `badge ${tec.coincidenciasFunc.includes(idF) ? "badge-func-pos" : "badge-nivel"}`;
             chip.textContent = obtenerEtiquetaFuncion(idF);
             funcsBox.appendChild(chip);
         }
 
+        card.append(cab, desc, aplic, funcsBox);
+
+        if ((tec.funciones_contraindicadas || []).length > 0 && tec.motivo_contraindicacion) {
+            const boxContra = document.createElement("div");
+            boxContra.className = "alerta-contraindicacion";
+            const etiquetasContra = tec.funciones_contraindicadas.map((idF) => obtenerEtiquetaFuncion(idF)).join("; ");
+            const strongC = document.createElement("strong");
+            strongC.textContent = tieneConflictoActivo
+                ? "CONTRAINDICACION ACTIVA PARA ESTE CASO: "
+                : `Contraindicada en (${etiquetasContra}): `;
+            boxContra.append(strongC, document.createTextNode(tec.motivo_contraindicacion));
+            card.appendChild(boxContra);
+        }
+
         const alerta = document.createElement("div");
         alerta.className = "alerta-tecnica-etica";
-        alerta.innerHTML = "<strong>Consideracion etica / clinica:</strong> ";
-        alerta.append(document.createTextNode(tec.alerta_etica));
+        const strongEt = document.createElement("strong");
+        strongEt.textContent = "Consideracion etica / clinica: ";
+        alerta.append(strongEt, document.createTextNode(tec.alerta_etica));
 
         const pie = document.createElement("div");
         pie.className = "cabecera-seccion";
@@ -579,11 +799,12 @@ function renderizarTecnicasFiltradas() {
             } else {
                 setSeleccionadas.add(tec.id);
             }
+            guardarExpedienteLocal();
             renderizarTecnicasFiltradas();
         });
 
         pie.append(ref, btnSel);
-        card.append(cab, desc, aplic, funcsBox, alerta, pie);
+        card.append(alerta, pie);
         contenedor.appendChild(card);
     }
 }
@@ -596,7 +817,7 @@ function importarFuncionesDesdeAfc() {
         if (estadoImp) {
             estadoImp.className = "alerta alerta-etica";
             estadoImp.textContent =
-                "No se encontraron funciones registradas en el Modulo 3 (AFC) para este caso. Puedes marcarlas manualmente abajo o registrar primero un eslabon en el AFC.";
+                "No se encontraron funciones registradas en el Modulo 3 (AFC) para este caso. Puedes marcarlas manualmente o registrar un eslabon en el AFC.";
         }
         return;
     }
@@ -612,12 +833,630 @@ function importarFuncionesDesdeAfc() {
             `Funciones importadas desde el AFC del caso ${resumen.codigoCaso} (${resumen.totalEslabones} eslabon/es): ` +
             resumen.funciones.map((f) => `${f.etiqueta} (${f.cantidad})`).join("; ");
     }
-
     renderizarTecnicasFiltradas();
+}
+
+// =========================================================================
+// SUBVISTA 3: PLANIFICADOR DE SESIONES
+// =========================================================================
+
+function obtenerSesionActiva() {
+    const sesiones = obtenerSesionesCasoActual();
+    if (sesiones.length === 0) {
+        estadoMod4.sesionActivaId = null;
+        return null;
+    }
+    if (!sesiones.some((s) => s.id === estadoMod4.sesionActivaId)) {
+        estadoMod4.sesionActivaId = sesiones[0].id;
+    }
+    return sesiones.find((s) => s.id === estadoMod4.sesionActivaId) || null;
+}
+
+function renderizarChecksObjetivosParaSesion() {
+    const cont = document.getElementById("ses-objetivos-checks");
+    if (!cont) return;
+    cont.textContent = "";
+
+    const objetivos = obtenerObjetivosCasoActual();
+    if (objetivos.length === 0) {
+        const p = document.createElement("p");
+        p.className = "texto-suave";
+        p.textContent = "Aún no creas objetivos en la pestaña 1 (puedes crear sesiones igual y vincularlos luego).";
+        cont.appendChild(p);
+        return;
+    }
+
+    for (const obj of objetivos) {
+        const label = document.createElement("label");
+        label.className = "check-item chip-filtro";
+
+        const chk = document.createElement("input");
+        chk.type = "checkbox";
+        chk.name = "ses_obj";
+        chk.value = obj.id;
+
+        const span = document.createElement("span");
+        span.textContent = `${obj.area}: ${obj.conducta}`;
+
+        label.append(chk, span);
+        cont.appendChild(label);
+    }
+}
+
+function renderizarChecksTecnicasParaBloque() {
+    const cont = document.getElementById("blq-tecnicas-checks");
+    if (!cont) return;
+    cont.textContent = "";
+
+    const tecs = obtenerTecnicasSeleccionadasObjetos();
+    if (tecs.length === 0) {
+        const p = document.createElement("p");
+        p.className = "texto-suave";
+        p.textContent = "No has marcado técnicas en el Recomendador (pestaña 2); puedes escribirlas abajo en el campo complementario.";
+        cont.appendChild(p);
+        return;
+    }
+
+    for (const tec of tecs) {
+        const label = document.createElement("label");
+        label.className = "check-item chip-filtro";
+
+        const chk = document.createElement("input");
+        chk.type = "checkbox";
+        chk.name = "blq_tec";
+        chk.value = tec.nombre;
+
+        const span = document.createElement("span");
+        span.textContent = tec.nombre;
+
+        label.append(chk, span);
+        cont.appendChild(label);
+    }
+}
+
+function crearCajaMiniAbc(titulo, texto) {
+    const div = document.createElement("div");
+    div.className = "termino-box";
+    const strong = document.createElement("strong");
+    strong.textContent = titulo;
+    const p = document.createElement("p");
+    p.textContent = texto || "No especificado";
+    div.append(strong, p);
+    return div;
+}
+
+function renderizarSubvistaSesiones() {
+    renderizarChecksObjetivosParaSesion();
+    renderizarChecksTecnicasParaBloque();
+
+    const contTabs = document.getElementById("lista-tabs-sesiones");
+    const panelActiva = document.getElementById("panel-sesion-activa");
+    if (!contTabs || !panelActiva) return;
+
+    const sesiones = obtenerSesionesCasoActual();
+    const activa = obtenerSesionActiva();
+    contTabs.textContent = "";
+
+    for (const ses of sesiones) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `tab-cadena ${ses.id === estadoMod4.sesionActivaId ? "activa" : ""}`;
+        btn.textContent = `${ses.titulo} (${ses.bloques.length} blq.)`;
+        btn.addEventListener("click", () => {
+            estadoMod4.sesionActivaId = ses.id;
+            renderizarSubvistaSesiones();
+        });
+        contTabs.appendChild(btn);
+    }
+
+    if (!activa) {
+        panelActiva.classList.add("oculto");
+        return;
+    }
+
+    panelActiva.classList.remove("oculto");
+    const totalMin = activa.bloques.reduce((acc, b) => acc + (Number(b.duracion) || 0), 0);
+    const metaMin = Number(activa.duracionMeta) || 45;
+
+    document.getElementById("titulo-sesion-activa").textContent = activa.titulo;
+    document.getElementById("meta-sesion-activa").textContent =
+        `Fecha: ${activa.fecha || "Sin fecha"} | Enfoque: ${activa.enfoque} | Objetivos vinculados: ${(activa.objetivosIds || []).length}`;
+
+    const badgeTiempo = document.getElementById("resumen-tiempo-sesion");
+    badgeTiempo.textContent = `Tiempo: ${totalMin} / ${metaMin} min`;
+    badgeTiempo.className = totalMin > metaMin ? "badge badge-pendiente" : "badge badge-activo";
+
+    const contBloques = document.getElementById("lista-bloques-sesion");
+    contBloques.textContent = "";
+
+    if (activa.bloques.length === 0) {
+        const p = document.createElement("p");
+        p.className = "texto-suave";
+        p.textContent = "Aún no hay bloques de actividad en esta sesión. Agrega el primer bloque en el formulario superior.";
+        contBloques.appendChild(p);
+        return;
+    }
+
+    activa.bloques.forEach((blq, idx) => {
+        const card = document.createElement("article");
+        card.className = "bloque-sesion-card";
+
+        const cab = document.createElement("div");
+        cab.className = "instrumento-cabecera";
+
+        const tit = document.createElement("h4");
+        tit.textContent = `Bloque ${idx + 1}: ${blq.actividad} (${blq.duracion} min)`;
+
+        const btnQuitar = document.createElement("button");
+        btnQuitar.type = "button";
+        btnQuitar.className = "btn-peligro";
+        btnQuitar.style.padding = "4px 10px";
+        btnQuitar.style.fontSize = "0.8rem";
+        btnQuitar.textContent = "Quitar";
+        btnQuitar.addEventListener("click", () => {
+            activa.bloques.splice(idx, 1);
+            guardarExpedienteLocal();
+            renderizarSubvistaSesiones();
+        });
+
+        cab.append(tit, btnQuitar);
+
+        const meta = document.createElement("p");
+        meta.className = "texto-suave";
+        meta.style.marginTop = "4px";
+        const textoDesv =
+            blq.estrategiaAyuda && !blq.estrategiaAyuda.startsWith("No aplica")
+                ? ` | Desvanecimiento: ${blq.estrategiaAyuda}`
+                : "";
+        meta.textContent = `Materiales: ${blq.materiales || "-"} | Técnicas: ${(blq.tecnicas || []).join("; ") || "-"}${textoDesv}`;
+
+        const gridAbc = document.createElement("div");
+        gridAbc.className = "grid-abc-sesion";
+        gridAbc.append(
+            crearCajaMiniAbc("Antecedente / Ed", blq.ed),
+            crearCajaMiniAbc("Conducta Esperada (CE)", blq.ce),
+            crearCajaMiniAbc("Consecuencia ante CE", blq.consCe),
+            crearCajaMiniAbc("Actuación ante CNE", blq.cne)
+        );
+
+        card.append(cab, meta, gridAbc);
+        contBloques.appendChild(card);
+    });
+}
+
+// =========================================================================
+// SUBVISTA 4: SEGUIMIENTO, ENSAYOS, SEMAFORO Y GRAFICO SVG
+// =========================================================================
+
+function calcularResumenEnsayos(listaEnsayos, registrosPreviosObjetivo = []) {
+    const total = listaEnsayos.length;
+    if (total === 0) {
+        return {
+            total: 0,
+            independientes: 0,
+            conAyuda: 0,
+            conAyudaEstimulo: 0,
+            conAyudaRespuesta: 0,
+            incorrectos: 0,
+            pctIndependiente: 0,
+            pctConAyuda: 0,
+            pctExitoTotal: 0,
+            indiceIntrusividad: null,
+            desgloseTexto: "",
+            estadoDependencia: "normal",
+            mensajeDependencia: ""
+        };
+    }
+
+    let independientes = 0;
+    let conAyuda = 0;
+    let conAyudaEstimulo = 0;
+    let conAyudaRespuesta = 0;
+    let incorrectos = 0;
+    let sumaPesos = 0;
+    const conteo = new Map();
+
+    for (const cod of listaEnsayos) {
+        conteo.set(cod, (conteo.get(cod) || 0) + 1);
+        const info = CATALOGO_AYUDAS[cod];
+
+        if (cod === "1") {
+            independientes += 1;
+        } else if (info && (info.categoria === "estimulo" || info.categoria === "respuesta")) {
+            conAyuda += 1;
+            if (info.categoria === "estimulo") conAyudaEstimulo += 1;
+            else conAyudaRespuesta += 1;
+            sumaPesos += info.peso;
+        } else {
+            incorrectos += 1;
+        }
+    }
+
+    const exitosos = independientes + conAyuda;
+    const pctIndependiente = Math.round((independientes / total) * 100);
+    const pctConAyuda = Math.round((conAyuda / total) * 100);
+    const pctExitoTotal = Math.round((exitosos / total) * 100);
+    const indiceIntrusividad = exitosos > 0 ? Number((sumaPesos / exitosos).toFixed(2)) : null;
+
+    const desgloseTexto = Array.from(conteo.entries())
+        .map(([cod, cant]) => `${Math.round((cant / total) * 100)}% ${cod}`)
+        .join(" | ");
+
+    // Evaluar tendencia de intrusividad frente a la sesion previa de ensayos del mismo objetivo
+    let estadoDependencia = "normal";
+    let mensajeDependencia = "";
+
+    if (total >= 3 && pctExitoTotal >= 75 && pctConAyuda >= 40 && indiceIntrusividad !== null) {
+        const previosEnsayos = registrosPreviosObjetivo.filter((r) => r.modoRegistro === "ensayos");
+        const ultimoPrevio = previosEnsayos[previosEnsayos.length - 1];
+
+        if (ultimoPrevio) {
+            const indicePrevio =
+                ultimoPrevio.indiceIntrusividad !== undefined && ultimoPrevio.indiceIntrusividad !== null
+                    ? Number(ultimoPrevio.indiceIntrusividad)
+                    : calcularResumenEnsayos(ultimoPrevio.ensayos || [], []).indiceIntrusividad;
+
+            if (indicePrevio !== null && indiceIntrusividad < indicePrevio - 0.25) {
+                estadoDependencia = "desvanecimiento_positivo";
+                mensajeDependencia =
+                    `Avance real en desvanecimiento: aunque ${pctConAyuda}% aún requiere apoyo, el índice de intrusividad bajó de ${indicePrevio}/6 a ${indiceIntrusividad}/6 respecto a la sesión previa (${ultimoPrevio.etiquetaSesion}). Continúa transfiriendo el control al Ed.`;
+            } else if (indicePrevio !== null) {
+                estadoDependencia = "dependencia";
+                mensajeDependencia =
+                    `Alerta de dependencia de ayudas (prompt dependency): el éxito total es ${pctExitoTotal}% con ${pctConAyuda}% asistido y la intrusividad no disminuyó frente a ${ultimoPrevio.etiquetaSesion} (${indicePrevio}/6 -> ${indiceIntrusividad}/6). Ajusta el programa de desvanecimiento o introduce demora temporal.`;
+            }
+        } else {
+            estadoDependencia = "primera_medicion";
+            mensajeDependencia =
+                `Referencia inicial de ayudas: ${pctConAyuda}% de ensayos asistidos con intrusividad promedio de ${indiceIntrusividad}/6 (${desgloseTexto}). En la siguiente sesión se evaluará si la intrusividad desciende efectivamente.`;
+        }
+    }
+
+    return {
+        total,
+        independientes,
+        conAyuda,
+        conAyudaEstimulo,
+        conAyudaRespuesta,
+        incorrectos,
+        pctIndependiente,
+        pctConAyuda,
+        pctExitoTotal,
+        indiceIntrusividad,
+        desgloseTexto,
+        estadoDependencia,
+        mensajeDependencia
+    };
+}
+
+function renderizarEnsayosBorrador() {
+    const contChips = document.getElementById("lista-ensayos-actuales");
+    const boxResumen = document.getElementById("resumen-ensayos-vivo");
+    const boxDep = document.getElementById("alerta-dependencia-ayudas");
+    if (!contChips || !boxResumen) return;
+
+    contChips.textContent = "";
+    estadoMod4.ensayosBorrador.forEach((cod, idx) => {
+        const info = CATALOGO_AYUDAS[cod] || { clase: "btn-ens-err", etiqueta: cod };
+        const span = document.createElement("span");
+        span.className = `chip-ensayo ${info.clase}`;
+        span.title = info.etiqueta;
+        span.textContent = `#${idx + 1}: ${cod}`;
+        contChips.appendChild(span);
+    });
+
+    const previosObj = estadoMod4.objetivoSeguimientoId
+        ? obtenerRegistrosCasoActual().filter((r) => r.objetivoId === estadoMod4.objetivoSeguimientoId)
+        : [];
+    const stats = calcularResumenEnsayos(estadoMod4.ensayosBorrador, previosObj);
+
+    if (stats.total === 0) {
+        boxResumen.textContent = "Ensayos registrados: 0 (pulsa los botones superiores por categoría para registrar cada ensayo).";
+        if (boxDep) boxDep.className = "oculto";
+        return;
+    }
+
+    const txtIntrus = stats.indiceIntrusividad !== null ? `${stats.indiceIntrusividad} / 6.0` : "N/A";
+    boxResumen.textContent = "";
+
+    const lineaPrincipal = document.createElement("span");
+    lineaPrincipal.textContent =
+        `Total: ${stats.total} | Indep. (1): ${stats.independientes} (${stats.pctIndependiente}%) | ` +
+        `Con ayuda: ${stats.conAyuda} (${stats.pctConAyuda}% – Estímulo: ${stats.conAyudaEstimulo}, Respuesta: ${stats.conAyudaRespuesta}) | ` +
+        `Error/0: ${stats.incorrectos} | Índice de intrusividad: ${txtIntrus}`;
+
+    const lineaDesglose = document.createElement("span");
+    lineaDesglose.className = "desglose-ayudas-linea";
+    lineaDesglose.textContent = `Desglose exacto: ${stats.desgloseTexto}`;
+
+    boxResumen.append(lineaPrincipal, lineaDesglose);
+
+    if (boxDep) {
+        if (stats.estadoDependencia === "dependencia") {
+            boxDep.className = "alerta alerta-error";
+            boxDep.textContent = stats.mensajeDependencia;
+        } else if (stats.estadoDependencia === "desvanecimiento_positivo") {
+            boxDep.className = "alerta alerta-exito";
+            boxDep.textContent = stats.mensajeDependencia;
+        } else if (stats.estadoDependencia === "primera_medicion") {
+            boxDep.className = "alerta alerta-etica";
+            boxDep.textContent = stats.mensajeDependencia;
+        } else {
+            boxDep.className = "oculto";
+            boxDep.textContent = "";
+        }
+    }
+}
+
+function formatearCriterioObjetivo(obj) {
+    const ses = Number(obj.metaSesiones) || 3;
+    if (obj.tipoCriterio === "param_disminuir") {
+        return `Parámetro (${obj.metaParamUnidad || "valor"}): ≤ ${obj.metaParamUmbral ?? 0} durante ${ses} sesión(es) consecutivas`;
+    }
+    if (obj.tipoCriterio === "param_aumentar") {
+        return `Parámetro (${obj.metaParamUnidad || "valor"}): ≥ ${obj.metaParamUmbral ?? 0} durante ${ses} sesión(es) consecutivas`;
+    }
+    return `Ensayos: ≥ ${obj.metaPct || 80}% de independencia durante ${ses} sesión(es) consecutivas`;
+}
+
+function evaluarGeneralizacionObjetivo(regsObj) {
+    const regsActivos = regsObj.filter(
+        (r) => r.fase === "intervencion" || r.fase === "mantenimiento"
+    );
+    const contextos = [...new Set(regsActivos.map((r) => r.contexto).filter(Boolean))];
+    const interlocutores = [...new Set(regsActivos.map((r) => r.interlocutor).filter(Boolean))];
+    return {
+        contextos,
+        interlocutores,
+        generalizado: contextos.length >= 2 && interlocutores.length >= 2
+    };
+}
+
+function evaluarEstadoAutomaticoObjetivo(objetivo) {
+    const regs = obtenerRegistrosCasoActual().filter((r) => r.objetivoId === objetivo.id);
+    if (regs.length === 0) {
+        objetivo.estado = "Inicio";
+        return;
+    }
+
+    const metaSes = Number(objetivo.metaSesiones) || 3;
+    const tipo = objetivo.tipoCriterio || "ensayos";
+
+    if (tipo === "param_disminuir" || tipo === "param_aumentar") {
+        const regsParamInt = regs.filter(
+            (r) => r.modoRegistro === "parametros" && (r.fase === "intervencion" || r.fase === "mantenimiento")
+        );
+        const umbral = Number(objetivo.metaParamUmbral);
+        if (!Number.isNaN(umbral) && regsParamInt.length >= metaSes) {
+            const ultimos = regsParamInt.slice(-metaSes);
+            const cumpleTodos = ultimos.every((r) => {
+                const val = Number(r.paramValor);
+                return tipo === "param_disminuir" ? val <= umbral : val >= umbral;
+            });
+            if (cumpleTodos) {
+                objetivo.estado = "Logrado";
+                return;
+            }
+        }
+        objetivo.estado = "Proceso";
+        return;
+    }
+
+    const regsEnsayosInt = regs.filter(
+        (r) => r.modoRegistro === "ensayos" && (r.fase === "intervencion" || r.fase === "mantenimiento")
+    );
+    const metaPct = Number(objetivo.metaPct) || 80;
+
+    if (regsEnsayosInt.length >= metaSes) {
+        const ultimos = regsEnsayosInt.slice(-metaSes);
+        const cumpleTodos = ultimos.every((r) => (r.pctIndependiente || 0) >= metaPct);
+        if (cumpleTodos) {
+            objetivo.estado = "Logrado";
+            return;
+        }
+    }
+
+    objetivo.estado = "Proceso";
+}
+
+function renderizarSubvistaSeguimiento() {
+    const selObj = document.getElementById("seg-objetivo");
+    const panelSem = document.getElementById("panel-semaforo-objetivo");
+    const formReg = document.getElementById("form-registro-seg");
+    const contGraf = document.getElementById("contenedor-grafico-svg");
+    const contTabla = document.getElementById("tabla-registros-seg");
+    if (!selObj || !panelSem || !formReg) return;
+
+    const objetivos = obtenerObjetivosCasoActual();
+    selObj.textContent = "";
+
+    if (objetivos.length === 0) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "Primero crea al menos un objetivo en la pestaña 1";
+        selObj.appendChild(opt);
+        panelSem.classList.add("oculto");
+        formReg.classList.add("oculto");
+        contGraf.textContent = "";
+        contTabla.textContent = "";
+        return;
+    }
+
+    for (const obj of objetivos) {
+        const opt = document.createElement("option");
+        opt.value = obj.id;
+        opt.textContent = `[${obj.estado}] ${obj.area} - ${obj.conducta}`;
+        selObj.appendChild(opt);
+    }
+
+    if (!objetivos.some((o) => o.id === estadoMod4.objetivoSeguimientoId)) {
+        estadoMod4.objetivoSeguimientoId = objetivos[0].id;
+    }
+    selObj.value = estadoMod4.objetivoSeguimientoId;
+
+    const objActivo = objetivos.find((o) => o.id === estadoMod4.objetivoSeguimientoId);
+    const regsObj = obtenerRegistrosCasoActual().filter((r) => r.objetivoId === objActivo.id);
+
+    panelSem.classList.remove("oculto");
+    formReg.classList.remove("oculto");
+    panelSem.textContent = "";
+
+    const semCard = document.createElement("div");
+    semCard.className = "semaforo-card";
+
+    const gen = evaluarGeneralizacionObjetivo(regsObj);
+    const pCriterio = document.createElement("p");
+    pCriterio.className = "texto-suave";
+    pCriterio.textContent =
+        `Criterio: ${formatearCriterioObjetivo(objActivo)} (${regsObj.length} medición/es) | ` +
+        `Generalización: ${gen.contextos.length} contexto(s), ${gen.interlocutores.length} interlocutor(es).`;
+    infoIzq.append(pFrase, pCriterio);
+
+    const infoDer = document.createElement("div");
+    infoDer.className = "acciones-inline";
+    infoDer.style.alignItems = "center";
+
+    const pill = document.createElement("span");
+    pill.className = `estado-pill-ui estado-ui-${objActivo.estado}`;
+    pill.textContent = `Semáforo: ${objActivo.estado}`;
+
+    const selManual = document.createElement("select");
+    selManual.title = "Ajuste manual del estado (útil en objetivos por parámetros)";
+    for (const est of ["Inicio", "Proceso", "Logrado"]) {
+        const o = document.createElement("option");
+        o.value = est;
+        o.textContent = `Cambiar a: ${est}`;
+        if (objActivo.estado === est) o.selected = true;
+        selManual.appendChild(o);
+    }
+    selManual.addEventListener("change", () => {
+        objActivo.estado = selManual.value;
+        guardarExpedienteLocal();
+        renderizarListaObjetivos();
+        renderizarSubvistaSeguimiento();
+    });
+
+    infoDer.append(pill, selManual);
+    semCard.append(infoIzq, infoDer);
+    panelSem.appendChild(semCard);
+
+    if (objActivo.estado === "Logrado") {
+        const avisoLogro = document.createElement("div");
+        if (gen.generalizado) {
+            avisoLogro.className = "alerta alerta-exito";
+            avisoLogro.textContent =
+                `Criterio de logro y evidencia de generalización verificados (${gen.contextos.join(", ")} | ${gen.interlocutores.join(", ")}). Apto para fase de mantenimiento.`;
+        } else {
+            avisoLogro.className = "alerta alerta-etica";
+            avisoLogro.textContent =
+                `Criterio cuantitativo alcanzado, pero solo se registran mediciones en ${gen.contextos.join(", ") || "un contexto"} con ${gen.interlocutores.join(", ") || "un interlocutor"}. Programa sondeos en al menos un segundo entorno y con otro interlocutor antes de declarar generalización completa.`;
+        }
+        panelSem.appendChild(avisoLogro);
+    }
+
+    // Grafico SVG
+    contGraf.innerHTML = generarSvgGraficoProgreso(regsObj, objActivo);
+
+    // Tabla historial
+    contTabla.textContent = "";
+    if (regsObj.length === 0) {
+        const p = document.createElement("p");
+        p.className = "texto-suave";
+        p.textContent = "Aún no hay sesiones registradas para este objetivo.";
+        contTabla.appendChild(p);
+        return;
+    }
+
+    const tabla = document.createElement("table");
+    tabla.className = "tabla-historial-seg";
+    tabla.innerHTML = `
+        <thead>
+            <tr>
+                <th>Fecha / Sesión</th>
+                <th>Fase / Contexto e Interlocutor</th>
+                <th>Desempeño / Parámetro</th>
+                <th>Disposición e Incidentes</th>
+                <th>Acuerdos</th>
+                <th>Acción</th>
+            </tr>
+        </thead>
+    `;
+    const tbody = document.createElement("tbody");
+
+    regsObj.forEach((reg) => {
+        const tr = document.createElement("tr");
+        let desempeno = "";
+        if (reg.modoRegistro === "ensayos") {
+            const resumenCalc =
+                reg.indiceIntrusividad !== undefined && reg.desgloseAyudas
+                    ? { indiceIntrusividad: reg.indiceIntrusividad, desgloseTexto: reg.desgloseAyudas }
+                    : calcularResumenEnsayos(reg.ensayos || [], []);
+            const txtIntrus =
+                resumenCalc.indiceIntrusividad !== null && resumenCalc.indiceIntrusividad !== undefined
+                    ? ` | Intrus.: ${resumenCalc.indiceIntrusividad}/6`
+                    : "";
+            const txtEst =
+                reg.estrategiaAyuda && reg.estrategiaAyuda !== "No especificado"
+                    ? ` | Estrat.: ${reg.estrategiaAyuda}`
+                    : "";
+            desempeno = `Indep.: ${reg.pctIndependiente}% | Ayuda: ${reg.pctConAyuda}%${txtIntrus} [${resumenCalc.desgloseTexto}]${txtEst}`;
+        } else {
+            desempeno = `${reg.paramTipo}: ${reg.paramValor}`;
+        }
+
+        const celdas = [
+            `${reg.fecha} (${reg.etiquetaSesion})`,
+            `${ETIQUETAS_FASE[reg.fase] || reg.fase} | ${reg.contexto || "No especificado"} (${reg.interlocutor || "No especificado"})`,
+            desempeno,
+            `Disp.: ${reg.disposicion || "-"} | Inc.: ${reg.incidentes || "-"}`,
+            reg.acuerdos || "-"
+        ];
+
+        for (const txt of celdas) {
+            const td = document.createElement("td");
+            td.textContent = txt;
+            tr.appendChild(td);
+        }
+
+        const tdAcc = document.createElement("td");
+        const btnDel = document.createElement("button");
+        btnDel.type = "button";
+        btnDel.className = "btn-peligro";
+        btnDel.style.padding = "3px 8px";
+        btnDel.style.fontSize = "0.78rem";
+        btnDel.textContent = "Borrar";
+        btnDel.addEventListener("click", () => {
+            const todos = obtenerRegistrosCasoActual();
+            const idxGlobal = todos.findIndex((x) => x.id === reg.id);
+            if (idxGlobal !== -1) {
+                todos.splice(idxGlobal, 1);
+                evaluarEstadoAutomaticoObjetivo(objActivo);
+                guardarExpedienteLocal();
+                renderizarListaObjetivos();
+                renderizarSubvistaSeguimiento();
+            }
+        });
+        tdAcc.appendChild(btnDel);
+        tr.appendChild(tdAcc);
+        tbody.appendChild(tr);
+    });
+
+    tabla.appendChild(tbody);
+    contTabla.appendChild(tabla);
+}
+
+function renderizarTodoModulo4() {
+    actualizarPreviewObjetivo();
+    renderizarListaObjetivos();
+    renderizarTecnicasFiltradas();
+    renderizarSubvistaSesiones();
+    renderizarSubvistaSeguimiento();
 }
 
 export function sincronizarCasoModulo4(casoActivo) {
     estadoMod4.casoActivo = casoActivo;
+    estadoMod4.ensayosBorrador = [];
+
     const bloqueo = document.getElementById("bloqueo-mod4");
     const panel = document.getElementById("panel-mod4");
     if (!bloqueo || !panel) return;
@@ -632,16 +1471,23 @@ export function sincronizarCasoModulo4(casoActivo) {
     panel.classList.remove("oculto");
 
     const inputSujeto = document.getElementById("obj-sujeto");
-    if (inputSujeto && !inputSujeto.value.trim()) {
+    if (inputSujeto) {
         inputSujeto.value = `El evaluado (${casoActivo.codigo})`;
     }
+    const inputFechaSes = document.getElementById("ses-fecha");
+    if (inputFechaSes && !inputFechaSes.value) inputFechaSes.value = fechaHoyIso();
+    const inputFechaSeg = document.getElementById("seg-fecha");
+    if (inputFechaSeg && !inputFechaSeg.value) inputFechaSeg.value = fechaHoyIso();
 
-    actualizarPreviewObjetivo();
-    renderizarListaObjetivos();
-    renderizarTecnicasFiltradas();
+    const exp = obtenerExpedienteActual();
+    estadoMod4.sesionActivaId = exp.sesiones[0]?.id || null;
+    estadoMod4.objetivoSeguimientoId = exp.objetivos[0]?.id || null;
+
+    renderizarEnsayosBorrador();
+    renderizarTodoModulo4();
 }
 
-export async function inicializarModulo4({ irAInicio }) {
+export async function inicializarModulo4({ irAInicio, alExportarExpediente, alImportarExpediente }) {
     document.getElementById("btn-ir-inicio-mod4")?.addEventListener("click", irAInicio);
 
     document.querySelectorAll(".btn-subtab-mod4").forEach((btn) => {
@@ -652,6 +1498,41 @@ export async function inicializarModulo4({ irAInicio }) {
         btn.addEventListener("click", () => actualizarModoObjetivo(btn.dataset.modoObj));
     });
 
+    // Botones de respaldo local y exportacion PDF
+    document.getElementById("btn-exportar-respaldo-json")?.addEventListener("click", () => {
+        if (alExportarExpediente) alExportarExpediente();
+        else exportarRespaldoJson();
+    });
+    const inputImportar = document.getElementById("input-importar-respaldo-json");
+    document.getElementById("btn-importar-respaldo-json")?.addEventListener("click", () => inputImportar?.click());
+    inputImportar?.addEventListener("change", (ev) => {
+        const archivo = ev.target.files?.[0];
+        if (archivo) {
+            if (alImportarExpediente) alImportarExpediente(archivo);
+            else importarRespaldoJson(archivo);
+        }
+        ev.target.value = "";
+    });
+
+    document.getElementById("btn-pdf-plan-mod4")?.addEventListener("click", () => {
+        if (!estadoMod4.casoActivo) return;
+        exportarPlanIntervencionPdf({
+            casoActivo: estadoMod4.casoActivo,
+            objetivos: obtenerObjetivosCasoActual(),
+            tecnicasSeleccionadas: obtenerTecnicasSeleccionadasObjetos()
+        });
+    });
+
+    document.getElementById("btn-pdf-seguimiento-mod4")?.addEventListener("click", () => {
+        if (!estadoMod4.casoActivo) return;
+        exportarSeguimientoPdf({
+            casoActivo: estadoMod4.casoActivo,
+            objetivos: obtenerObjetivosCasoActual(),
+            registrosPorObjetivo: (idObj) => obtenerRegistrosCasoActual().filter((r) => r.objetivoId === idObj)
+        });
+    });
+
+    // Poblar operantes ABA
     const selectOperante = document.getElementById("obj-operante");
     if (selectOperante) {
         selectOperante.textContent = "";
@@ -667,6 +1548,16 @@ export async function inicializarModulo4({ irAInicio }) {
         document.getElementById(id)?.addEventListener("input", actualizarPreviewObjetivo);
     });
 
+    // Guardar objetivo operacional
+    const actualizarCamposCriterioObj = () => {
+        const tipo = document.getElementById("obj-tipo-criterio")?.value || "ensayos";
+        const esParam = tipo === "param_disminuir" || tipo === "param_aumentar";
+        document.getElementById("grupo-meta-pct")?.classList.toggle("oculto", esParam);
+        document.getElementById("grupo-meta-param-umbral")?.classList.toggle("oculto", !esParam);
+        document.getElementById("grupo-meta-param-unidad")?.classList.toggle("oculto", !esParam);
+    };
+    document.getElementById("obj-tipo-criterio")?.addEventListener("change", actualizarCamposCriterioObj);
+    actualizarCamposCriterioObj();
     document.getElementById("form-objetivo-mod4")?.addEventListener("submit", (e) => {
         e.preventDefault();
         if (!estadoMod4.casoActivo) return;
@@ -680,17 +1571,21 @@ export async function inicializarModulo4({ irAInicio }) {
         const conducta = document.getElementById("obj-conducta").value.trim();
         const condiciones = document.getElementById("obj-condiciones").value.trim();
         const criterio = document.getElementById("obj-criterio").value.trim();
+        const tipoCriterio = document.getElementById("obj-tipo-criterio")?.value || "ensayos";
+        const metaPct = Number(document.getElementById("obj-meta-pct").value) || 80;
+        const metaParamUmbral = Number(document.getElementById("obj-meta-param-umbral")?.value ?? 1);
+        const metaParamUnidad = document.getElementById("obj-meta-param-unidad")?.value || "Frecuencia (episodios)";
+        const metaSesiones = Number(document.getElementById("obj-meta-sesiones").value) || 3;
         const justificacion = document.getElementById("obj-justificacion").value.trim();
 
         if (!objetivoGeneral || !sujeto || !conducta || !condiciones || !criterio || !justificacion) {
             alerta.className = "alerta alerta-error";
             alerta.textContent =
-                "Completa el Objetivo General, los cuatro componentes del Objetivo Especifico (sujeto, conducta, condiciones y criterio cuantitativo) y la justificacion clinica.";
+                "Completa el Objetivo General, los cuatro componentes del Objetivo Especifico y la justificacion clinica.";
             return;
         }
 
-        const lista = obtenerObjetivosCasoActual();
-        lista.push({
+        const nuevoObj = {
             id: `obj-${Date.now()}`,
             modo: estadoMod4.modoObjetivo,
             area,
@@ -701,10 +1596,18 @@ export async function inicializarModulo4({ irAInicio }) {
             conducta,
             condiciones,
             criterio,
+            metaPct,
+            metaSesiones,
+            tipoCriterio,
+            metaParamUmbral,
+            metaParamUnidad,
             fraseCompleta: ensamblarFraseObjetivo({ sujeto, conducta, condiciones, criterio }),
             justificacion,
             estado: "Inicio"
-        });
+        };
+
+        obtenerObjetivosCasoActual().push(nuevoObj);
+        if (!estadoMod4.objetivoSeguimientoId) estadoMod4.objetivoSeguimientoId = nuevoObj.id;
 
         document.getElementById("obj-conducta").value = "";
         document.getElementById("obj-condiciones").value = "";
@@ -712,12 +1615,13 @@ export async function inicializarModulo4({ irAInicio }) {
         document.getElementById("obj-justificacion").value = "";
 
         alerta.className = "alerta alerta-exito";
-        alerta.textContent = "Objetivo operacional guardado en el plan del caso (el objetivo general se mantuvo para que puedas anadir mas objetivos especificos si lo deseas).";
+        alerta.textContent = "Objetivo operacional guardado en el expediente local del caso.";
 
-        actualizarPreviewObjetivo();
-        renderizarListaObjetivos();
+        guardarExpedienteLocal();
+        renderizarTodoModulo4();
     });
 
+    // Filtros del recomendador de tecnicas
     document.getElementById("btn-importar-afc-mod4")?.addEventListener("click", importarFuncionesDesdeAfc);
     document.getElementById("btn-limpiar-filtros-tec")?.addEventListener("click", () => {
         document.querySelectorAll('input[name="tec_enfoque"]').forEach((chk) => (chk.checked = true));
@@ -730,10 +1634,220 @@ export async function inicializarModulo4({ irAInicio }) {
         if (estImp) estImp.className = "oculto";
         renderizarTecnicasFiltradas();
     });
-
     document.getElementById("filtro-tec-proposito")?.addEventListener("change", renderizarTecnicasFiltradas);
     document.getElementById("filtro-tec-busqueda")?.addEventListener("input", renderizarTecnicasFiltradas);
 
+    // Eventos del Planificador de Sesiones
+    document.getElementById("form-nueva-sesion")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (!estadoMod4.casoActivo) return;
+
+        const sesiones = obtenerSesionesCasoActual();
+        const titulo = document.getElementById("ses-titulo").value.trim() || `Sesión ${sesiones.length + 1}`;
+        const fecha = document.getElementById("ses-fecha").value || fechaHoyIso();
+        const enfoque = document.getElementById("ses-enfoque").value;
+        const duracionMeta = Number(document.getElementById("ses-duracion-meta").value) || 45;
+        const objetivosIds = Array.from(document.querySelectorAll('input[name="ses_obj"]:checked')).map((el) => el.value);
+
+        const nuevaSes = {
+            id: `ses-${Date.now()}`,
+            titulo,
+            fecha,
+            enfoque,
+            duracionMeta,
+            objetivosIds,
+            bloques: []
+        };
+        sesiones.push(nuevaSes);
+        estadoMod4.sesionActivaId = nuevaSes.id;
+        document.getElementById("ses-titulo").value = "";
+
+        guardarExpedienteLocal();
+        renderizarSubvistaSesiones();
+    });
+
+    document.getElementById("form-bloque-sesion")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const activa = obtenerSesionActiva();
+        const alerta = document.getElementById("alerta-form-bloque");
+        if (!activa) return;
+
+        const actividad = document.getElementById("blq-actividad").value.trim();
+        const duracion = Number(document.getElementById("blq-duracion").value) || 0;
+        const ce = document.getElementById("blq-ce").value.trim();
+
+        if (!actividad || duracion <= 0 || !ce) {
+            alerta.className = "alerta alerta-error";
+            alerta.textContent = "Completa al menos el nombre de la actividad, una duración mayor a 0 y la Conducta Esperada (CE).";
+            return;
+        }
+
+        const tecnicasMarcadas = Array.from(document.querySelectorAll('input[name="blq_tec"]:checked')).map((el) => el.value);
+        const tecnicaExtra = document.getElementById("blq-tecnica-extra").value.trim();
+        if (tecnicaExtra) tecnicasMarcadas.push(tecnicaExtra);
+
+        activa.bloques.push({
+            actividad,
+            duracion,
+            materiales: document.getElementById("blq-materiales").value.trim(),
+            tecnicas: tecnicasMarcadas,
+            estrategiaAyuda: document.getElementById("blq-estrategia-ayuda")?.value || "",
+            ed: document.getElementById("blq-ed").value.trim(),
+            ce,
+            consCe: document.getElementById("blq-cons-ce").value.trim(),
+            cne: document.getElementById("blq-cne").value.trim()
+        });
+
+        e.target.reset();
+        document.getElementById("blq-duracion").value = "15";
+        alerta.className = "alerta alerta-exito";
+        alerta.textContent = `Bloque agregado a ${activa.titulo}.`;
+
+        guardarExpedienteLocal();
+        renderizarSubvistaSesiones();
+    });
+
+    document.getElementById("btn-pdf-sesion-activa")?.addEventListener("click", () => {
+        const activa = obtenerSesionActiva();
+        if (!activa || !estadoMod4.casoActivo) return;
+        exportarGuionSesionPdf({
+            casoActivo: estadoMod4.casoActivo,
+            sesion: activa,
+            objetivosCaso: obtenerObjetivosCasoActual()
+        });
+    });
+
+    document.getElementById("btn-eliminar-sesion")?.addEventListener("click", () => {
+        const sesiones = obtenerSesionesCasoActual();
+        const idx = sesiones.findIndex((s) => s.id === estadoMod4.sesionActivaId);
+        if (idx === -1) return;
+        sesiones.splice(idx, 1);
+        estadoMod4.sesionActivaId = sesiones[0]?.id || null;
+        guardarExpedienteLocal();
+        renderizarSubvistaSesiones();
+    });
+
+    // Eventos de Seguimiento y Ensayos
+    document.getElementById("seg-objetivo")?.addEventListener("change", (ev) => {
+        estadoMod4.objetivoSeguimientoId = ev.target.value;
+        const objSel = obtenerObjetivosCasoActual().find((o) => o.id === ev.target.value);
+        const selModoSeg = document.getElementById("seg-modo-registro");
+        if (objSel && selModoSeg) {
+            const esParam = objSel.tipoCriterio === "param_disminuir" || objSel.tipoCriterio === "param_aumentar";
+            selModoSeg.value = esParam ? "parametros" : "ensayos";
+            document.getElementById("bloque-seg-ensayos")?.classList.toggle("oculto", esParam);
+            document.getElementById("bloque-seg-parametros")?.classList.toggle("oculto", !esParam);
+            const selParamTipo = document.getElementById("seg-param-tipo");
+            if (esParam && selParamTipo && objSel.metaParamUnidad) {
+                selParamTipo.value = objSel.metaParamUnidad;
+            }
+        }
+        renderizarEnsayosBorrador();
+        renderizarSubvistaSeguimiento();
+    });
+
+    document.getElementById("seg-modo-registro")?.addEventListener("change", (ev) => {
+        const esEnsayos = ev.target.value === "ensayos";
+        document.getElementById("bloque-seg-ensayos")?.classList.toggle("oculto", !esEnsayos);
+        document.getElementById("bloque-seg-parametros")?.classList.toggle("oculto", esEnsayos);
+    });
+
+    document.querySelectorAll(".btn-ensayo").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            estadoMod4.ensayosBorrador.push(btn.dataset.codigoEns);
+            renderizarEnsayosBorrador();
+        });
+    });
+
+    document.getElementById("btn-deshacer-ensayo")?.addEventListener("click", () => {
+        estadoMod4.ensayosBorrador.pop();
+        renderizarEnsayosBorrador();
+    });
+
+    document.getElementById("btn-limpiar-ensayos")?.addEventListener("click", () => {
+        estadoMod4.ensayosBorrador = [];
+        renderizarEnsayosBorrador();
+    });
+
+    document.getElementById("form-registro-seg")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (!estadoMod4.casoActivo || !estadoMod4.objetivoSeguimientoId) return;
+
+        const alerta = document.getElementById("alerta-form-seg");
+        const fecha = document.getElementById("seg-fecha").value || fechaHoyIso();
+        const etiquetaSesion = document.getElementById("seg-etiqueta").value.trim();
+        const fase = document.getElementById("seg-fase").value;
+        const modoRegistro = document.getElementById("seg-modo-registro").value;
+
+        if (!etiquetaSesion) {
+            alerta.className = "alerta alerta-error";
+            alerta.textContent = "Indica la etiqueta de la sesión (por ejemplo, LB-1 o S1).";
+            return;
+        }
+
+        const registro = {
+            id: `reg-${Date.now()}`,
+            objetivoId: estadoMod4.objetivoSeguimientoId,
+            fecha,
+            etiquetaSesion,
+            fase,
+            modoRegistro,
+            contexto: document.getElementById("seg-contexto")?.value || "Consultorio / mesa estructurada",
+            interlocutor: document.getElementById("seg-interlocutor")?.value || "Terapeuta",
+            disposicion: document.getElementById("seg-disposicion").value.trim(),
+            incidentes: document.getElementById("seg-incidentes").value.trim(),
+            acuerdos: document.getElementById("seg-acuerdos").value.trim()
+        };
+
+        if (modoRegistro === "ensayos") {
+            if (estadoMod4.ensayosBorrador.length === 0) {
+                alerta.className = "alerta alerta-error";
+                alerta.textContent = "Registra al menos un ensayo pulsando los botones de resultado o ayudas.";
+                return;
+            }
+            const previosObj = obtenerRegistrosCasoActual().filter(
+                (r) => r.objetivoId === estadoMod4.objetivoSeguimientoId
+            );
+            const stats = calcularResumenEnsayos(estadoMod4.ensayosBorrador, previosObj);
+            registro.ensayos = [...estadoMod4.ensayosBorrador];
+            registro.pctIndependiente = stats.pctIndependiente;
+            registro.pctConAyuda = stats.pctConAyuda;
+            registro.pctExitoTotal = stats.pctExitoTotal;
+            registro.indiceIntrusividad = stats.indiceIntrusividad;
+            registro.desgloseAyudas = stats.desgloseTexto;
+            registro.estrategiaAyuda = document.getElementById("seg-estrategia-ayuda")?.value || "No especificado";
+        } else {
+            const valorRaw = document.getElementById("seg-param-valor").value;
+            if (valorRaw === "") {
+                alerta.className = "alerta alerta-error";
+                alerta.textContent = "Ingresa el valor numérico del parámetro conductual.";
+                return;
+            }
+            registro.paramTipo = document.getElementById("seg-param-tipo").value;
+            registro.paramValor = Number(valorRaw);
+        }
+
+        obtenerRegistrosCasoActual().push(registro);
+        const objActivo = obtenerObjetivosCasoActual().find((o) => o.id === estadoMod4.objetivoSeguimientoId);
+        if (objActivo) evaluarEstadoAutomaticoObjetivo(objActivo);
+
+        estadoMod4.ensayosBorrador = [];
+        document.getElementById("seg-etiqueta").value = "";
+        document.getElementById("seg-param-valor").value = "";
+        document.getElementById("seg-disposicion").value = "";
+        document.getElementById("seg-incidentes").value = "";
+        document.getElementById("seg-acuerdos").value = "";
+
+        alerta.className = "alerta alerta-exito";
+        alerta.textContent = "Medición guardada en el historial y gráfico actualizado.";
+
+        guardarExpedienteLocal();
+        renderizarEnsayosBorrador();
+        renderizarListaObjetivos();
+        renderizarSubvistaSeguimiento();
+    });
+
+    // Carga inicial de catalogos JSON
     const resumen = document.getElementById("resumen-catalogo-mod4");
     try {
         const [catalogo, taxonomiaAfc] = await Promise.all([
@@ -749,15 +1863,71 @@ export async function inicializarModulo4({ irAInicio }) {
         renderizarTecnicasFiltradas();
 
         if (resumen) {
+            const nombresEnfoques = Object.values(catalogo.enfoques)
+                .map((e) => e.etiqueta)
+                .join(", ");
             resumen.className = "alerta alerta-exito";
-            resumen.textContent = `Modulo 4 listo: ${catalogo.tecnicas.length} tecnicas cargadas en ${Object.keys(catalogo.enfoques).length} enfoques (ABA, Froxan, TCC, ACT y DBT; esquema v${catalogo.version_esquema}).`;
+            resumen.textContent = `Modulo 4 listo: ${catalogo.tecnicas.length} tecnicas cargadas en ${Object.keys(catalogo.enfoques).length} enfoques (${nombresEnfoques}; esquema v${catalogo.version_esquema}).`;
         }
     } catch (error) {
         if (resumen) {
             resumen.className = "alerta alerta-error";
-            resumen.textContent =
-                "No se pudo cargar data/tecnicas_conductuales.json. Verifica que el archivo exista y tenga sintaxis JSON valida.";
+            resumen.textContent = "No se pudo cargar data/tecnicas_conductuales.json. Verifica la sintaxis JSON.";
         }
         console.error(error);
     }
+}
+export function exportarDatosMod4Caso(codigoCaso) {
+    if (!codigoCaso) {
+        return { objetivos: [], tecnicasSeleccionadas: [], sesiones: [], registrosSeguimiento: [] };
+    }
+    const exp = estadoMod4.expedientes.has(codigoCaso)
+        ? estadoMod4.expedientes.get(codigoCaso)
+        : cargarExpedienteLocal(codigoCaso);
+    return {
+        objetivos: exp.objetivos || [],
+        tecnicasSeleccionadas: Array.from(exp.tecnicasSeleccionadas || []),
+        sesiones: exp.sesiones || [],
+        registrosSeguimiento: exp.registrosSeguimiento || []
+    };
+}
+
+export function importarDatosMod4Caso(codigoCaso, datos) {
+    if (!codigoCaso || !datos) return;
+    const nuevoExp = {
+        objetivos: Array.isArray(datos.objetivos) ? datos.objetivos : [],
+        tecnicasSeleccionadas: new Set(Array.isArray(datos.tecnicasSeleccionadas) ? datos.tecnicasSeleccionadas : []),
+        sesiones: Array.isArray(datos.sesiones) ? datos.sesiones : [],
+        registrosSeguimiento: Array.isArray(datos.registrosSeguimiento) ? datos.registrosSeguimiento : []
+    };
+    estadoMod4.expedientes.set(codigoCaso, nuevoExp);
+
+    const payload = {
+        version: "1.0.0",
+        codigoCaso,
+        actualizadoEn: new Date().toISOString(),
+        objetivos: nuevoExp.objetivos,
+        tecnicasSeleccionadas: Array.from(nuevoExp.tecnicasSeleccionadas),
+        sesiones: nuevoExp.sesiones,
+        registrosSeguimiento: nuevoExp.registrosSeguimiento
+    };
+    try {
+        localStorage.setItem(claveStorageCaso(codigoCaso), JSON.stringify(payload));
+    } catch (err) {
+        console.error("No se pudo guardar Módulo 4 importado:", err);
+    }
+
+    if (estadoMod4.casoActivo?.codigo === codigoCaso) {
+        estadoMod4.sesionActivaId = nuevoExp.sesiones[0]?.id || null;
+        estadoMod4.objetivoSeguimientoId = nuevoExp.objetivos[0]?.id || null;
+        renderizarTodoModulo4();
+    }
+}
+
+export function limpiarCacheMod4Memoria() {
+    estadoMod4.expedientes.clear();
+    estadoMod4.sesionActivaId = null;
+    estadoMod4.objetivoSeguimientoId = null;
+    estadoMod4.ensayosBorrador = [];
+    renderizarEnsayosBorrador();
 }
