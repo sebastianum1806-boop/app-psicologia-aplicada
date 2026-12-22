@@ -18,6 +18,7 @@ import {
     sincronizarCasoModulo4
 } from "./intervencion.js";
 import { inicializarModulo5, limpiarCacheMod5Memoria } from "./educativo.js";
+import { inicializarTutorial } from "./tutorial.js";
 
 const CLAVE_CASOS_LOCAL = "psico_app_casos_v1";
 const CLAVE_ULTIMO_CASO = "psico_app_ultimo_caso_v1";
@@ -635,6 +636,7 @@ async function inicializar() {
         alImportarExpediente: importarExpedienteCompletoJson
     });
     await inicializarModulo5();
+    inicializarTutorial({ cambiarVista });
 
     // Restaurar automaticamente el ultimo caso activo si existe en localStorage
     const ultimoCodigo = localStorage.getItem(CLAVE_ULTIMO_CASO);

@@ -9,6 +9,7 @@ ARCHIVOS_REQUERIDOS = [
     "src/index.html",
     "src/css/estilos.css",
     "src/js/app.js",
+    "src/js/tutorial.js",
     "src/js/recomendador.js",
     "src/js/afc.js",
     "src/js/asistente_afc.js",

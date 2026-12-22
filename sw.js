@@ -1,4 +1,4 @@
-const NOMBRE_CACHE = "psico-app-cache-v1.0.0";
+const NOMBRE_CACHE = "psico-app-cache-v1.0.4";
 
 const ARCHIVOS_CACHE = [
     "./index.html",
@@ -10,6 +10,7 @@ const ARCHIVOS_CACHE = [
     "./src/css/tokens.css",
     "./src/css/estilos.css",
     "./src/js/app.js",
+    "./src/js/tutorial.js",
     "./src/js/recomendador.js",
     "./src/js/afc.js",
     "./src/js/asistente_afc.js",
