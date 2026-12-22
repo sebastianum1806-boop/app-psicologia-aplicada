@@ -4,6 +4,8 @@ const ARCHIVOS_CACHE = [
     "./index.html",
     "./src/index.html",
     "./src/manifest.webmanifest",
+    "./src/icons/icono-192.png",
+    "./src/icons/icono-512.png",
     "./src/icons/icono-psi.svg",
     "./src/css/tokens.css",
     "./src/css/estilos.css",
